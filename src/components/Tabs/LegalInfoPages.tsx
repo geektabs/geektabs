@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { ShieldCheck, FileText, Info, Mail, ArrowLeft, CheckCircle2, Send } from 'lucide-react';
+import { ShieldCheck, FileText, Info, Mail, ArrowLeft, CheckCircle2, Send, Clock, Cloud } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
+import { getAuthStrings } from '../../data/authTranslations';
 
 export type LegalPageType = 'privacy' | 'terms' | 'about' | 'contact';
 
@@ -259,14 +261,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
       supportEmailTitle: '支持邮箱',
       supportEmailDesc: '适用于一般咨询、技术支持以及隐私或法律相关通知：',
       responseTimeTitle: '通常响应时间',
-      responseTimeDesc: '我们周一至周五查收邮件，并力争在 1–2 个工作日内回复。',
+      responseTimeDesc: '我们会在周一至周五审查邮件信息，并力争在 1–2 个工作日内回复。',
       submittedTitle: '邮件内容已就绪',
       submittedBodyStart: '感谢您联系 GeekTabs。您的留言已整理完毕——点击下方按钮即可在邮件客户端直接发送，或手动发送邮件至 ',
       submittedBodyEnd: '。',
       openEmailBtn: '在邮件应用中打开',
       sendAnotherBtn: '再发送一条消息',
       nameLabel: '您的称呼',
-      namePlaceholder: '张明',
+      namePlaceholder: '李毅',
       emailLabel: '电子邮箱',
       emailPlaceholder: 'you@example.com',
       topicLabel: '咨询主题',
@@ -341,14 +343,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
       supportEmailTitle: '直接支援信箱',
       supportEmailDesc: '適用於一般諮詢、技術協助以及隱私或法律通知：',
       responseTimeTitle: '一般回覆時間',
-      responseTimeDesc: '我們於週一至週五審閱訊息，並致力於 1–2 個工作天內回覆。',
+      responseTimeDesc: '我們會在週一至週五審查郵件訊息，並致力於 1–2 個工作天內回覆。',
       submittedTitle: '訊息已準備完成',
       submittedBodyStart: '感謝您聯絡 GeekTabs。您的訊息已完成格式化——點擊下方即可透過郵件應用程式直接寄出，或寄信至 ',
       submittedBodyEnd: '。',
       openEmailBtn: '於郵件應用程式中開啟',
       sendAnotherBtn: '再傳送一則訊息',
       nameLabel: '您的姓名',
-      namePlaceholder: '王小明',
+      namePlaceholder: '李毅',
       emailLabel: '電子郵件地址',
       emailPlaceholder: 'you@example.com',
       topicLabel: '主旨類別',
@@ -2088,6 +2090,8 @@ export default function LegalInfoPages({
   language = 'English',
 }: LegalInfoPagesProps) {
   const L = LEGAL_TRANSLATIONS[language] || LEGAL_TRANSLATIONS.English;
+  const at = getAuthStrings(language);
+  const { user, openAuthModal } = useAuth();
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [contactTopic, setContactTopic] = useState(L.contact.topics[0]);
@@ -2310,6 +2314,43 @@ export default function LegalInfoPages({
               </div>
             </section>
 
+            <section className="space-y-4 text-sm sm:text-[15px] leading-relaxed word-color opacity-90">
+              <div className="flex items-center gap-2">
+                <Cloud size={18} className="text-indigo-500 shrink-0" />
+                <h2 className="text-lg font-bold word-color">{at.aboutCloudTitle}</h2>
+              </div>
+              <p>{at.aboutCloudIntro}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 space-y-2">
+                  <h3 className="font-bold word-color">{at.aboutCloudMethodsTitle}</h3>
+                  <ul className="space-y-1.5 text-xs sm:text-sm opacity-85 list-disc pl-4">
+                    {at.aboutCloudMethods.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 space-y-2">
+                  <h3 className="font-bold word-color">{at.aboutCloudBenefitsTitle}</h3>
+                  <ul className="space-y-1.5 text-xs sm:text-sm opacity-85 list-disc pl-4">
+                    {at.aboutCloudBenefits.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <div>
+                <button
+                  type="button"
+                  onClick={openAuthModal}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold uppercase tracking-wider shadow-sm transition-colors cursor-pointer"
+                  style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
+                >
+                  <Cloud size={14} />
+                  <span>{user ? at.aboutCloudManageCta : at.aboutCloudCta}</span>
+                </button>
+              </div>
+            </section>
+
             <section className="space-y-3 text-sm sm:text-[15px] leading-relaxed word-color opacity-90">
               <h2 className="text-lg font-bold word-color">{L.about.privacyTitle}</h2>
               <p>{L.about.privacyBody}</p>
@@ -2332,29 +2373,8 @@ export default function LegalInfoPages({
               </p>
             </section>
 
-            <section className="grid grid-cols-1 md:grid-cols-5 gap-6">
-              <div className="md:col-span-2 space-y-4">
-                <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 space-y-1.5">
-                  <h2 className="text-sm font-bold word-color">{L.contact.supportEmailTitle}</h2>
-                  <p className="text-xs word-color opacity-75">
-                    {L.contact.supportEmailDesc}
-                  </p>
-                  <a
-                    href="mailto:support@geektabs.com"
-                    className="inline-block text-sm font-bold text-indigo-500 hover:underline pt-1"
-                  >
-                    support@geektabs.com
-                  </a>
-                </div>
-                <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 space-y-1.5">
-                  <h2 className="text-sm font-bold word-color">{L.contact.responseTimeTitle}</h2>
-                  <p className="text-xs word-color opacity-75 leading-relaxed">
-                    {L.contact.responseTimeDesc}
-                  </p>
-                </div>
-              </div>
-
-              <div className="md:col-span-3">
+            <section className="space-y-8">
+              <div>
                 {submitted ? (
                   <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-3">
                     <div className="flex items-center gap-2 text-emerald-500 font-bold text-base">
@@ -2391,7 +2411,7 @@ export default function LegalInfoPages({
                   </div>
                 ) : (
                   <form onSubmit={handleContactSubmit} className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div>
                         <label className="block text-xs font-bold uppercase tracking-wider word-color opacity-70 mb-1.5">
                           {L.contact.nameLabel}
@@ -2418,23 +2438,22 @@ export default function LegalInfoPages({
                           className="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 text-sm word-color focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                         />
                       </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider word-color opacity-70 mb-1.5">
-                        {L.contact.topicLabel}
-                      </label>
-                      <select
-                        value={contactTopic}
-                        onChange={(e) => setContactTopic(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 text-sm word-color focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-                      >
-                        {L.contact.topics.map((topic) => (
-                          <option key={topic} value={topic}>
-                            {topic}
-                          </option>
-                        ))}
-                      </select>
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider word-color opacity-70 mb-1.5">
+                          {L.contact.topicLabel}
+                        </label>
+                        <select
+                          value={contactTopic}
+                          onChange={(e) => setContactTopic(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 text-sm word-color focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                        >
+                          {L.contact.topics.map((topic) => (
+                            <option key={topic} value={topic}>
+                              {topic}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
 
                     <div>
@@ -2442,7 +2461,7 @@ export default function LegalInfoPages({
                         {L.contact.messageLabel}
                       </label>
                       <textarea
-                        rows={4}
+                        rows={5}
                         required
                         value={contactMessage}
                         onChange={(e) => setContactMessage(e.target.value)}
@@ -2451,16 +2470,50 @@ export default function LegalInfoPages({
                       />
                     </div>
 
-                    <button
-                      type="submit"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold uppercase tracking-wider shadow-sm transition-colors cursor-pointer"
-                      style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
-                    >
-                      <Send size={14} />
-                      <span>{L.contact.sendBtn}</span>
-                    </button>
+                    <div className="pt-1">
+                      <button
+                        type="submit"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold uppercase tracking-wider shadow-sm transition-colors cursor-pointer"
+                        style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
+                      >
+                        <Send size={14} />
+                        <span>{L.contact.sendBtn}</span>
+                      </button>
+                    </div>
                   </form>
                 )}
+              </div>
+
+              <div className="pt-6 border-t border-black/10 dark:border-white/10 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-5 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 flex flex-col justify-between space-y-3">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <Mail size={16} className="text-indigo-500 shrink-0" />
+                      <h2 className="text-sm font-bold word-color">{L.contact.supportEmailTitle}</h2>
+                    </div>
+                    <p className="text-xs word-color opacity-75 leading-relaxed">
+                      {L.contact.supportEmailDesc}
+                    </p>
+                  </div>
+                  <a
+                    href="mailto:support@geektabs.com"
+                    className="inline-flex items-center gap-1.5 text-sm font-bold text-indigo-500 hover:underline w-fit"
+                  >
+                    support@geektabs.com
+                  </a>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 flex flex-col justify-between space-y-3">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2">
+                      <Clock size={16} className="text-indigo-500 shrink-0" />
+                      <h2 className="text-sm font-bold word-color">{L.contact.responseTimeTitle}</h2>
+                    </div>
+                    <p className="text-xs word-color opacity-75 leading-relaxed">
+                      {L.contact.responseTimeDesc}
+                    </p>
+                  </div>
+                </div>
               </div>
             </section>
           </>

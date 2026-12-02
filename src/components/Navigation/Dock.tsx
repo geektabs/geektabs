@@ -14,10 +14,13 @@ import {
   X,
   Check,
   Share2,
+  User as UserIcon,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { t, LANGUAGE_OPTIONS } from '../../i18n';
 import { PWAInstallButton } from '../PWAInstallButton';
+import { useAuth } from '../../contexts/AuthContext';
+import { getAuthStrings } from '../../data/authTranslations';
 
 interface DockProps {
   activeTab: string;
@@ -269,6 +272,8 @@ const DOCK_T: Record<string, {
 
 export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, isDarkMode, language, setLanguage }: DockProps) {
   const dt = DOCK_T[language] || DOCK_T.English;
+  const at = getAuthStrings(language);
+  const { user, openAuthModal } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
@@ -557,6 +562,53 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
               </div>
             </button>
             </div>
+
+            {/* Account / Cloud Backup Button */}
+            <button
+              id="global-account-button"
+              type="button"
+              onClick={() => {
+                setIsMenuOpen(false);
+                setIsLangOpen(false);
+                setIsShareOpen(false);
+                openAuthModal();
+              }}
+              title={
+                user
+                  ? user.displayName || user.email || at.navAccountTitle
+                  : at.navSignInTitle
+              }
+              aria-label={
+                user
+                  ? user.displayName || user.email || at.navAccountTitle
+                  : at.navSignInTitle
+              }
+              className={`flex items-center gap-1.5 h-9 min-h-[36px] px-2.5 sm:px-3 rounded-xl border text-xs font-semibold transition-all duration-200 cursor-pointer shadow-xs active:scale-95 select-none ${
+                isDarkMode
+                  ? 'bg-slate-800/90 hover:bg-slate-700/80 border-slate-700 text-slate-100'
+                  : 'bg-slate-100/90 hover:bg-slate-200/80 border-slate-200/90 text-slate-800'
+              }`}
+            >
+              {user?.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  alt={user.displayName || at.navAccountTitle}
+                  referrerPolicy="no-referrer"
+                  className="w-5 h-5 rounded-full object-cover shrink-0"
+                />
+              ) : user ? (
+                <div className="w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+                  {(user.displayName || user.email || 'U').charAt(0).toUpperCase()}
+                </div>
+              ) : (
+                <UserIcon size={16} />
+              )}
+              <span className="hidden 2xl:inline max-w-[110px] truncate">
+                {user
+                  ? user.displayName || user.email?.split('@')[0] || at.navAccountTitle
+                  : at.navSignIn}
+              </span>
+            </button>
 
             {/* Share Dropdown Button (Left of Language Button) */}
             <div className="relative" ref={shareRef}>

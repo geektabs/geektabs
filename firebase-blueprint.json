@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account metadata for verified cloud backup ownership. Strictly accessible only to the owning user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication user UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address.",
+          "minLength": 3,
+          "maxLength": 320
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional display name from Google or email profile.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional avatar URL.",
+          "minLength": 0,
+          "maxLength": 1024
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned last update timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "photoURL",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserWorkspaceBackup": {
+      "title": "UserWorkspaceBackup",
+      "description": "Per-user private cloud backup storing Bookmarks, Calendar, To-Do, Notes, and Settings as native Firestore Maps and Lists.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner UID matching parent userId and request.auth.uid.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "version": {
+          "type": "integer",
+          "description": "Backup schema version."
+        },
+        "clientUpdatedAt": {
+          "type": "number",
+          "description": "Epoch millisecond timestamp of the latest client-side mutation."
+        },
+        "clientInstanceId": {
+          "type": "string",
+          "description": "Unique identifier of the browser tab/device that authored the sync.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-assigned update timestamp."
+        },
+        "bookmarks": {
+          "type": "array",
+          "description": "Bookmark categories and link objects (native list of maps, max 40 categories)."
+        },
+        "calendar": {
+          "type": "object",
+          "description": "Calendar events, reminders, and holiday region preferences."
+        },
+        "todo": {
+          "type": "array",
+          "description": "To-Do task items across all sections (native list of maps, max 500 items)."
+        },
+        "todoSections": {
+          "type": "array",
+          "description": "Custom and default To-Do sections (native list of maps, max 50 items)."
+        },
+        "todoActiveSection": {
+          "type": "string",
+          "description": "Last active To-Do section identifier.",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "todoSeeded": {
+          "type": "boolean",
+          "description": "Whether initial To-Do seeding has been completed."
+        },
+        "notes": {
+          "type": "object",
+          "description": "Notes sections, rich-text notes list, and active section/note pointers."
+        },
+        "settings": {
+          "type": "object",
+          "description": "Dashboard theme, card style, language, weather preferences, and board name."
+        }
+      },
+      "required": [
+        "ownerId",
+        "version",
+        "clientUpdatedAt",
+        "clientInstanceId",
+        "createdAt",
+        "updatedAt",
+        "bookmarks",
+        "calendar",
+        "todo",
+        "todoSections",
+        "todoActiveSection",
+        "todoSeeded",
+        "notes",
+        "settings"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private user account profile isolated strictly to the owning verified user."
+    },
+    "/users/{userId}/backups/{backupId}": {
+      "schema": {
+        "$ref": "#/entities/UserWorkspaceBackup"
+      },
+      "description": "User-scoped automatic cloud backup document (canonical backupId: 'workspace') protected by parent ownership verification."
+    }
+  }
+}

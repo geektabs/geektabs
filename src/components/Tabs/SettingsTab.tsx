@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Settings as SettingsIcon, Palette, Image as ImageIcon, Layout, Check, Trash2, Globe, Compass, Download, RotateCcw, Type, ChevronDown, CloudSun, X, Info, PanelLeft, PanelLeftClose } from 'lucide-react';
+import { Settings as SettingsIcon, Palette, Image as ImageIcon, Layout, Check, Trash2, Globe, Compass, Download, RotateCcw, Type, ChevronDown, CloudSun, Cloud, UploadCloud, DownloadCloud, User as UserIcon, X, Info, PanelLeft, PanelLeftClose } from 'lucide-react';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
+import { useAuth } from '../../contexts/AuthContext';
+import { getAuthStrings } from '../../data/authTranslations';
 import ThemesTab from './ThemesTab';
 import WallpapersTab from './WallpapersTab';
 import TextTab from './TextTab';
@@ -16,6 +18,12 @@ import {
   preloadWallpaperThumbnails,
   replaceAllUserWallpapers,
 } from '../../services/wallpaperStorage';
+import {
+  clearWorkspaceDurableStorage,
+  readWorkspaceSnapshotForExport,
+  saveWorkspaceBatch,
+  WorkspaceStorageKey,
+} from '../../services/workspaceStorage';
 
 export interface SettingsTabProps {
   currentTheme: string;
@@ -1367,6 +1375,7 @@ export default function SettingsTab({
 
   const tData = SETTINGS_T[language] || SETTINGS_T['English'];
   const extraT = SETTINGS_EXTRA_T[language] || SETTINGS_EXTRA_T['English'];
+  const at = getAuthStrings(language);
   const isDarkGlass = cardBgMode === 'dark-glass';
 
   const languageOptions: SettingsDropdownOption[] = LANGUAGE_OPTIONS;
@@ -1382,6 +1391,10 @@ export default function SettingsTab({
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
+
+  const { user, openAuthModal, syncNow, restoreFromCloud } = useAuth();
+  const [cloudActionMsg, setCloudActionMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [cloudBusy, setCloudBusy] = useState(false);
 
   const handleDelete = () => {
     const defaultGreeting = getGreetingByTime();
@@ -1403,7 +1416,10 @@ export default function SettingsTab({
       setIsBackupBusy(true);
       setBackupFeedback(null);
 
-      const userWallpapers = await getAllUserWallpapers();
+      const [userWallpapers, workspaceSnapshot] = await Promise.all([
+        getAllUserWallpapers(),
+        readWorkspaceSnapshotForExport(),
+      ]);
 
       const exportObj = {
         appName: "GeekTabs",
@@ -1417,11 +1433,13 @@ export default function SettingsTab({
           country2: parseLocalStorageJson('GeekTabs-cal-country2-v3'),
           calendarCountry: parseLocalStorageJson('GeekTabs-cal-country-v4'),
         },
-        todo: parseLocalStorageJson('GeekTabs-tasks'),
+        todo: workspaceSnapshot['GeekTabs-tasks'] ?? parseLocalStorageJson('GeekTabs-tasks'),
+        todoSections: workspaceSnapshot['GeekTabs-todo-sections'] ?? parseLocalStorageJson('GeekTabs-todo-sections'),
         notes: {
-          sections: parseLocalStorageJson('GeekTabs-one-sections'),
-          notes: parseLocalStorageJson('GeekTabs-one-notes'),
-          activeNoteId: parseLocalStorageJson('GeekTabs-one-active-note'),
+          sections: workspaceSnapshot['GeekTabs-one-sections'] ?? parseLocalStorageJson('GeekTabs-one-sections'),
+          notes: workspaceSnapshot['GeekTabs-one-notes'] ?? parseLocalStorageJson('GeekTabs-one-notes'),
+          activeSectionId: workspaceSnapshot['GeekTabs-one-active-section'] ?? parseLocalStorageJson('GeekTabs-one-active-section'),
+          activeNoteId: workspaceSnapshot['GeekTabs-one-active-note'] ?? parseLocalStorageJson('GeekTabs-one-active-note'),
         },
         settings: {
           theme: parseLocalStorageJson('GeekTabs-theme'),
@@ -1500,20 +1518,29 @@ export default function SettingsTab({
             }
           }
 
-          // 3. To-Do
+          // 3. To-Do & Notes (persist to both localStorage and durable storage layers)
+          const workspaceImportPatch: Partial<Record<WorkspaceStorageKey, unknown>> = {};
           if (importObj.todo !== undefined && importObj.todo !== null) {
-            localStorage.setItem('GeekTabs-tasks', JSON.stringify(importObj.todo));
+            workspaceImportPatch['GeekTabs-tasks'] = importObj.todo;
+            workspaceImportPatch['GeekTabs-todo-seeded'] = true;
           }
-
-          // 4. Notes
+          if (Array.isArray(importObj.todoSections)) {
+            workspaceImportPatch['GeekTabs-todo-sections'] = importObj.todoSections;
+          }
           if (importObj.notes?.sections) {
-            localStorage.setItem('GeekTabs-one-sections', JSON.stringify(importObj.notes.sections));
+            workspaceImportPatch['GeekTabs-one-sections'] = importObj.notes.sections;
           }
           if (importObj.notes?.notes) {
-            localStorage.setItem('GeekTabs-one-notes', JSON.stringify(importObj.notes.notes));
+            workspaceImportPatch['GeekTabs-one-notes'] = importObj.notes.notes;
+          }
+          if (importObj.notes?.activeSectionId !== undefined) {
+            workspaceImportPatch['GeekTabs-one-active-section'] = importObj.notes.activeSectionId;
           }
           if (importObj.notes?.activeNoteId !== undefined) {
-            localStorage.setItem('GeekTabs-one-active-note', JSON.stringify(importObj.notes.activeNoteId));
+            workspaceImportPatch['GeekTabs-one-active-note'] = importObj.notes.activeNoteId;
+          }
+          if (Object.keys(workspaceImportPatch).length > 0) {
+            await saveWorkspaceBatch(workspaceImportPatch);
           }
 
           // 5. Settings & Wallpapers
@@ -1573,7 +1600,7 @@ export default function SettingsTab({
     reader.readAsText(file);
   };
 
-  const handleResetToDefault = () => {
+  const handleResetToDefault = async () => {
     const keysToRemove: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
@@ -1585,6 +1612,7 @@ export default function SettingsTab({
     
     localStorage.removeItem('GeekTabs-theme');
     localStorage.removeItem('GeekTabs-dark-mode');
+    await clearWorkspaceDurableStorage();
     
     setShowResetConfirm(false);
     window.location.reload();
@@ -1838,6 +1866,124 @@ export default function SettingsTab({
                       </div>
                     </div>
 
+                    {/* Cloud Account & Auto-Backup */}
+                    <div className="pt-6 pb-2 flex flex-col items-center">
+                      <label className="text-xs font-black uppercase tracking-widest text-indigo-600 mb-2 flex items-center justify-center gap-2">
+                        <Cloud size={14} />
+                        {at.settingsCloudTitle}
+                      </label>
+                      <p className="text-xs text-slate-600 mb-4 leading-relaxed max-w-xl mx-auto">
+                        {at.settingsCloudDesc}
+                      </p>
+
+                      {!user ? (
+                        <button
+                          type="button"
+                          onClick={openAuthModal}
+                          className="w-full sm:w-auto px-5 py-3 min-h-[44px] lg:min-h-0 bg-indigo-500 hover:bg-indigo-600 !text-white text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                          style={{ color: '#ffffff' }}
+                        >
+                          <UserIcon size={14} className="!text-white text-white shrink-0" style={{ color: '#ffffff', stroke: '#ffffff' }} />
+                          <span className="!text-white text-white font-bold" style={{ color: '#ffffff' }}>
+                            {at.settingsEnableBtn}
+                          </span>
+                        </button>
+                      ) : !user.emailVerified ? (
+                        <div className="flex flex-col items-center gap-2.5">
+                          <p className="text-xs font-semibold text-amber-600">
+                            {`${at.settingsPendingPrefix} ${user.email || ''}`}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={openAuthModal}
+                            className="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shadow-sm"
+                            style={{ color: '#ffffff' }}
+                          >
+                            {at.settingsCompleteVerify}
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex flex-col items-center gap-3 w-full">
+                          <p className="text-xs font-semibold text-slate-700">
+                            {user.email}
+                          </p>
+                          <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 justify-center w-full">
+                            <button
+                              type="button"
+                              disabled={cloudBusy}
+                              onClick={async () => {
+                                setCloudBusy(true);
+                                setCloudActionMsg(null);
+                                try {
+                                  await syncNow();
+                                  setCloudActionMsg({
+                                    type: 'success',
+                                    text: at.settingsBackedUp,
+                                  });
+                                } catch (err) {
+                                  setCloudActionMsg({
+                                    type: 'error',
+                                    text: err instanceof Error ? err.message : 'Sync failed',
+                                  });
+                                } finally {
+                                  setCloudBusy(false);
+                                }
+                              }}
+                              className="w-full sm:w-auto px-4 py-2.5 bg-indigo-500 hover:bg-indigo-600 !text-white text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-60"
+                              style={{ color: '#ffffff' }}
+                            >
+                              <UploadCloud size={14} className="!text-white text-white" style={{ color: '#ffffff', stroke: '#ffffff' }} />
+                              <span className="!text-white text-white" style={{ color: '#ffffff' }}>
+                                {at.backupNowBtn}
+                              </span>
+                            </button>
+
+                            <button
+                              type="button"
+                              disabled={cloudBusy}
+                              onClick={async () => {
+                                setCloudBusy(true);
+                                setCloudActionMsg(null);
+                                try {
+                                  const ok = await restoreFromCloud();
+                                  setCloudActionMsg(
+                                    ok
+                                      ? { type: 'success', text: at.settingsRestored }
+                                      : { type: 'error', text: at.settingsNoBackup }
+                                  );
+                                } catch (err) {
+                                  setCloudActionMsg({
+                                    type: 'error',
+                                    text: err instanceof Error ? err.message : 'Restore failed',
+                                  });
+                                } finally {
+                                  setCloudBusy(false);
+                                }
+                              }}
+                              className="w-full sm:w-auto px-4 py-2.5 bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-slate-800 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-60"
+                            >
+                              <DownloadCloud size={14} />
+                              {at.restoreCloudBtn}
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={openAuthModal}
+                              className="w-full sm:w-auto px-4 py-2.5 bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-slate-800 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
+                            >
+                              <UserIcon size={14} />
+                              {at.settingsManageAccount}
+                            </button>
+                          </div>
+                          {cloudActionMsg && (
+                            <p className={`text-xs font-semibold ${cloudActionMsg.type === 'success' ? 'text-emerald-600' : 'text-red-600'}`}>
+                              {cloudActionMsg.text}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
                     {/* Export & Import (Restore) Section */}
                     <div className="pt-6 pb-2 flex flex-col items-center">
                       <label className="text-xs font-black uppercase tracking-widest text-indigo-600 mb-2 flex items-center justify-center gap-2">
@@ -2029,6 +2175,43 @@ export default function SettingsTab({
                       <p className="text-slate-700 text-sm leading-relaxed">
                         {tData.aboutText2}
                       </p>
+                    </div>
+                    <div className="py-5 space-y-3 text-left">
+                      <h3 className="text-base font-bold text-slate-900 flex items-center justify-center gap-2 text-center">
+                        <Cloud size={16} className="text-indigo-500 shrink-0" />
+                        <span>{at.aboutCloudTitle}</span>
+                      </h3>
+                      <p className="text-slate-700 text-xs sm:text-sm leading-relaxed text-center">
+                        {at.aboutCloudIntro}
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div className="p-3.5 rounded-2xl bg-black/5 border border-black/5 space-y-1.5">
+                          <h4 className="text-xs font-bold text-slate-900">{at.aboutCloudMethodsTitle}</h4>
+                          <ul className="space-y-1 text-xs text-slate-700 list-disc pl-4">
+                            {at.aboutCloudMethods.map((item) => (
+                              <li key={item}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                        <div className="p-3.5 rounded-2xl bg-black/5 border border-black/5 space-y-1.5">
+                          <h4 className="text-xs font-bold text-slate-900">{at.aboutCloudBenefitsTitle}</h4>
+                          <ul className="space-y-1 text-xs text-slate-700 list-disc pl-4">
+                            {at.aboutCloudBenefits.map((item) => (
+                              <li key={item}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                      <div className="pt-2 flex justify-center">
+                        <button
+                          type="button"
+                          onClick={openAuthModal}
+                          className="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 !text-white text-white text-xs font-bold uppercase tracking-wider cursor-pointer shadow-xs"
+                          style={{ color: '#ffffff' }}
+                        >
+                          {user ? at.aboutCloudManageCta : at.aboutCloudCta}
+                        </button>
+                      </div>
                     </div>
                     <div className="pt-6">
                       <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">

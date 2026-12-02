@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Plus,
@@ -18,8 +18,14 @@ import {
   Plane,
   FolderOpen
 } from 'lucide-react';
-import { useLocalStorage } from '../../hooks/useLocalStorage';
 import TipTapEditor from './TipTapEditor';
+import { GEEKTABS_STORAGE_SYNC_EVENT } from '../../hooks/useLocalStorage';
+import {
+  getWorkspaceCachedValue,
+  hydrateWorkspaceStorage,
+  saveWorkspaceBatch,
+  saveWorkspaceValue,
+} from '../../services/workspaceStorage';
 
 interface Section {
   id: string;
@@ -1101,67 +1107,209 @@ const NOTES_T: Record<string, Record<string, string>> = {
   }
 };
 
+const normalizeNotesState = (rawSections: Section[] | null | undefined, rawNotes: Note[] | null | undefined) => {
+  const inputSections = Array.isArray(rawSections) && rawSections.length > 0 ? rawSections : DEFAULT_SECTIONS;
+  const inputNotes = Array.isArray(rawNotes) ? rawNotes : [];
+
+  const idRemap: Record<string, string> = {};
+  const customSections: Section[] = [];
+  const seenCustomIds = new Set<string>();
+
+  inputSections.forEach((sec) => {
+    if (!sec || !sec.id) return;
+    const mappedById = DEFAULT_SECTION_IDS.has(sec.id) ? sec.id : undefined;
+    const mappedByName = LEGACY_DEFAULT_NAME_TO_ID[(sec.name || '').trim().toLowerCase()];
+    const canonicalId = mappedById || mappedByName;
+
+    if (canonicalId) {
+      if (sec.id !== canonicalId) {
+        idRemap[sec.id] = canonicalId;
+      }
+    } else if (!seenCustomIds.has(sec.id)) {
+      seenCustomIds.add(sec.id);
+      customSections.push(sec);
+    }
+  });
+
+  const normalizedNotes = inputNotes.map((n) => {
+    const targetId = idRemap[n.sectionId];
+    if (targetId && targetId !== n.sectionId) {
+      return { ...n, sectionId: targetId };
+    }
+    return n;
+  });
+
+  // Preserve any custom/future sectionId referenced by notes even if section metadata was missing
+  normalizedNotes.forEach((n) => {
+    if (n.sectionId && !DEFAULT_SECTION_IDS.has(n.sectionId) && !seenCustomIds.has(n.sectionId)) {
+      seenCustomIds.add(n.sectionId);
+      customSections.push({
+        id: n.sectionId,
+        name: n.sectionId.replace(/^sec-/, '') || 'Notes',
+        color: SECTION_COLORS[customSections.length % SECTION_COLORS.length],
+      });
+    }
+  });
+
+  return {
+    sections: [...DEFAULT_SECTIONS, ...customSections],
+    notes: normalizedNotes,
+  };
+};
+
 export default function NotesTab({ language = 'English' }: NotesTabProps = {}) {
   const dictionary = NOTES_T[language] || NOTES_T['English'];
   const extraT = NOTES_EXTRA_T[language] || NOTES_EXTRA_T['English'];
   const locale = NOTES_LOCALES[language] || 'en-US';
 
-  const [sections, setSections] = useLocalStorage<Section[]>('GeekTabs-one-sections', DEFAULT_SECTIONS);
-  const [notes, setNotes] = useLocalStorage<Note[]>('GeekTabs-one-notes', []);
+  const initialNormalized = normalizeNotesState(
+    getWorkspaceCachedValue<Section[]>('GeekTabs-one-sections'),
+    getWorkspaceCachedValue<Note[]>('GeekTabs-one-notes')
+  );
 
-  // Ensure default sections are normalized to Quick Notes / Personal / Creative / Work / Recipe / Travel
+  const [sections, setSections] = useState<Section[]>(initialNormalized.sections);
+  const [notes, setNotes] = useState<Note[]>(initialNormalized.notes);
+
+  const [activeSectionId, setActiveSectionIdState] = useState<string>(() => {
+    const cachedSection = getWorkspaceCachedValue<string>('GeekTabs-one-active-section');
+    return typeof cachedSection === 'string' && cachedSection ? cachedSection : 'sec-quick';
+  });
+  const [activeNoteId, setActiveNoteIdState] = useState<string | null>(() => {
+    const cachedNote = getWorkspaceCachedValue<string | null>('GeekTabs-one-active-note');
+    return typeof cachedNote === 'string' ? cachedNote : null;
+  });
+
+  const sectionsRef = useRef(sections);
+  const notesRef = useRef(notes);
+  const activeSectionRef = useRef(activeSectionId);
+  const activeNoteRef = useRef(activeNoteId);
+  const userMutatedRef = useRef(false);
+  const isHydratedRef = useRef(false);
+
+  sectionsRef.current = sections;
+  notesRef.current = notes;
+  activeSectionRef.current = activeSectionId;
+  activeNoteRef.current = activeNoteId;
+
+  const setActiveSectionId = useCallback((id: string) => {
+    activeSectionRef.current = id;
+    setActiveSectionIdState(id);
+    void saveWorkspaceValue('GeekTabs-one-active-section', id);
+  }, []);
+
+  const setActiveNoteId = useCallback((id: string | null) => {
+    activeNoteRef.current = id;
+    setActiveNoteIdState(id);
+    void saveWorkspaceValue('GeekTabs-one-active-note', id);
+  }, []);
+
+  // Reconcile & hydrate all Notes sections and note pages from multi-layer durable storage
   useEffect(() => {
-    const idRemap: Record<string, string> = {};
-    setSections((prev) => {
-      const customSections: Section[] = [];
-      const seenCustomIds = new Set<string>();
+    let cancelled = false;
+    (async () => {
+      const snapshot = await hydrateWorkspaceStorage();
+      if (cancelled) return;
 
-      prev.forEach((sec) => {
-        const mappedById = DEFAULT_SECTION_IDS.has(sec.id) ? sec.id : undefined;
-        const mappedByName = LEGACY_DEFAULT_NAME_TO_ID[sec.name.trim().toLowerCase()];
-        const canonicalId = mappedById || mappedByName;
+      if (!userMutatedRef.current) {
+        const storedSections = snapshot['GeekTabs-one-sections']?.value as Section[] | undefined;
+        const storedNotes = snapshot['GeekTabs-one-notes']?.value as Note[] | undefined;
+        const storedActiveSection = snapshot['GeekTabs-one-active-section']?.value;
+        const storedActiveNote = snapshot['GeekTabs-one-active-note']?.value;
 
-        if (canonicalId) {
-          if (sec.id !== canonicalId) {
-            idRemap[sec.id] = canonicalId;
-          }
-        } else if (!seenCustomIds.has(sec.id)) {
-          seenCustomIds.add(sec.id);
-          customSections.push(sec);
+        const normalized = normalizeNotesState(storedSections, storedNotes);
+        sectionsRef.current = normalized.sections;
+        notesRef.current = normalized.notes;
+        setSections(normalized.sections);
+        setNotes(normalized.notes);
+
+        if (
+          typeof storedActiveSection === 'string' &&
+          normalized.sections.some((s) => s.id === storedActiveSection)
+        ) {
+          activeSectionRef.current = storedActiveSection;
+          setActiveSectionIdState(storedActiveSection);
         }
-      });
 
-      const normalized = [...DEFAULT_SECTIONS, ...customSections];
-      const isSame =
-        normalized.length === prev.length &&
-        normalized.every(
-          (s, idx) =>
-            prev[idx].id === s.id &&
-            prev[idx].name === s.name &&
-            prev[idx].color === s.color
-        );
+        if (
+          typeof storedActiveNote === 'string' &&
+          normalized.notes.some((n) => n.id === storedActiveNote)
+        ) {
+          activeNoteRef.current = storedActiveNote;
+          setActiveNoteIdState(storedActiveNote);
+        }
 
-      return isSame ? prev : normalized;
-    });
-
-    if (Object.keys(idRemap).length > 0) {
-      setNotes((prev) => {
-        let changed = false;
-        const mapped = prev.map((n) => {
-          const targetId = idRemap[n.sectionId];
-          if (targetId && targetId !== n.sectionId) {
-            changed = true;
-            return { ...n, sectionId: targetId };
-          }
-          return n;
+        await saveWorkspaceBatch({
+          'GeekTabs-one-sections': normalized.sections,
+          'GeekTabs-one-notes': normalized.notes,
         });
-        return changed ? mapped : prev;
-      });
-    }
-  }, [setSections, setNotes]);
+      }
 
-  const [activeSectionId, setActiveSectionId] = useState<string>('sec-quick');
-  const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
+      isHydratedRef.current = true;
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleCloudSync = () => {
+      const storedSections = getWorkspaceCachedValue<Section[]>('GeekTabs-one-sections');
+      const storedNotes = getWorkspaceCachedValue<Note[]>('GeekTabs-one-notes');
+      const storedActiveSection = getWorkspaceCachedValue<string>('GeekTabs-one-active-section');
+      const storedActiveNote = getWorkspaceCachedValue<string | null>('GeekTabs-one-active-note');
+
+      const normalized = normalizeNotesState(storedSections, storedNotes);
+      sectionsRef.current = normalized.sections;
+      notesRef.current = normalized.notes;
+      setSections(normalized.sections);
+      setNotes(normalized.notes);
+
+      if (
+        typeof storedActiveSection === 'string' &&
+        normalized.sections.some((s) => s.id === storedActiveSection)
+      ) {
+        activeSectionRef.current = storedActiveSection;
+        setActiveSectionIdState(storedActiveSection);
+      }
+
+      if (
+        typeof storedActiveNote === 'string' &&
+        normalized.notes.some((n) => n.id === storedActiveNote)
+      ) {
+        activeNoteRef.current = storedActiveNote;
+        setActiveNoteIdState(storedActiveNote);
+      }
+      isHydratedRef.current = true;
+    };
+
+    window.addEventListener(GEEKTABS_STORAGE_SYNC_EVENT, handleCloudSync);
+    return () => window.removeEventListener(GEEKTABS_STORAGE_SYNC_EVENT, handleCloudSync);
+  }, []);
+
+  // Flush latest Notes sections & pages before tab unload / hide
+  useEffect(() => {
+    const flushNow = () => {
+      if (!isHydratedRef.current && !userMutatedRef.current) return;
+      void saveWorkspaceBatch({
+        'GeekTabs-one-sections': sectionsRef.current,
+        'GeekTabs-one-notes': notesRef.current,
+        'GeekTabs-one-active-section': activeSectionRef.current,
+        'GeekTabs-one-active-note': activeNoteRef.current,
+      });
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') flushNow();
+    };
+    window.addEventListener('pagehide', flushNow);
+    window.addEventListener('beforeunload', flushNow);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('pagehide', flushNow);
+      window.removeEventListener('beforeunload', flushNow);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
 
   const [newSectionName, setNewSectionName] = useState('');
   const [isCreatingSection, setIsCreatingSection] = useState(false);
@@ -1190,7 +1338,7 @@ export default function NotesTab({ language = 'English' }: NotesTabProps = {}) {
     if (activeNoteId && !notes.some(n => n.id === activeNoteId && (n.sectionId || 'sec-quick') === currentSectionId)) {
       setActiveNoteId(null);
     }
-  }, [activeNoteId, notes, currentSectionId]);
+  }, [activeNoteId, notes, currentSectionId, setActiveNoteId]);
 
   // Record saved snapshot for existing notes when opened
   useEffect(() => {
@@ -1207,7 +1355,7 @@ export default function NotesTab({ language = 'English' }: NotesTabProps = {}) {
     e.preventDefault();
     const trimmed = newSectionName.trim();
     if (!trimmed) return;
-    const existingDefault = sections.find(
+    const existingDefault = sectionsRef.current.find(
       (s) => s.name.trim().toLowerCase() === trimmed.toLowerCase() && isDefaultSection(s)
     );
     if (existingDefault) {
@@ -1217,14 +1365,22 @@ export default function NotesTab({ language = 'English' }: NotesTabProps = {}) {
       setIsCreatingSection(false);
       return;
     }
+    userMutatedRef.current = true;
     const newSec: Section = {
       id: 'sec-' + Date.now().toString(),
       name: trimmed,
-      color: SECTION_COLORS[sections.length % SECTION_COLORS.length]
+      color: SECTION_COLORS[sectionsRef.current.length % SECTION_COLORS.length]
     };
-    setSections([...sections, newSec]);
+    const nextSections = [...sectionsRef.current, newSec];
+    sectionsRef.current = nextSections;
+    setSections(nextSections);
     setActiveSectionId(newSec.id);
     setActiveNoteId(null);
+    void saveWorkspaceBatch({
+      'GeekTabs-one-sections': nextSections,
+      'GeekTabs-one-active-section': newSec.id,
+      'GeekTabs-one-active-note': null,
+    });
     setNewSectionName('');
     setIsCreatingSection(false);
   };
@@ -1238,26 +1394,33 @@ export default function NotesTab({ language = 'English' }: NotesTabProps = {}) {
 
   const handleSaveEditSection = (id: string, e?: React.FormEvent) => {
     e?.preventDefault();
-    const target = sections.find((s) => s.id === id);
+    const target = sectionsRef.current.find((s) => s.id === id);
     if (!target || isDefaultSection(target)) {
       setEditingSectionId(null);
       return;
     }
     const trimmed = editingSectionName.trim();
     if (!trimmed || DEFAULT_SECTION_NAMES.has(trimmed.toLowerCase())) return;
-    setSections(sections.map(s => (s.id === id ? { ...s, name: trimmed } : s)));
+    userMutatedRef.current = true;
+    const nextSections = sectionsRef.current.map(s => (s.id === id ? { ...s, name: trimmed } : s));
+    sectionsRef.current = nextSections;
+    setSections(nextSections);
+    void saveWorkspaceValue('GeekTabs-one-sections', nextSections);
     setEditingSectionId(null);
     setEditingSectionName('');
   };
 
   const handleDeleteSection = (id: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
-    const target = sections.find((s) => s.id === id);
-    if (!target || isDefaultSection(target) || sections.length <= 1) {
+    const target = sectionsRef.current.find((s) => s.id === id);
+    if (!target || isDefaultSection(target) || sectionsRef.current.length <= 1) {
       return;
     }
-    const filtered = sections.filter(s => s.id !== id);
-    const remainingNotes = notes.filter(n => n.sectionId !== id);
+    userMutatedRef.current = true;
+    const filtered = sectionsRef.current.filter(s => s.id !== id);
+    const remainingNotes = notesRef.current.filter(n => n.sectionId !== id);
+    sectionsRef.current = filtered;
+    notesRef.current = remainingNotes;
     setSections(filtered);
     setNotes(remainingNotes);
 
@@ -1265,14 +1428,24 @@ export default function NotesTab({ language = 'English' }: NotesTabProps = {}) {
       setEditingSectionId(null);
       setEditingSectionName('');
     }
-    if (activeSectionId === id) {
-      const nextSecId = filtered[0]?.id || 'sec-quick';
+    let nextSecId = activeSectionRef.current;
+    let nextNoteId = activeNoteRef.current;
+    if (activeSectionRef.current === id) {
+      nextSecId = filtered[0]?.id || 'sec-quick';
+      nextNoteId = null;
       setActiveSectionId(nextSecId);
       setActiveNoteId(null);
     }
+    void saveWorkspaceBatch({
+      'GeekTabs-one-sections': filtered,
+      'GeekTabs-one-notes': remainingNotes,
+      'GeekTabs-one-active-section': nextSecId,
+      'GeekTabs-one-active-note': nextNoteId,
+    });
   };
 
   const handleCreateNote = () => {
+    userMutatedRef.current = true;
     const newNote: Note = {
       id: 'note-' + Date.now().toString(),
       title: '',
@@ -1285,65 +1458,68 @@ export default function NotesTab({ language = 'English' }: NotesTabProps = {}) {
       content: '',
       isNew: true,
     };
-    setNotes((prev) => {
-      const next = [newNote, ...prev];
-      try {
-        window.localStorage.setItem('GeekTabs-one-notes', JSON.stringify(next));
-      } catch {
-        // Handled by useLocalStorage
-      }
-      return next;
-    });
+    const next = [newNote, ...notesRef.current];
+    notesRef.current = next;
+    setNotes(next);
     setActiveNoteId(newNote.id);
+    void saveWorkspaceBatch({
+      'GeekTabs-one-sections': sectionsRef.current,
+      'GeekTabs-one-notes': next,
+      'GeekTabs-one-active-section': currentSectionId,
+      'GeekTabs-one-active-note': newNote.id,
+    });
   };
 
   const handleDeleteNote = (id: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
+    userMutatedRef.current = true;
     delete savedSnapshotsRef.current[id];
-    setNotes((prev) => {
-      const updated = prev.filter((n) => n.id !== id);
-      if (activeNoteId === id) {
-        setActiveNoteId(null);
-      }
-      try {
-        window.localStorage.setItem('GeekTabs-one-notes', JSON.stringify(updated));
-      } catch {
-        // Handled by useLocalStorage
-      }
-      return updated;
+    const updated = notesRef.current.filter((n) => n.id !== id);
+    notesRef.current = updated;
+    setNotes(updated);
+    const nextActiveNote = activeNoteRef.current === id ? null : activeNoteRef.current;
+    if (activeNoteRef.current === id) {
+      setActiveNoteId(null);
+    }
+    void saveWorkspaceBatch({
+      'GeekTabs-one-notes': updated,
+      'GeekTabs-one-active-note': nextActiveNote,
     });
   };
 
   const updateNote = (id: string, updates: Partial<Note>) => {
-    setNotes((prev) =>
-      prev.map((n) => {
-        if (n.id === id) {
-          return { ...n, ...updates, updatedAt: Date.now() };
-        }
-        return n;
-      })
-    );
+    userMutatedRef.current = true;
+    const next = notesRef.current.map((n) => {
+      if (n.id === id) {
+        return { ...n, ...updates, updatedAt: Date.now() };
+      }
+      return n;
+    });
+    notesRef.current = next;
+    setNotes(next);
+    void saveWorkspaceValue('GeekTabs-one-notes', next);
   };
 
   const handleSaveNoteNow = (id: string) => {
-    setNotes((prev) => {
-      const next = prev.map((n) => {
-        if (n.id === id) {
-          savedSnapshotsRef.current[id] = {
-            title: n.title,
-            content: n.content,
-            isNew: false,
-          };
-          return { ...n, updatedAt: Date.now() };
-        }
-        return n;
-      });
-      try {
-        window.localStorage.setItem('GeekTabs-one-notes', JSON.stringify(next));
-      } catch {
-        // Handled by useLocalStorage
+    userMutatedRef.current = true;
+    const next = notesRef.current.map((n) => {
+      if (n.id === id) {
+        savedSnapshotsRef.current[id] = {
+          title: n.title,
+          content: n.content,
+          isNew: false,
+        };
+        return { ...n, updatedAt: Date.now() };
       }
-      return next;
+      return n;
+    });
+    notesRef.current = next;
+    setNotes(next);
+    void saveWorkspaceBatch({
+      'GeekTabs-one-sections': sectionsRef.current,
+      'GeekTabs-one-notes': next,
+      'GeekTabs-one-active-section': currentSectionId,
+      'GeekTabs-one-active-note': id,
     });
     setSavedNoticeId(id);
     window.setTimeout(() => {
@@ -1358,17 +1534,13 @@ export default function NotesTab({ language = 'English' }: NotesTabProps = {}) {
       return;
     }
     if (snap) {
-      setNotes((prev) => {
-        const next = prev.map((n) =>
-          n.id === id ? { ...n, title: snap.title, content: snap.content } : n
-        );
-        try {
-          window.localStorage.setItem('GeekTabs-one-notes', JSON.stringify(next));
-        } catch {
-          // Handled by useLocalStorage
-        }
-        return next;
-      });
+      userMutatedRef.current = true;
+      const next = notesRef.current.map((n) =>
+        n.id === id ? { ...n, title: snap.title, content: snap.content } : n
+      );
+      notesRef.current = next;
+      setNotes(next);
+      void saveWorkspaceValue('GeekTabs-one-notes', next);
       setEditorResetKey((k) => k + 1);
     }
   };

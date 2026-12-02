@@ -1383,6 +1383,56 @@ const renderBookmarkBrandIcon = (link: Link) => {
   const title = (link.title || '').toLowerCase().trim();
   const url = (link.url || '').toLowerCase();
 
+  // Reddit (Classic Snoo Robot Head)
+  if (title === 'reddit' || url.includes('reddit.com')) {
+    return (
+      <svg viewBox="0 0 24 24" className="w-7 h-7 md:w-8 md:h-8 transition-all group-hover:scale-110 duration-300">
+        <circle cx="12" cy="12" r="11" fill="#FF4500" />
+        <path
+          d="M12 9.4l1.15-3.45 2.75.6"
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="16.7" cy="6.75" r="1.2" fill="#ffffff" />
+        <circle cx="6.2" cy="12.2" r="1.55" fill="#ffffff" />
+        <circle cx="17.8" cy="12.2" r="1.55" fill="#ffffff" />
+        <ellipse cx="12" cy="13.8" rx="5.75" ry="4.25" fill="#ffffff" />
+        <circle cx="9.75" cy="13.25" r="1.05" fill="#FF4500" />
+        <circle cx="14.25" cy="13.25" r="1.05" fill="#FF4500" />
+        <path
+          d="M9.65 15.55c.7.68 1.48 1.0 2.35 1.0s1.65-.32 2.35-1.0"
+          fill="none"
+          stroke="#FF4500"
+          strokeWidth="1.05"
+          strokeLinecap="round"
+        />
+      </svg>
+    );
+  }
+
+  // Travelocity (Official Three-Star Brand Mark)
+  if (title === 'travelocity' || url.includes('travelocity.com')) {
+    return (
+      <svg viewBox="0 0 24 24" className="w-7 h-7 md:w-8 md:h-8 transition-all group-hover:scale-110 duration-300">
+        <polygon
+          points="17.71,1.99 17.53,6.74 21.88,8.67 17.31,9.97 16.82,14.7 14.17,10.75 9.52,11.75 12.46,8.01 10.07,3.89 14.53,5.53"
+          fill="#0073B2"
+        />
+        <polygon
+          points="4.82,10.63 6.9,13.35 10.18,12.38 8.25,15.2 10.18,18.02 6.9,17.05 4.82,19.77 4.72,16.35 1.5,15.2 4.72,14.05"
+          fill="#F36A00"
+        />
+        <polygon
+          points="15.1,15.71 15.29,17.89 17.4,18.54 15.37,19.4 15.41,21.59 13.97,19.94 11.89,20.65 13.02,18.77 11.7,17.01 13.84,17.51"
+          fill="#004A80"
+        />
+      </svg>
+    );
+  }
+
   // Microsoft OneDrive (Official Cloud Icon)
   if (title === 'onedrive' || title === 'one drive' || url.includes('onedrive.live.com') || url.includes('onedrive')) {
     return (

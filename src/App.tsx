@@ -15,6 +15,7 @@ import TipsWidget from './components/Widgets/TipsWidget';
 import ReminderWidget from './components/Widgets/ReminderWidget';
 import HoroscopeInfo from './components/Widgets/HoroscopeInfo';
 import Dock from './components/Navigation/Dock';
+import AuthModal from './components/Auth/AuthModal';
 import { OfflineIndicator } from './components/PWAInstallButton';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import Calendar from './components/Tabs/Calendar';
@@ -29,6 +30,7 @@ import LegalInfoPages from './components/Tabs/LegalInfoPages';
 import ToolGuideSection from './components/Tabs/ToolGuideSection';
 import { t } from './i18n';
 import { isGifWallpaperUrl } from './services/wallpaperStorage';
+import { hydrateWorkspaceStorage } from './services/workspaceStorage';
 
 const DEFAULT_WALLPAPERS = [
   { id: 'def-1', url: 'https://upload.wikimedia.org/wikipedia/commons/8/82/Lake_Wanaka_-_northern_part%2C_New_Zealand.jpg', category: 'Nature' },
@@ -335,6 +337,11 @@ export default function App() {
     const handleQuotaExceeded = () => setGmpQuotaExceeded(true);
     window.addEventListener('gmp-quota-exceeded', handleQuotaExceeded);
     return () => window.removeEventListener('gmp-quota-exceeded', handleQuotaExceeded);
+  }, []);
+
+  // Reconcile durable To-Do and Notes storage across all layers on app startup
+  React.useEffect(() => {
+    void hydrateWorkspaceStorage();
   }, []);
 
   // Initialize Default background and restore points
@@ -1085,6 +1092,7 @@ export default function App() {
         setLanguage={setLanguage}
       />
       <OfflineIndicator language={language} />
+      <AuthModal language={language} isDarkMode={isDarkMode} />
     </div>
   );
 }

@@ -1,26 +1,80 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Plus, Check, Trash2, ListTodo, Pencil, X, Inbox, Calendar, Circle, Flag, Menu, Users, CalendarDays, User, Briefcase, ShoppingBag, PanelLeft, PanelLeftClose } from 'lucide-react';
-import { useLocalStorage } from '../../hooks/useLocalStorage';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { Plus, Check, Trash2, ListTodo, Pencil, X, Calendar, Flag, Users, CalendarDays, User, Briefcase, ShoppingBag, PanelLeft, PanelLeftClose, Folder } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import ConfirmModal from '../ConfirmModal';
+import { GEEKTABS_STORAGE_SYNC_EVENT } from '../../hooks/useLocalStorage';
+import {
+  getWorkspaceCachedValue,
+  hydrateWorkspaceStorage,
+  saveWorkspaceBatch,
+  saveWorkspaceValue,
+} from '../../services/workspaceStorage';
 
 interface Task {
   id: string;
   text: string;
   completed: boolean;
-  project: string; // "Today" | "Personal" | "Shopping" | "Work" | "Meetings" | "Events"
+  project: string; // Default section IDs or custom section IDs
   priority: 1 | 2 | 3 | 4; // 1 = High, 2 = Medium, 3 = Low, 4 = None
   description?: string;
 }
 
-const PROJECTS = [
-  { id: 'Today', name: 'Today', icon: <Calendar size={16} className="text-[#4f46e5] fill-[#4f46e5]/10" /> },
-  { id: 'Personal', name: 'Personal', icon: <User size={16} className="text-purple-500 fill-purple-500/10" /> },
-  { id: 'Shopping', name: 'Shopping', icon: <ShoppingBag size={16} className="text-amber-500 fill-amber-500/10" /> },
-  { id: 'Work', name: 'Work', icon: <Briefcase size={16} className="text-indigo-500 fill-indigo-500/10" /> },
-  { id: 'Meetings', name: 'Meetings', icon: <Users size={16} className="text-blue-500 fill-blue-500/10" /> },
-  { id: 'Events', name: 'Events', icon: <CalendarDays size={16} className="text-emerald-500 fill-emerald-500/10" /> },
+export interface TodoSection {
+  id: string;
+  name: string;
+  color: string;
+}
+
+const DEFAULT_PROJECTS: TodoSection[] = [
+  { id: 'Today', name: 'Today', color: '#4f46e5' },
+  { id: 'Personal', name: 'Personal', color: '#a855f7' },
+  { id: 'Shopping', name: 'Shopping', color: '#f59e0b' },
+  { id: 'Work', name: 'Work', color: '#6366f1' },
+  { id: 'Meetings', name: 'Meetings', color: '#3b82f6' },
+  { id: 'Events', name: 'Events', color: '#10b981' },
 ];
+
+const DEFAULT_PROJECT_IDS = new Set(DEFAULT_PROJECTS.map((p) => p.id));
+const SECTION_PALETTE = ['#4f46e5', '#2563eb', '#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4'];
+
+const getProjectIcon = (id: string, color?: string) => {
+  switch (id) {
+    case 'Today': return <Calendar size={16} className="text-[#4f46e5] fill-[#4f46e5]/10" />;
+    case 'Personal': return <User size={16} className="text-purple-500 fill-purple-500/10" />;
+    case 'Shopping': return <ShoppingBag size={16} className="text-amber-500 fill-amber-500/10" />;
+    case 'Work': return <Briefcase size={16} className="text-indigo-500 fill-indigo-500/10" />;
+    case 'Meetings': return <Users size={16} className="text-blue-500 fill-blue-500/10" />;
+    case 'Events': return <CalendarDays size={16} className="text-emerald-500 fill-emerald-500/10" />;
+    default: return <Folder size={16} style={{ color: color || '#4f46e5' }} />;
+  }
+};
+
+const normalizeTodoSections = (rawSections: TodoSection[] | null | undefined, taskList: Task[]): TodoSection[] => {
+  const customMap = new Map<string, TodoSection>();
+  if (Array.isArray(rawSections)) {
+    for (const sec of rawSections) {
+      if (!sec || !sec.id || DEFAULT_PROJECT_IDS.has(sec.id)) continue;
+      if (!customMap.has(sec.id)) {
+        customMap.set(sec.id, {
+          id: sec.id,
+          name: sec.name || sec.id,
+          color: sec.color || SECTION_PALETTE[customMap.size % SECTION_PALETTE.length],
+        });
+      }
+    }
+  }
+  for (const task of taskList) {
+    const pid = (task.project === 'Inbox' ? 'Work' : task.project) || 'Work';
+    if (!DEFAULT_PROJECT_IDS.has(pid) && !customMap.has(pid)) {
+      customMap.set(pid, {
+        id: pid,
+        name: pid,
+        color: SECTION_PALETTE[customMap.size % SECTION_PALETTE.length],
+      });
+    }
+  }
+  return [...DEFAULT_PROJECTS, ...Array.from(customMap.values())];
+};
 
 const INITIAL_TASKS: Task[] = [
   { id: 't-work-1', text: 'register website', completed: false, project: 'Work', priority: 4 },
@@ -839,34 +893,44 @@ const TODO_EXTRA_T: Record<string, {
   deleteTaskBtn: string;
   closeEditModal: string;
   deleteConfirmBtn: string;
+  newBtn: string;
+  addSectionTitle: string;
+  sectionNamePlaceholder: string;
+  createBtn: string;
+  manageSectionTitle: string;
+  manageSectionMsg: string;
+  editSectionBtn: string;
+  deleteSectionBtn: string;
+  saveSectionTitle: string;
+  cancelEditTitle: string;
 }> = {
-  English: { closeSidebar: 'Close sidebar', hideSidebar: 'Hide sidebar', showSidebar: 'Show sidebar', toggleSidebar: 'Toggle sidebar', markComplete: 'Mark complete', markIncomplete: 'Mark incomplete', editTaskTitle: 'Edit Task', editTaskBtn: 'Edit task', deleteTaskBtn: 'Delete task', closeEditModal: 'Close edit modal', deleteConfirmBtn: 'Delete' },
-  Chinese: { closeSidebar: '关闭侧边栏', hideSidebar: '隐藏侧边栏', showSidebar: '显示侧边栏', toggleSidebar: '切换侧边栏', markComplete: '标记为已完成', markIncomplete: '标记为未完成', editTaskTitle: '编辑任务', editTaskBtn: '编辑任务', deleteTaskBtn: '删除任务', closeEditModal: '关闭编辑弹窗', deleteConfirmBtn: '删除' },
-  'Chinese Traditional': { closeSidebar: '關閉側邊欄', hideSidebar: '隱藏側邊欄', showSidebar: '顯示側邊欄', toggleSidebar: '切換側邊欄', markComplete: '標記為已完成', markIncomplete: '標記為未完成', editTaskTitle: '編輯任務', editTaskBtn: '編輯任務', deleteTaskBtn: '刪除任務', closeEditModal: '關閉編輯視窗', deleteConfirmBtn: '刪除' },
-  Spanish: { closeSidebar: 'Cerrar barra lateral', hideSidebar: 'Ocultar barra lateral', showSidebar: 'Mostrar barra lateral', toggleSidebar: 'Alternar barra lateral', markComplete: 'Marcar como completada', markIncomplete: 'Marcar como incompleta', editTaskTitle: 'Editar tarea', editTaskBtn: 'Editar tarea', deleteTaskBtn: 'Eliminar tarea', closeEditModal: 'Cerrar ventana de edición', deleteConfirmBtn: 'Eliminar' },
-  French: { closeSidebar: 'Fermer le panneau', hideSidebar: 'Masquer le panneau', showSidebar: 'Afficher le panneau', toggleSidebar: 'Basculer le panneau', markComplete: 'Marquer comme terminée', markIncomplete: 'Marquer comme non terminée', editTaskTitle: 'Modifier la tâche', editTaskBtn: 'Modifier la tâche', deleteTaskBtn: 'Supprimer la tâche', closeEditModal: 'Fermer la fenêtre d’édition', deleteConfirmBtn: 'Supprimer' },
-  German: { closeSidebar: 'Seitenleiste schließen', hideSidebar: 'Seitenleiste ausblenden', showSidebar: 'Seitenleiste einblenden', toggleSidebar: 'Seitenleiste umschalten', markComplete: 'Als erledigt markieren', markIncomplete: 'Als unerledigt markieren', editTaskTitle: 'Aufgabe bearbeiten', editTaskBtn: 'Aufgabe bearbeiten', deleteTaskBtn: 'Aufgabe löschen', closeEditModal: 'Bearbeitungsfenster schließen', deleteConfirmBtn: 'Löschen' },
-  Japanese: { closeSidebar: 'サイドバーを閉じる', hideSidebar: 'サイドバーを隠す', showSidebar: 'サイドバーを表示', toggleSidebar: 'サイドバーを切り替え', markComplete: '完了にする', markIncomplete: '未完了に戻す', editTaskTitle: 'タスクを編集', editTaskBtn: 'タスクを編集', deleteTaskBtn: 'タスクを削除', closeEditModal: '編集モーダルを閉じる', deleteConfirmBtn: '削除' },
-  Korean: { closeSidebar: '사이드바 닫기', hideSidebar: '사이드바 숨기기', showSidebar: '사이드바 표시', toggleSidebar: '사이드바 전환', markComplete: '완료로 표시', markIncomplete: '미완료로 표시', editTaskTitle: '할 일 수정', editTaskBtn: '할 일 수정', deleteTaskBtn: '할 일 삭제', closeEditModal: '수정 창 닫기', deleteConfirmBtn: '삭제' },
-  Italian: { closeSidebar: 'Chiudi barra laterale', hideSidebar: 'Nascondi barra laterale', showSidebar: 'Mostra barra laterale', toggleSidebar: 'Attiva/disattiva barra laterale', markComplete: 'Segna come completata', markIncomplete: 'Segna come incompleta', editTaskTitle: 'Modifica attività', editTaskBtn: 'Modifica attività', deleteTaskBtn: 'Elimina attività', closeEditModal: 'Chiudi finestra di modifica', deleteConfirmBtn: 'Elimina' },
-  Russian: { closeSidebar: 'Закрыть панель', hideSidebar: 'Скрыть панель', showSidebar: 'Показать панель', toggleSidebar: 'Переключить панель', markComplete: 'Отметить выполненной', markIncomplete: 'Отметить невыполненной', editTaskTitle: 'Редактировать задачу', editTaskBtn: 'Редактировать задачу', deleteTaskBtn: 'Удалить задачу', closeEditModal: 'Закрыть окно редактирования', deleteConfirmBtn: 'Удалить' },
-  Luxembourgish: { closeSidebar: 'Säiteläischt zoumaachen', hideSidebar: 'Säiteläischt verstoppen', showSidebar: 'Säiteläischt weisen', toggleSidebar: 'Säiteläischt ëmschalten', markComplete: 'Als fäerdeg markéieren', markIncomplete: 'Als net fäerdeg markéieren', editTaskTitle: 'Aufgab änneren', editTaskBtn: 'Aufgab änneren', deleteTaskBtn: 'Aufgab läschen', closeEditModal: 'Beaarbechtungsfënster zoumaachen', deleteConfirmBtn: 'Läschen' },
-  Dutch: { closeSidebar: 'Zijbalk sluiten', hideSidebar: 'Zijbalk verbergen', showSidebar: 'Zijbalk tonen', toggleSidebar: 'Zijbalk wisselen', markComplete: 'Markeren als voltooid', markIncomplete: 'Markeren als onvoltooid', editTaskTitle: 'Taak bewerken', editTaskBtn: 'Taak bewerken', deleteTaskBtn: 'Taak verwijderen', closeEditModal: 'Bewerkvenster sluiten', deleteConfirmBtn: 'Verwijderen' },
-  Swedish: { closeSidebar: 'Stäng sidopanel', hideSidebar: 'Dölj sidopanel', showSidebar: 'Visa sidopanel', toggleSidebar: 'Växla sidopanel', markComplete: 'Markera som klar', markIncomplete: 'Markera som ej klar', editTaskTitle: 'Redigera uppgift', editTaskBtn: 'Redigera uppgift', deleteTaskBtn: 'Ta bort uppgift', closeEditModal: 'Stäng redigeringsfönster', deleteConfirmBtn: 'Ta bort' },
-  Finnish: { closeSidebar: 'Sulje sivupalkki', hideSidebar: 'Piilota sivupalkki', showSidebar: 'Näytä sivupalkki', toggleSidebar: 'Vaihda sivupalkki', markComplete: 'Merkitse valmiiksi', markIncomplete: 'Merkitse keskeneräiseksi', editTaskTitle: 'Muokkaa tehtävää', editTaskBtn: 'Muokkaa tehtävää', deleteTaskBtn: 'Poista tehtävä', closeEditModal: 'Sulje muokkausikkuna', deleteConfirmBtn: 'Poista' },
-  Hindi: { closeSidebar: 'साइडबार बंद करें', hideSidebar: 'साइडबार छिपाएँ', showSidebar: 'साइडबार दिखाएँ', toggleSidebar: 'साइडबार टॉगल करें', markComplete: 'पूर्ण चिह्नित करें', markIncomplete: 'अपूर्ण चिह्नित करें', editTaskTitle: 'कार्य संपादित करें', editTaskBtn: 'कार्य संपादित करें', deleteTaskBtn: 'कार्य हटाएँ', closeEditModal: 'संपादन विंडो बंद करें', deleteConfirmBtn: 'हटाएँ' },
-  Norwegian: { closeSidebar: 'Lukk sidefelt', hideSidebar: 'Skjul sidefelt', showSidebar: 'Vis sidefelt', toggleSidebar: 'Veksle sidefelt', markComplete: 'Merk som fullført', markIncomplete: 'Merk som ufullført', editTaskTitle: 'Rediger oppgave', editTaskBtn: 'Rediger oppgave', deleteTaskBtn: 'Slett oppgave', closeEditModal: 'Lukk redigeringsvindu', deleteConfirmBtn: 'Slett' },
-  Thai: { closeSidebar: 'ปิดแถบด้านข้าง', hideSidebar: 'ซ่อนแถบด้านข้าง', showSidebar: 'แสดงแถบด้านข้าง', toggleSidebar: 'สลับแถบด้านข้าง', markComplete: 'ทำเครื่องหมายว่าเสร็จสิ้น', markIncomplete: 'ทำเครื่องหมายว่ายังไม่เสร็จ', editTaskTitle: 'แก้ไขงาน', editTaskBtn: 'แก้ไขงาน', deleteTaskBtn: 'ลบงาน', closeEditModal: 'ปิดหน้าต่างแก้ไข', deleteConfirmBtn: 'ลบ' },
-  Portuguese: { closeSidebar: 'Fechar barra lateral', hideSidebar: 'Ocultar barra lateral', showSidebar: 'Mostrar barra lateral', toggleSidebar: 'Alternar barra lateral', markComplete: 'Marcar como concluída', markIncomplete: 'Marcar como incompleta', editTaskTitle: 'Editar Tarefa', editTaskBtn: 'Editar tarefa', deleteTaskBtn: 'Eliminar tarefa', closeEditModal: 'Fechar janela de edição', deleteConfirmBtn: 'Eliminar' },
-  Vietnamese: { closeSidebar: 'Đóng thanh bên', hideSidebar: 'Ẩn thanh bên', showSidebar: 'Hiện thanh bên', toggleSidebar: 'Bật/tắt thanh bên', markComplete: 'Đánh dấu hoàn thành', markIncomplete: 'Đánh dấu chưa hoàn thành', editTaskTitle: 'Chỉnh sửa công việc', editTaskBtn: 'Chỉnh sửa công việc', deleteTaskBtn: 'Xóa công việc', closeEditModal: 'Đóng hộp thoại sửa', deleteConfirmBtn: 'Xóa' },
-  Polish: { closeSidebar: 'Zamknij panel boczny', hideSidebar: 'Ukryj panel boczny', showSidebar: 'Pokaż panel boczny', toggleSidebar: 'Przełącz panel boczny', markComplete: 'Oznacz jako ukończone', markIncomplete: 'Oznacz jako nieukończone', editTaskTitle: 'Edytuj zadanie', editTaskBtn: 'Edytuj zadanie', deleteTaskBtn: 'Usuń zadanie', closeEditModal: 'Zamknij okno edycji', deleteConfirmBtn: 'Usuń' },
-  Danish: { closeSidebar: 'Luk sidebjælke', hideSidebar: 'Skjul sidebjælke', showSidebar: 'Vis sidebjælke', toggleSidebar: 'Skift sidebjælke', markComplete: 'Marker som fuldført', markIncomplete: 'Marker som ufuldført', editTaskTitle: 'Rediger opgave', editTaskBtn: 'Rediger opgave', deleteTaskBtn: 'Slet opgave', closeEditModal: 'Luk redigeringsvindue', deleteConfirmBtn: 'Slet' },
-  Turkish: { closeSidebar: 'Kenar çubuğunu kapat', hideSidebar: 'Kenar çubuğunu gizle', showSidebar: 'Kenar çubuğunu göster', toggleSidebar: 'Kenar çubuğunu aç/kapat', markComplete: 'Tamamlandı olarak işaretle', markIncomplete: 'Tamamlanmadı olarak işaretle', editTaskTitle: 'Görevi Düzenle', editTaskBtn: 'Görevi düzenle', deleteTaskBtn: 'Görevi sil', closeEditModal: 'Düzenleme penceresini kapat', deleteConfirmBtn: 'Sil' },
-  Greek: { closeSidebar: 'Κλείσιμο πλευρικής μπάρας', hideSidebar: 'Απόκρυψη πλευρικής μπάρας', showSidebar: 'Εμφάνιση πλευρικής μπάρας', toggleSidebar: 'Εναλλαγή πλευρικής μπάρας', markComplete: 'Σήμανση ως ολοκληρωμένη', markIncomplete: 'Σήμανση ως ημιτελής', editTaskTitle: 'Επεξεργασία Εργασίας', editTaskBtn: 'Επεξεργασία εργασίας', deleteTaskBtn: 'Διαγραφή εργασίας', closeEditModal: 'Κλείσιμο παραθύρου επεξεργασίας', deleteConfirmBtn: 'Διαγραφή' },
-  Belgum: { closeSidebar: 'Zijbalk sluiten', hideSidebar: 'Zijbalk verbergen', showSidebar: 'Zijbalk tonen', toggleSidebar: 'Zijbalk wisselen', markComplete: 'Markeren als voltooid', markIncomplete: 'Markeren als niet voltooid', editTaskTitle: 'Taak bewerken', editTaskBtn: 'Taak bewerken', deleteTaskBtn: 'Taak verwijderen', closeEditModal: 'Bewerkvenster sluiten', deleteConfirmBtn: 'Verwijderen' },
+  English: { closeSidebar: 'Close sidebar', hideSidebar: 'Hide sidebar', showSidebar: 'Show sidebar', toggleSidebar: 'Toggle sidebar', markComplete: 'Mark complete', markIncomplete: 'Mark incomplete', editTaskTitle: 'Edit Task', editTaskBtn: 'Edit task', deleteTaskBtn: 'Delete task', closeEditModal: 'Close edit modal', deleteConfirmBtn: 'Delete', newBtn: 'New', addSectionTitle: 'Add Category', sectionNamePlaceholder: 'Category name...', createBtn: 'CREATE', manageSectionTitle: 'Category Options', manageSectionMsg: 'Do you want to edit or delete this category?', editSectionBtn: 'Edit', deleteSectionBtn: 'Delete', saveSectionTitle: 'Save category', cancelEditTitle: 'Cancel edit' },
+  Chinese: { closeSidebar: '关闭侧边栏', hideSidebar: '隐藏侧边栏', showSidebar: '显示侧边栏', toggleSidebar: '切换侧边栏', markComplete: '标记为已完成', markIncomplete: '标记为未完成', editTaskTitle: '编辑任务', editTaskBtn: '编辑任务', deleteTaskBtn: '删除任务', closeEditModal: '关闭编辑弹窗', deleteConfirmBtn: '删除', newBtn: '新建', addSectionTitle: '添加分类', sectionNamePlaceholder: '分类名称...', createBtn: '创建', manageSectionTitle: '分类选项', manageSectionMsg: '您想编辑还是删除此分类？', editSectionBtn: '编辑', deleteSectionBtn: '删除', saveSectionTitle: '保存分类', cancelEditTitle: '取消编辑' },
+  'Chinese Traditional': { closeSidebar: '關閉側邊欄', hideSidebar: '隱藏側邊欄', showSidebar: '顯示側邊欄', toggleSidebar: '切換側邊欄', markComplete: '標記為已完成', markIncomplete: '標記為未完成', editTaskTitle: '編輯任務', editTaskBtn: '編輯任務', deleteTaskBtn: '刪除任務', closeEditModal: '關閉編輯視窗', deleteConfirmBtn: '刪除', newBtn: '新增', addSectionTitle: '新增分類', sectionNamePlaceholder: '分類名稱...', createBtn: '建立', manageSectionTitle: '分類選項', manageSectionMsg: '您要編輯或刪除此分類嗎？', editSectionBtn: '編輯', deleteSectionBtn: '刪除', saveSectionTitle: '儲存分類', cancelEditTitle: '取消編輯' },
+  Spanish: { closeSidebar: 'Cerrar barra lateral', hideSidebar: 'Ocultar barra lateral', showSidebar: 'Mostrar barra lateral', toggleSidebar: 'Alternar barra lateral', markComplete: 'Marcar como completada', markIncomplete: 'Marcar como incompleta', editTaskTitle: 'Editar tarea', editTaskBtn: 'Editar tarea', deleteTaskBtn: 'Eliminar tarea', closeEditModal: 'Cerrar ventana de edición', deleteConfirmBtn: 'Eliminar', newBtn: 'Nueva', addSectionTitle: 'Añadir categoría', sectionNamePlaceholder: 'Nombre de categoría...', createBtn: 'CREAR', manageSectionTitle: 'Opciones de categoría', manageSectionMsg: '¿Deseas editar o eliminar esta categoría?', editSectionBtn: 'Editar', deleteSectionBtn: 'Eliminar', saveSectionTitle: 'Guardar categoría', cancelEditTitle: 'Cancelar edición' },
+  French: { closeSidebar: 'Fermer le panneau', hideSidebar: 'Masquer le panneau', showSidebar: 'Afficher le panneau', toggleSidebar: 'Basculer le panneau', markComplete: 'Marquer comme terminée', markIncomplete: 'Marquer comme non terminée', editTaskTitle: 'Modifier la tâche', editTaskBtn: 'Modifier la tâche', deleteTaskBtn: 'Supprimer la tâche', closeEditModal: 'Fermer la fenêtre d’édition', deleteConfirmBtn: 'Supprimer', newBtn: 'Nouveau', addSectionTitle: 'Ajouter une catégorie', sectionNamePlaceholder: 'Nom de catégorie...', createBtn: 'CRÉER', manageSectionTitle: 'Options de catégorie', manageSectionMsg: 'Voulez-vous modifier ou supprimer cette catégorie ?', editSectionBtn: 'Modifier', deleteSectionBtn: 'Supprimer', saveSectionTitle: 'Enregistrer', cancelEditTitle: 'Annuler' },
+  German: { closeSidebar: 'Seitenleiste schließen', hideSidebar: 'Seitenleiste ausblenden', showSidebar: 'Seitenleiste einblenden', toggleSidebar: 'Seitenleiste umschalten', markComplete: 'Als erledigt markieren', markIncomplete: 'Als unerledigt markieren', editTaskTitle: 'Aufgabe bearbeiten', editTaskBtn: 'Aufgabe bearbeiten', deleteTaskBtn: 'Aufgabe löschen', closeEditModal: 'Bearbeitungsfenster schließen', deleteConfirmBtn: 'Löschen', newBtn: 'Neu', addSectionTitle: 'Kategorie hinzufügen', sectionNamePlaceholder: 'Kategoriename...', createBtn: 'ERSTELLEN', manageSectionTitle: 'Kategorieoptionen', manageSectionMsg: 'Möchten Sie diese Kategorie bearbeiten oder löschen?', editSectionBtn: 'Bearbeiten', deleteSectionBtn: 'Löschen', saveSectionTitle: 'Speichern', cancelEditTitle: 'Abbrechen' },
+  Japanese: { closeSidebar: 'サイドバーを閉じる', hideSidebar: 'サイドバーを隠す', showSidebar: 'サイドバーを表示', toggleSidebar: 'サイドバーを切り替え', markComplete: '完了にする', markIncomplete: '未完了に戻す', editTaskTitle: 'タスクを編集', editTaskBtn: 'タスクを編集', deleteTaskBtn: 'タスクを削除', closeEditModal: '編集モーダルを閉じる', deleteConfirmBtn: '削除', newBtn: '新規', addSectionTitle: 'カテゴリを追加', sectionNamePlaceholder: 'カテゴリ名...', createBtn: '作成', manageSectionTitle: 'カテゴリ設定', manageSectionMsg: 'このカテゴリを編集または削除しますか？', editSectionBtn: '編集', deleteSectionBtn: '削除', saveSectionTitle: '保存', cancelEditTitle: 'キャンセル' },
+  Korean: { closeSidebar: '사이드바 닫기', hideSidebar: '사이드바 숨기기', showSidebar: '사이드바 표시', toggleSidebar: '사이드바 전환', markComplete: '완료로 표시', markIncomplete: '미완료로 표시', editTaskTitle: '할 일 수정', editTaskBtn: '할 일 수정', deleteTaskBtn: '할 일 삭제', closeEditModal: '수정 창 닫기', deleteConfirmBtn: '삭제', newBtn: '새로 만들기', addSectionTitle: '카테고리 추가', sectionNamePlaceholder: '카테고리 이름...', createBtn: '만들기', manageSectionTitle: '카테고리 옵션', manageSectionMsg: '이 카테고리를 수정하거나 삭제하시겠습니까?', editSectionBtn: '수정', deleteSectionBtn: '삭제', saveSectionTitle: '저장', cancelEditTitle: '취소' },
+  Italian: { closeSidebar: 'Chiudi barra laterale', hideSidebar: 'Nascondi barra laterale', showSidebar: 'Mostra barra laterale', toggleSidebar: 'Attiva/disattiva barra laterale', markComplete: 'Segna come completata', markIncomplete: 'Segna come incompleta', editTaskTitle: 'Modifica attività', editTaskBtn: 'Modifica attività', deleteTaskBtn: 'Elimina attività', closeEditModal: 'Chiudi finestra di modifica', deleteConfirmBtn: 'Elimina', newBtn: 'Nuova', addSectionTitle: 'Aggiungi categoria', sectionNamePlaceholder: 'Nome categoria...', createBtn: 'CREA', manageSectionTitle: 'Opzioni categoria', manageSectionMsg: 'Vuoi modificare o eliminare questa categoria?', editSectionBtn: 'Modifica', deleteSectionBtn: 'Elimina', saveSectionTitle: 'Salva', cancelEditTitle: 'Annulla' },
+  Russian: { closeSidebar: 'Закрыть панель', hideSidebar: 'Скрыть панель', showSidebar: 'Показать панель', toggleSidebar: 'Переключить панель', markComplete: 'Отметить выполненной', markIncomplete: 'Отметить невыполненной', editTaskTitle: 'Редактировать задачу', editTaskBtn: 'Редактировать задачу', deleteTaskBtn: 'Удалить задачу', closeEditModal: 'Закрыть окно редактирования', deleteConfirmBtn: 'Удалить', newBtn: 'Создать', addSectionTitle: 'Добавить категорию', sectionNamePlaceholder: 'Название категории...', createBtn: 'СОЗДАТЬ', manageSectionTitle: 'Настройки категории', manageSectionMsg: 'Редактировать или удалить эту категорию?', editSectionBtn: 'Изменить', deleteSectionBtn: 'Удалить', saveSectionTitle: 'Сохранить', cancelEditTitle: 'Отмена' },
+  Luxembourgish: { closeSidebar: 'Säiteläischt zoumaachen', hideSidebar: 'Säiteläischt verstoppen', showSidebar: 'Säiteläischt weisen', toggleSidebar: 'Säiteläischt ëmschalten', markComplete: 'Als fäerdeg markéieren', markIncomplete: 'Als net fäerdeg markéieren', editTaskTitle: 'Aufgab änneren', editTaskBtn: 'Aufgab änneren', deleteTaskBtn: 'Aufgab läschen', closeEditModal: 'Beaarbechtungsfënster zoumaachen', deleteConfirmBtn: 'Läschen', newBtn: 'Nei', addSectionTitle: 'Kategorie derbäisetzen', sectionNamePlaceholder: 'Kategorienumm...', createBtn: 'ERSTELLEN', manageSectionTitle: 'Kategorie-Optiounen', manageSectionMsg: 'Wëllt Dir dës Kategorie änneren oder läschen?', editSectionBtn: 'Änneren', deleteSectionBtn: 'Läschen', saveSectionTitle: 'Späicheren', cancelEditTitle: 'Ofbriechen' },
+  Dutch: { closeSidebar: 'Zijbalk sluiten', hideSidebar: 'Zijbalk verbergen', showSidebar: 'Zijbalk tonen', toggleSidebar: 'Zijbalk wisselen', markComplete: 'Markeren als voltooid', markIncomplete: 'Markeren als onvoltooid', editTaskTitle: 'Taak bewerken', editTaskBtn: 'Taak bewerken', deleteTaskBtn: 'Taak verwijderen', closeEditModal: 'Bewerkvenster sluiten', deleteConfirmBtn: 'Verwijderen', newBtn: 'Nieuw', addSectionTitle: 'Categorie toevoegen', sectionNamePlaceholder: 'Categorienaam...', createBtn: 'MAKEN', manageSectionTitle: 'Categorie-opties', manageSectionMsg: 'Wilt u deze categorie bewerken of verwijderen?', editSectionBtn: 'Bewerken', deleteSectionBtn: 'Verwijderen', saveSectionTitle: 'Opslaan', cancelEditTitle: 'Annuleren' },
+  Swedish: { closeSidebar: 'Stäng sidopanel', hideSidebar: 'Dölj sidopanel', showSidebar: 'Visa sidopanel', toggleSidebar: 'Växla sidopanel', markComplete: 'Markera som klar', markIncomplete: 'Markera som ej klar', editTaskTitle: 'Redigera uppgift', editTaskBtn: 'Redigera uppgift', deleteTaskBtn: 'Ta bort uppgift', closeEditModal: 'Stäng redigeringsfönster', deleteConfirmBtn: 'Ta bort', newBtn: 'Ny', addSectionTitle: 'Lägg till kategori', sectionNamePlaceholder: 'Kategorinamn...', createBtn: 'SKAPA', manageSectionTitle: 'Kategorialternativ', manageSectionMsg: 'Vill du redigera eller ta bort denna kategori?', editSectionBtn: 'Redigera', deleteSectionBtn: 'Ta bort', saveSectionTitle: 'Spara', cancelEditTitle: 'Avbryt' },
+  Finnish: { closeSidebar: 'Sulje sivupalkki', hideSidebar: 'Piilota sivupalkki', showSidebar: 'Näytä sivupalkki', toggleSidebar: 'Vaihda sivupalkki', markComplete: 'Merkitse valmiiksi', markIncomplete: 'Merkitse keskeneräiseksi', editTaskTitle: 'Muokkaa tehtävää', editTaskBtn: 'Muokkaa tehtävää', deleteTaskBtn: 'Poista tehtävä', closeEditModal: 'Sulje muokkausikkuna', deleteConfirmBtn: 'Poista', newBtn: 'Uusi', addSectionTitle: 'Lisää luokka', sectionNamePlaceholder: 'Luokan nimi...', createBtn: 'LUO', manageSectionTitle: 'Luokan asetukset', manageSectionMsg: 'Haluatko muokata tai poistaa tämän luokan?', editSectionBtn: 'Muokkaa', deleteSectionBtn: 'Poista', saveSectionTitle: 'Tallenna', cancelEditTitle: 'Peruuta' },
+  Hindi: { closeSidebar: 'साइडबार बंद करें', hideSidebar: 'साइडबार छिपाएँ', showSidebar: 'साइडबार दिखाएँ', toggleSidebar: 'साइडबार टॉगल करें', markComplete: 'पूर्ण चिह्नित करें', markIncomplete: 'अपूर्ण चिह्नित करें', editTaskTitle: 'कार्य संपादित करें', editTaskBtn: 'कार्य संपादित करें', deleteTaskBtn: 'कार्य हटाएँ', closeEditModal: 'संपादन विंडो बंद करें', deleteConfirmBtn: 'हटाएँ', newBtn: 'नया', addSectionTitle: 'श्रेणी जोड़ें', sectionNamePlaceholder: 'श्रेणी का नाम...', createBtn: 'बनाएँ', manageSectionTitle: 'श्रेणी विकल्प', manageSectionMsg: 'क्या आप इस श्रेणी को संपादित या हटाना चाहते हैं?', editSectionBtn: 'संपादित करें', deleteSectionBtn: 'हटाएँ', saveSectionTitle: 'सहेजें', cancelEditTitle: 'रद्द करें' },
+  Norwegian: { closeSidebar: 'Lukk sidefelt', hideSidebar: 'Skjul sidefelt', showSidebar: 'Vis sidefelt', toggleSidebar: 'Veksle sidefelt', markComplete: 'Merk som fullført', markIncomplete: 'Merk som ufullført', editTaskTitle: 'Rediger oppgave', editTaskBtn: 'Rediger oppgave', deleteTaskBtn: 'Slett oppgave', closeEditModal: 'Lukk redigeringsvindu', deleteConfirmBtn: 'Slett', newBtn: 'Ny', addSectionTitle: 'Legg til kategori', sectionNamePlaceholder: 'Kategorinavn...', createBtn: 'OPPRETT', manageSectionTitle: 'Kategorivalg', manageSectionMsg: 'Vil du redigere eller slette denne kategorien?', editSectionBtn: 'Rediger', deleteSectionBtn: 'Slett', saveSectionTitle: 'Lagre', cancelEditTitle: 'Avbryt' },
+  Thai: { closeSidebar: 'ปิดแถบด้านข้าง', hideSidebar: 'ซ่อนแถบด้านข้าง', showSidebar: 'แสดงแถบด้านข้าง', toggleSidebar: 'สลับแถบด้านข้าง', markComplete: 'ทำเครื่องหมายว่าเสร็จสิ้น', markIncomplete: 'ทำเครื่องหมายว่ายังไม่เสร็จ', editTaskTitle: 'แก้ไขงาน', editTaskBtn: 'แก้ไขงาน', deleteTaskBtn: 'ลบงาน', closeEditModal: 'ปิดหน้าต่างแก้ไข', deleteConfirmBtn: 'ลบ', newBtn: 'ใหม่', addSectionTitle: 'เพิ่มหมวดหมู่', sectionNamePlaceholder: 'ชื่อหมวดหมู่...', createBtn: 'สร้าง', manageSectionTitle: 'ตัวเลือกหมวดหมู่', manageSectionMsg: 'คุณต้องการแก้ไขหรือลบหมวดหมู่นี้หรือไม่?', editSectionBtn: 'แก้ไข', deleteSectionBtn: 'ลบ', saveSectionTitle: 'บันทึก', cancelEditTitle: 'ยกเลิก' },
+  Portuguese: { closeSidebar: 'Fechar barra lateral', hideSidebar: 'Ocultar barra lateral', showSidebar: 'Mostrar barra lateral', toggleSidebar: 'Alternar barra lateral', markComplete: 'Marcar como concluída', markIncomplete: 'Marcar como incompleta', editTaskTitle: 'Editar Tarefa', editTaskBtn: 'Editar tarefa', deleteTaskBtn: 'Eliminar tarefa', closeEditModal: 'Fechar janela de edição', deleteConfirmBtn: 'Eliminar', newBtn: 'Nova', addSectionTitle: 'Adicionar categoria', sectionNamePlaceholder: 'Nome da categoria...', createBtn: 'CRIAR', manageSectionTitle: 'Opções da categoria', manageSectionMsg: 'Pretende editar ou eliminar esta categoria?', editSectionBtn: 'Editar', deleteSectionBtn: 'Eliminar', saveSectionTitle: 'Guardar', cancelEditTitle: 'Cancelar' },
+  Vietnamese: { closeSidebar: 'Đóng thanh bên', hideSidebar: 'Ẩn thanh bên', showSidebar: 'Hiện thanh bên', toggleSidebar: 'Bật/tắt thanh bên', markComplete: 'Đánh dấu hoàn thành', markIncomplete: 'Đánh dấu chưa hoàn thành', editTaskTitle: 'Chỉnh sửa công việc', editTaskBtn: 'Chỉnh sửa công việc', deleteTaskBtn: 'Xóa công việc', closeEditModal: 'Đóng hộp thoại sửa', deleteConfirmBtn: 'Xóa', newBtn: 'Mới', addSectionTitle: 'Thêm danh mục', sectionNamePlaceholder: 'Tên danh mục...', createBtn: 'TẠO', manageSectionTitle: 'Tùy chọn danh mục', manageSectionMsg: 'Bạn muốn sửa hay xóa danh mục này?', editSectionBtn: 'Sửa', deleteSectionBtn: 'Xóa', saveSectionTitle: 'Lưu', cancelEditTitle: 'Hủy' },
+  Polish: { closeSidebar: 'Zamknij panel boczny', hideSidebar: 'Ukryj panel boczny', showSidebar: 'Pokaż panel boczny', toggleSidebar: 'Przełącz panel boczny', markComplete: 'Oznacz jako ukończone', markIncomplete: 'Oznacz jako nieukończone', editTaskTitle: 'Edytuj zadanie', editTaskBtn: 'Edytuj zadanie', deleteTaskBtn: 'Usuń zadanie', closeEditModal: 'Zamknij okno edycji', deleteConfirmBtn: 'Usuń', newBtn: 'Nowa', addSectionTitle: 'Dodaj kategorię', sectionNamePlaceholder: 'Nazwa kategorii...', createBtn: 'UTWÓRZ', manageSectionTitle: 'Opcje kategorii', manageSectionMsg: 'Czy chcesz edytować lub usunąć tę kategorię?', editSectionBtn: 'Edytuj', deleteSectionBtn: 'Usuń', saveSectionTitle: 'Zapisz', cancelEditTitle: 'Anuluj' },
+  Danish: { closeSidebar: 'Luk sidebjælke', hideSidebar: 'Skjul sidebjælke', showSidebar: 'Vis sidebjælke', toggleSidebar: 'Skift sidebjælke', markComplete: 'Marker som fuldført', markIncomplete: 'Marker som ufuldført', editTaskTitle: 'Rediger opgave', editTaskBtn: 'Rediger opgave', deleteTaskBtn: 'Slet opgave', closeEditModal: 'Luk redigeringsvindue', deleteConfirmBtn: 'Slet', newBtn: 'Ny', addSectionTitle: 'Tilføj kategori', sectionNamePlaceholder: 'Kategorinavn...', createBtn: 'OPRET', manageSectionTitle: 'Kategoriindstillinger', manageSectionMsg: 'Vil du redigere eller slette denne kategori?', editSectionBtn: 'Rediger', deleteSectionBtn: 'Slet', saveSectionTitle: 'Gem', cancelEditTitle: 'Annuller' },
+  Turkish: { closeSidebar: 'Kenar çubuğunu kapat', hideSidebar: 'Kenar çubuğunu gizle', showSidebar: 'Kenar çubuğunu göster', toggleSidebar: 'Kenar çubuğunu aç/kapat', markComplete: 'Tamamlandı olarak işaretle', markIncomplete: 'Tamamlanmadı olarak işaretle', editTaskTitle: 'Görevi Düzenle', editTaskBtn: 'Görevi düzenle', deleteTaskBtn: 'Görevi sil', closeEditModal: 'Düzenleme penceresini kapat', deleteConfirmBtn: 'Sil', newBtn: 'Yeni', addSectionTitle: 'Kategori Ekle', sectionNamePlaceholder: 'Kategori adı...', createBtn: 'OLUŞTUR', manageSectionTitle: 'Kategori Seçenekleri', manageSectionMsg: 'Bu kategoriyi düzenlemek veya silmek ister misiniz?', editSectionBtn: 'Düzenle', deleteSectionBtn: 'Sil', saveSectionTitle: 'Kaydet', cancelEditTitle: 'İptal' },
+  Greek: { closeSidebar: 'Κλείσιμο πλευρικής μπάρας', hideSidebar: 'Απόκρυψη πλευρικής μπάρας', showSidebar: 'Εμφάνιση πλευρικής μπάρας', toggleSidebar: 'Εναλλαγή πλευρικής μπάρας', markComplete: 'Σήμανση ως ολοκληρωμένη', markIncomplete: 'Σήμανση ως ημιτελής', editTaskTitle: 'Επεξεργασία Εργασίας', editTaskBtn: 'Επεξεργασία εργασίας', deleteTaskBtn: 'Διαγραφή εργασίας', closeEditModal: 'Κλείσιμο παραθύρου επεξεργασίας', deleteConfirmBtn: 'Διαγραφή', newBtn: 'Νέα', addSectionTitle: 'Προσθήκη κατηγορίας', sectionNamePlaceholder: 'Όνομα κατηγορίας...', createBtn: 'ΔΗΜΙΟΥΡΓΙΑ', manageSectionTitle: 'Επιλογές κατηγορίας', manageSectionMsg: 'Θέλετε να επεξεργαστείτε ή να διαγράψετε αυτήν την κατηγορία;', editSectionBtn: 'Επεξεργασία', deleteSectionBtn: 'Διαγραφή', saveSectionTitle: 'Αποθήκευση', cancelEditTitle: 'Ακύρωση' },
+  Belgum: { closeSidebar: 'Zijbalk sluiten', hideSidebar: 'Zijbalk verbergen', showSidebar: 'Zijbalk tonen', toggleSidebar: 'Zijbalk wisselen', markComplete: 'Markeren als voltooid', markIncomplete: 'Markeren als niet voltooid', editTaskTitle: 'Taak bewerken', editTaskBtn: 'Taak bewerken', deleteTaskBtn: 'Taak verwijderen', closeEditModal: 'Bewerkvenster sluiten', deleteConfirmBtn: 'Verwijderen', newBtn: 'Nieuw', addSectionTitle: 'Categorie toevoegen', sectionNamePlaceholder: 'Categorienaam...', createBtn: 'MAKEN', manageSectionTitle: 'Categorie-opties', manageSectionMsg: 'Wilt u deze categorie bewerken of verwijderen?', editSectionBtn: 'Bewerken', deleteSectionBtn: 'Verwijderen', saveSectionTitle: 'Opslaan', cancelEditTitle: 'Annuleren' },
 };
 
-const getProjectName = (id: string, lang: string) => {
+const getProjectName = (id: string, lang: string, customSections?: TodoSection[]) => {
   const dictionary = TODO_T[lang] || TODO_T['English'];
   switch (id) {
     case 'Inbox': return dictionary.inbox;
@@ -876,14 +940,29 @@ const getProjectName = (id: string, lang: string) => {
     case 'Work': return dictionary.work;
     case 'Meetings': return dictionary.meetings;
     case 'Events': return dictionary.events;
-    default: return id;
+    default: {
+      const custom = customSections?.find((s) => s.id === id);
+      return custom ? custom.name : id;
+    }
   }
 };
 
 export default function TodoListTab({ language = 'English' }: TodoListProps) {
   const todoExtra = TODO_EXTRA_T[language] || TODO_EXTRA_T['English'];
-  const [tasks, setTasks] = useLocalStorage<Task[]>('GeekTabs-tasks', INITIAL_TASKS);
-  const [currentProject, setCurrentProject] = useState('Today');
+  const [tasks, setTasks] = useState<Task[]>(() => {
+    const cached = getWorkspaceCachedValue<Task[]>('GeekTabs-tasks');
+    return Array.isArray(cached) ? cached : [];
+  });
+  const [sections, setSections] = useState<TodoSection[]>(() => {
+    const cachedTasks = getWorkspaceCachedValue<Task[]>('GeekTabs-tasks');
+    const cachedSections = getWorkspaceCachedValue<TodoSection[]>('GeekTabs-todo-sections');
+    return normalizeTodoSections(cachedSections, Array.isArray(cachedTasks) ? cachedTasks : []);
+  });
+  const [currentProject, setCurrentProject] = useState<string>(() => {
+    const cachedActive = getWorkspaceCachedValue<string>('GeekTabs-todo-active-section');
+    return typeof cachedActive === 'string' && cachedActive ? cachedActive : 'Today';
+  });
+
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
@@ -892,14 +971,145 @@ export default function TodoListTab({ language = 'English' }: TodoListProps) {
   const [newTaskDesc, setNewTaskDesc] = useState('');
   const [newTaskPriority, setNewTaskPriority] = useState<1 | 2 | 3 | 4>(4);
 
-  // Seed tasks if empty or purge legacy tasks
+  // Custom section creator / editor / menu state
+  const [isCreatingSection, setIsCreatingSection] = useState(false);
+  const [newSectionName, setNewSectionName] = useState('');
+  const [editingSectionId, setEditingSectionId] = useState<string | null>(null);
+  const [editingSectionName, setEditingSectionName] = useState('');
+  const [sectionMenuTarget, setSectionMenuTarget] = useState<TodoSection | null>(null);
+
+  const tasksRef = useRef(tasks);
+  const sectionsRef = useRef(sections);
+  const currentProjectRef = useRef(currentProject);
+  const userMutatedRef = useRef(false);
+  const isHydratedRef = useRef(false);
+
+  tasksRef.current = tasks;
+  sectionsRef.current = sections;
+  currentProjectRef.current = currentProject;
+
+  const persistTasksNow = useCallback((nextTasks: Task[]) => {
+    tasksRef.current = nextTasks;
+    void saveWorkspaceBatch({
+      'GeekTabs-tasks': nextTasks,
+      'GeekTabs-todo-seeded': true,
+    });
+  }, []);
+
+  const persistSectionsNow = useCallback((nextSections: TodoSection[]) => {
+    sectionsRef.current = nextSections;
+    void saveWorkspaceValue('GeekTabs-todo-sections', nextSections);
+  }, []);
+
+  const selectProject = useCallback((projectId: string) => {
+    currentProjectRef.current = projectId;
+    setCurrentProject(projectId);
+    void saveWorkspaceValue('GeekTabs-todo-active-section', projectId);
+  }, []);
+
+  // Reconcile & hydrate from multi-layer durable storage (localStorage, IndexedDB, OPFS, CacheStorage)
   useEffect(() => {
-    if (!tasks || tasks.length === 0) {
-      setTasks(INITIAL_TASKS);
-    } else if (tasks.some(t => t.id && t.id.startsWith('init-'))) {
-      setTasks(prev => prev.filter(t => !t.id || !t.id.startsWith('init-')));
-    }
-  }, [tasks, setTasks]);
+    let cancelled = false;
+    (async () => {
+      const snapshot = await hydrateWorkspaceStorage();
+      if (cancelled) return;
+
+      const storedTasksRaw = snapshot['GeekTabs-tasks']?.value;
+      const storedSectionsRaw = snapshot['GeekTabs-todo-sections']?.value as TodoSection[] | undefined;
+      const storedActiveRaw = snapshot['GeekTabs-todo-active-section']?.value;
+      const wasSeeded = snapshot['GeekTabs-todo-seeded']?.value === true;
+
+      let resolvedTasks: Task[] | null = Array.isArray(storedTasksRaw) ? (storedTasksRaw as Task[]) : null;
+
+      if (resolvedTasks && resolvedTasks.some((t) => t.id && t.id.startsWith('init-'))) {
+        resolvedTasks = resolvedTasks.filter((t) => !t.id || !t.id.startsWith('init-'));
+      }
+
+      if (!userMutatedRef.current) {
+        if (resolvedTasks === null) {
+          resolvedTasks = wasSeeded ? [] : INITIAL_TASKS;
+        }
+        const normalizedSections = normalizeTodoSections(storedSectionsRaw, resolvedTasks);
+
+        tasksRef.current = resolvedTasks;
+        sectionsRef.current = normalizedSections;
+        setTasks(resolvedTasks);
+        setSections(normalizedSections);
+
+        if (
+          typeof storedActiveRaw === 'string' &&
+          normalizedSections.some((s) => s.id === storedActiveRaw)
+        ) {
+          currentProjectRef.current = storedActiveRaw;
+          setCurrentProject(storedActiveRaw);
+        }
+
+        await saveWorkspaceBatch({
+          'GeekTabs-tasks': resolvedTasks,
+          'GeekTabs-todo-sections': normalizedSections,
+          'GeekTabs-todo-seeded': true,
+        });
+      }
+
+      isHydratedRef.current = true;
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleCloudSync = () => {
+      const storedTasksRaw = getWorkspaceCachedValue<Task[]>('GeekTabs-tasks');
+      const storedSectionsRaw = getWorkspaceCachedValue<TodoSection[]>('GeekTabs-todo-sections');
+      const storedActiveRaw = getWorkspaceCachedValue<string>('GeekTabs-todo-active-section');
+      const wasSeeded = getWorkspaceCachedValue<boolean>('GeekTabs-todo-seeded') === true;
+
+      let resolvedTasks: Task[] | null = Array.isArray(storedTasksRaw) ? storedTasksRaw : null;
+      if (resolvedTasks === null) {
+        resolvedTasks = wasSeeded ? [] : INITIAL_TASKS;
+      }
+      const normalizedSections = normalizeTodoSections(storedSectionsRaw, resolvedTasks);
+      tasksRef.current = resolvedTasks;
+      sectionsRef.current = normalizedSections;
+      setTasks(resolvedTasks);
+      setSections(normalizedSections);
+
+      if (typeof storedActiveRaw === 'string' && normalizedSections.some((s) => s.id === storedActiveRaw)) {
+        currentProjectRef.current = storedActiveRaw;
+        setCurrentProject(storedActiveRaw);
+      }
+      isHydratedRef.current = true;
+    };
+
+    window.addEventListener(GEEKTABS_STORAGE_SYNC_EVENT, handleCloudSync);
+    return () => window.removeEventListener(GEEKTABS_STORAGE_SYNC_EVENT, handleCloudSync);
+  }, []);
+
+  // Ensure an active flush runs before the page unloads or becomes hidden
+  useEffect(() => {
+    const flushNow = () => {
+      if (!isHydratedRef.current && !userMutatedRef.current) return;
+      void saveWorkspaceBatch({
+        'GeekTabs-tasks': tasksRef.current,
+        'GeekTabs-todo-sections': sectionsRef.current,
+        'GeekTabs-todo-active-section': currentProjectRef.current,
+        'GeekTabs-todo-seeded': true,
+      });
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') flushNow();
+    };
+    window.addEventListener('pagehide', flushNow);
+    window.addEventListener('beforeunload', flushNow);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('pagehide', flushNow);
+      window.removeEventListener('beforeunload', flushNow);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
 
   const [confirmDeleteTask, setConfirmDeleteTask] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -908,25 +1118,31 @@ export default function TodoListTab({ language = 'English' }: TodoListProps) {
   const [editPriority, setEditPriority] = useState<1 | 2 | 3 | 4>(4);
   const editInputRef = useRef<HTMLInputElement>(null);
 
+  const activeSectionExists = sections.some((s) => s.id === currentProject);
+  const effectiveProject = activeSectionExists ? currentProject : (sections[0]?.id || 'Today');
+
   // Filter tasks based on current category/project
   const filteredTasks = tasks.map(task => ({
     ...task,
     project: (task.project === 'Inbox' ? 'Work' : task.project) || 'Work',
     priority: task.priority || 4
-  })).filter(t => t.project === currentProject);
+  })).filter(t => t.project === effectiveProject);
 
   const addTask = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTaskText.trim()) return;
+    userMutatedRef.current = true;
     const task: Task = {
       id: Date.now().toString(),
       text: newTaskText.trim(),
       description: newTaskDesc.trim() || undefined,
       completed: false,
-      project: currentProject,
+      project: effectiveProject,
       priority: newTaskPriority,
     };
-    setTasks([...tasks, task]);
+    const next = [...tasksRef.current, task];
+    setTasks(next);
+    persistTasksNow(next);
     setNewTaskText('');
     setNewTaskDesc('');
     setShowDescInput(false);
@@ -935,7 +1151,10 @@ export default function TodoListTab({ language = 'English' }: TodoListProps) {
   };
 
   const toggleTask = (id: string) => {
-    setTasks(tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t));
+    userMutatedRef.current = true;
+    const next = tasksRef.current.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+    setTasks(next);
+    persistTasksNow(next);
   };
 
   const startEdit = (task: Task) => {
@@ -948,25 +1167,89 @@ export default function TodoListTab({ language = 'English' }: TodoListProps) {
   const handleEditSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (editingId && editValue.trim() !== '') {
-      setTasks(
-        tasks.map(t =>
-          t.id === editingId
-            ? {
-                ...t,
-                text: editValue.trim(),
-                description: editDescValue.trim() || undefined,
-                priority: editPriority,
-              }
-            : t
-        )
+      userMutatedRef.current = true;
+      const next = tasksRef.current.map(t =>
+        t.id === editingId
+          ? {
+              ...t,
+              text: editValue.trim(),
+              description: editDescValue.trim() || undefined,
+              priority: editPriority,
+            }
+          : t
       );
+      setTasks(next);
+      persistTasksNow(next);
     }
     setEditingId(null);
   };
 
   const deleteTask = (id: string) => {
-    setTasks(tasks.filter(t => t.id !== id));
+    userMutatedRef.current = true;
+    const next = tasksRef.current.filter(t => t.id !== id);
+    setTasks(next);
+    persistTasksNow(next);
     setConfirmDeleteTask(null);
+  };
+
+  const handleCreateSection = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newSectionName.trim();
+    if (!trimmed) return;
+    const existing = sectionsRef.current.find(
+      (s) => s.name.trim().toLowerCase() === trimmed.toLowerCase() || s.id.toLowerCase() === trimmed.toLowerCase()
+    );
+    if (existing) {
+      selectProject(existing.id);
+      setNewSectionName('');
+      setIsCreatingSection(false);
+      return;
+    }
+    userMutatedRef.current = true;
+    const newSec: TodoSection = {
+      id: 'todo-sec-' + Date.now().toString(),
+      name: trimmed,
+      color: SECTION_PALETTE[sectionsRef.current.length % SECTION_PALETTE.length],
+    };
+    const nextSections = [...sectionsRef.current, newSec];
+    setSections(nextSections);
+    persistSectionsNow(nextSections);
+    selectProject(newSec.id);
+    setNewSectionName('');
+    setIsCreatingSection(false);
+  };
+
+  const handleSaveEditSection = (id: string, e: React.FormEvent) => {
+    e.preventDefault();
+    if (DEFAULT_PROJECT_IDS.has(id)) {
+      setEditingSectionId(null);
+      return;
+    }
+    const trimmed = editingSectionName.trim();
+    if (!trimmed) return;
+    userMutatedRef.current = true;
+    const nextSections = sectionsRef.current.map((s) => (s.id === id ? { ...s, name: trimmed } : s));
+    setSections(nextSections);
+    persistSectionsNow(nextSections);
+    setEditingSectionId(null);
+    setEditingSectionName('');
+  };
+
+  const handleDeleteSection = (id: string) => {
+    if (DEFAULT_PROJECT_IDS.has(id)) return;
+    userMutatedRef.current = true;
+    const nextSections = sectionsRef.current.filter((s) => s.id !== id);
+    const nextTasks = tasksRef.current.filter((t) => ((t.project === 'Inbox' ? 'Work' : t.project) || 'Work') !== id);
+    setSections(nextSections);
+    setTasks(nextTasks);
+    void saveWorkspaceBatch({
+      'GeekTabs-todo-sections': nextSections,
+      'GeekTabs-tasks': nextTasks,
+      'GeekTabs-todo-seeded': true,
+    });
+    if (currentProjectRef.current === id) {
+      selectProject('Today');
+    }
   };
 
   const count = filteredTasks.length;
@@ -1031,42 +1314,166 @@ export default function TodoListTab({ language = 'English' }: TodoListProps) {
 
         {/* Sidebar Navigation Items */}
         <div className="flex-1 overflow-y-auto px-4 py-2 space-y-1.5 scrollbar-thin">
-          <div className="px-3 pt-2 pb-1.5 text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-white/70">
-            {dict.sidebarHeader}
+          <div className="px-3 pt-2 pb-1.5 flex items-center justify-between gap-2">
+            <span className="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-white/70">
+              {dict.sidebarHeader}
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsCreatingSection((prev) => !prev)}
+              className="px-2 py-1 rounded-lg bg-black/5 dark:bg-white/10 hover:bg-[#5438dc]/10 text-slate-600 dark:text-white/70 hover:text-[#5438dc] border border-black/5 dark:border-white/10 cursor-pointer text-[10px] font-bold flex items-center gap-1 transition-all"
+              title={todoExtra.addSectionTitle}
+            >
+              <Plus size={10} strokeWidth={2.5} />
+              <span>{todoExtra.newBtn}</span>
+            </button>
           </div>
-          {PROJECTS.map((proj) => {
+
+          <AnimatePresence>
+            {isCreatingSection && (
+              <motion.form
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                onSubmit={handleCreateSection}
+                className="overflow-hidden flex flex-col gap-2 px-1 pb-2"
+              >
+                <input
+                  autoFocus
+                  type="text"
+                  value={newSectionName}
+                  onChange={(e) => setNewSectionName(e.target.value)}
+                  placeholder={todoExtra.sectionNamePlaceholder}
+                  className="w-full bg-white dark:bg-black/30 border border-black/10 dark:border-white/15 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#5438dc]/30 focus:border-[#5438dc] text-slate-900 dark:text-white"
+                />
+                <div className="flex gap-1.5 justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setIsCreatingSection(false)}
+                    className="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-black/10 dark:bg-white/10 hover:bg-black/20 dark:hover:bg-white/20 text-slate-700 dark:text-white cursor-pointer"
+                  >
+                    {dict.cancel}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={!newSectionName.trim()}
+                    style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
+                    className="px-3 py-1 bg-[#5438dc] hover:bg-[#472fc2] !text-white text-white rounded-xl text-[10px] font-black uppercase tracking-wider disabled:opacity-45 cursor-pointer"
+                  >
+                    {todoExtra.createBtn}
+                  </button>
+                </div>
+              </motion.form>
+            )}
+          </AnimatePresence>
+
+          {sections.map((proj) => {
+            const isDefault = DEFAULT_PROJECT_IDS.has(proj.id);
+            const isEditing = !isDefault && editingSectionId === proj.id;
             const countVal = tasks.filter(t => ((t.project === 'Inbox' ? 'Work' : t.project) || 'Work') === proj.id && !t.completed).length;
-            const active = currentProject === proj.id;
+            const active = effectiveProject === proj.id;
+
+            if (isEditing) {
+              return (
+                <form
+                  key={proj.id}
+                  onSubmit={(e) => handleSaveEditSection(proj.id, e)}
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-black/5 dark:bg-white/10 border border-[#5438dc]/40"
+                >
+                  <span className="shrink-0">{getProjectIcon(proj.id, proj.color)}</span>
+                  <input
+                    autoFocus
+                    type="text"
+                    value={editingSectionName}
+                    onChange={(e) => setEditingSectionName(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') {
+                        e.preventDefault();
+                        setEditingSectionId(null);
+                        setEditingSectionName('');
+                      }
+                    }}
+                    className="flex-1 min-w-0 bg-white dark:bg-black/30 border border-black/10 dark:border-white/15 rounded-lg px-2 py-1 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#5438dc]/30 text-slate-900 dark:text-white"
+                    placeholder={todoExtra.sectionNamePlaceholder}
+                  />
+                  <button
+                    type="submit"
+                    disabled={!editingSectionName.trim()}
+                    className="p-1 rounded-lg bg-[#5438dc] text-white hover:bg-[#472fc2] disabled:opacity-45 cursor-pointer shrink-0"
+                    title={todoExtra.saveSectionTitle}
+                  >
+                    <Check size={12} style={{ stroke: '#ffffff', color: '#ffffff' }} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingSectionId(null);
+                      setEditingSectionName('');
+                    }}
+                    className="p-1 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 text-slate-500 cursor-pointer shrink-0"
+                    title={todoExtra.cancelEditTitle}
+                  >
+                    <X size={12} />
+                  </button>
+                </form>
+              );
+            }
+
+            const label = getProjectName(proj.id, language, sections);
             return (
-              <button
+              <div
                 key={proj.id}
-                type="button"
+                role="button"
+                tabIndex={0}
                 onClick={() => {
-                  setCurrentProject(proj.id);
+                  selectProject(proj.id);
                   setMobileSidebarOpen(false);
                 }}
-                className={`w-full flex items-center justify-between px-3.5 py-3 lg:py-2.5 rounded-2xl font-bold text-xs transition-colors cursor-pointer select-none ${
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    selectProject(proj.id);
+                    setMobileSidebarOpen(false);
+                  }
+                }}
+                className={`group w-full flex items-center justify-between px-3.5 py-3 lg:py-2.5 rounded-2xl font-bold text-xs transition-colors cursor-pointer select-none ${
                   active
                     ? 'bg-[#5438dc]/15 text-[#5438dc] dark:text-indigo-400 border border-[#5438dc]/30 shadow-xs'
                     : 'text-slate-700 dark:text-white/70 hover:bg-black/5 dark:hover:bg-white/5 hover:text-[#5438dc] border border-transparent'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0 pr-2">
-                  <span className="shrink-0">{proj.icon}</span>
-                  <span className="truncate">{getProjectName(proj.id, language)}</span>
+                  <span className="shrink-0">{getProjectIcon(proj.id, proj.color)}</span>
+                  <span className="truncate">{label}</span>
                 </div>
-                {countVal > 0 && (
-                  <span
-                    className={`text-[10px] px-2.5 py-0.5 rounded-full font-black shrink-0 ${
-                      active
-                        ? 'bg-[#5438dc] text-white shadow-xs'
-                        : 'bg-black/5 dark:bg-white/10 text-slate-600 dark:text-white/60'
-                    }`}
-                  >
-                    {countVal}
-                  </span>
-                )}
-              </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {countVal > 0 && (
+                    <span
+                      className={`text-[10px] px-2.5 py-0.5 rounded-full font-black shrink-0 ${
+                        active
+                          ? 'bg-[#5438dc] text-white shadow-xs'
+                          : 'bg-black/5 dark:bg-white/10 text-slate-600 dark:text-white/60'
+                      }`}
+                    >
+                      {countVal}
+                    </span>
+                  )}
+                  {!isDefault && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSectionMenuTarget(proj);
+                      }}
+                      className="p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/15 opacity-70 hover:opacity-100 cursor-pointer transition-opacity shrink-0"
+                      title={todoExtra.manageSectionTitle}
+                      aria-label={`${todoExtra.manageSectionTitle}: ${label}`}
+                    >
+                      <X size={12} />
+                    </button>
+                  )}
+                </div>
+              </div>
             );
           })}
         </div>
@@ -1108,7 +1515,7 @@ export default function TodoListTab({ language = 'English' }: TodoListProps) {
           {/* Centered category title */}
           <div className="flex items-center justify-center">
             <h2 className="text-xl font-black text-slate-900 tracking-tight">
-              {getProjectName(currentProject, language)}
+              {getProjectName(effectiveProject, language, sections)}
             </h2>
           </div>
 
@@ -1314,7 +1721,7 @@ export default function TodoListTab({ language = 'English' }: TodoListProps) {
                     <ListTodo size={32} strokeWidth={1.5} />
                   </div>
                   <h3 className="text-sm font-black uppercase tracking-widest text-slate-800">
-                    {dict.noGoals} {getProjectName(currentProject, language)}
+                    {dict.noGoals} {getProjectName(effectiveProject, language, sections)}
                   </h3>
                   <p className="text-xs text-slate-500 mt-1 max-w-xs mb-4">
                     {dict.clickToCreate}
@@ -1345,6 +1752,79 @@ export default function TodoListTab({ language = 'English' }: TodoListProps) {
         onCancel={() => setConfirmDeleteTask(null)}
       />
     </div>
+
+    {/* Custom Category Manage Modal */}
+    <AnimatePresence>
+      {sectionMenuTarget && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 sm:p-6">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setSectionMenuTarget(null)}
+          />
+          <motion.div
+            initial={{ scale: 0.9, opacity: 0, y: 20 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            exit={{ scale: 0.9, opacity: 0, y: 20 }}
+            className="relative z-10 GeekTabs-card p-6 sm:p-8 rounded-3xl w-full max-w-sm shadow-2xl text-center"
+          >
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/5 dark:bg-white/10 mb-3 max-w-full">
+              <span
+                className="w-2.5 h-2.5 rounded-full shrink-0"
+                style={{ backgroundColor: sectionMenuTarget.color }}
+              />
+              <span className="text-xs font-bold word-color truncate">
+                {sectionMenuTarget.name}
+              </span>
+            </div>
+            <h2 className="text-lg sm:text-xl font-bold word-color mb-2">
+              {todoExtra.manageSectionTitle}
+            </h2>
+            <p className="text-xs sm:text-sm word-color opacity-70 mb-6 font-medium">
+              {todoExtra.manageSectionMsg}
+            </p>
+            <div className="flex flex-col gap-2.5">
+              <div className="flex gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = sectionMenuTarget;
+                    setSectionMenuTarget(null);
+                    setEditingSectionId(target.id);
+                    setEditingSectionName(target.name);
+                  }}
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] bg-[#5438dc] text-white rounded-2xl hover:bg-[#472fc2] transition-all font-bold text-sm shadow-lg shadow-[#5438dc]/25 cursor-pointer"
+                >
+                  <Pencil size={15} />
+                  <span>{todoExtra.editSectionBtn}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const targetId = sectionMenuTarget.id;
+                    setSectionMenuTarget(null);
+                    handleDeleteSection(targetId);
+                  }}
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] bg-red-500 text-white rounded-2xl hover:bg-red-600 transition-all font-bold text-sm shadow-lg shadow-red-500/20 cursor-pointer"
+                >
+                  <Trash2 size={15} />
+                  <span>{todoExtra.deleteSectionBtn}</span>
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSectionMenuTarget(null)}
+                className="w-full px-4 py-2.5 min-h-[42px] bg-black/5 dark:bg-white/5 word-color rounded-2xl hover:bg-black/10 dark:hover:bg-white/10 transition-all font-bold text-xs uppercase tracking-wider cursor-pointer"
+              >
+                {dict.cancel}
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
 
     {/* Popup Edit Task Modal */}
     <AnimatePresence>
