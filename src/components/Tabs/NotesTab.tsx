@@ -16,7 +16,8 @@ import {
   Briefcase,
   UtensilsCrossed,
   Plane,
-  FolderOpen
+  FolderOpen,
+  GripVertical
 } from 'lucide-react';
 import TipTapEditor from './TipTapEditor';
 import { GEEKTABS_STORAGE_SYNC_EVENT } from '../../hooks/useLocalStorage';
@@ -1157,9 +1158,37 @@ const normalizeNotesState = (rawSections: Section[] | null | undefined, rawNotes
   };
 };
 
+const DRAG_REORDER_LABELS: Record<string, string> = {
+  English: 'Drag to reorder',
+  Chinese: '拖动调整位置',
+  'Chinese Traditional': '拖曳調整位置',
+  Spanish: 'Arrastra para reordenar',
+  French: 'Glisser pour réorganiser',
+  German: 'Zum Sortieren ziehen',
+  Japanese: 'ドラッグして並べ替え',
+  Korean: '드래그하여 순서 변경',
+  Italian: 'Trascina per riordinare',
+  Russian: 'Перетащите для изменения порядка',
+  Luxembourgish: 'Zéien fir nei ze sortéieren',
+  Dutch: 'Sleep om te herschikken',
+  Swedish: 'Dra för att ändra ordning',
+  Finnish: 'Vedä järjestääksesi uudelleen',
+  Hindi: 'क्रम बदलने के लिए खींचें',
+  Norwegian: 'Dra for å endre rekkefølge',
+  Thai: 'ลากเพื่อจัดเรียงใหม่',
+  Portuguese: 'Arraste para reordenar',
+  Vietnamese: 'Kéo để sắp xếp lại',
+  Polish: 'Przeciągnij, aby zmienić kolejność',
+  Danish: 'Træk for at ændre rækkefølge',
+  Turkish: 'Sıralamak için sürükleyin',
+  Greek: 'Σύρετε για αναδιάταξη',
+  Belgum: 'Sleep om te herschikken',
+};
+
 export default function NotesTab({ language = 'English' }: NotesTabProps = {}) {
   const dictionary = NOTES_T[language] || NOTES_T['English'];
   const extraT = NOTES_EXTRA_T[language] || NOTES_EXTRA_T['English'];
+  const dragReorderLabel = DRAG_REORDER_LABELS[language] || DRAG_REORDER_LABELS['English'];
   const locale = NOTES_LOCALES[language] || 'en-US';
 
   const initialNormalized = normalizeNotesState(
@@ -1545,6 +1574,95 @@ export default function NotesTab({ language = 'English' }: NotesTabProps = {}) {
     }
   };
 
+  const [draggedNoteId, setDraggedNoteId] = useState<string | null>(null);
+  const [noteDropTarget, setNoteDropTarget] = useState<{ id: string; placement: 'before' | 'after'; surface: 'sidebar' | 'grid' } | null>(null);
+  const draggedNoteIdRef = useRef<string | null>(null);
+  const noteDropTargetRef = useRef<{ id: string; placement: 'before' | 'after'; surface: 'sidebar' | 'grid' } | null>(null);
+
+  const clearNoteDrag = useCallback(() => {
+    draggedNoteIdRef.current = null;
+    noteDropTargetRef.current = null;
+    setDraggedNoteId(null);
+    setNoteDropTarget(null);
+  }, []);
+
+  const reorderNote = useCallback((sourceId: string, targetId: string, placement: 'before' | 'after') => {
+    if (!sourceId || !targetId || sourceId === targetId) return;
+    const current = notesRef.current;
+    const fromIdx = current.findIndex((n) => n.id === sourceId);
+    if (fromIdx === -1) return;
+    const next = [...current];
+    const [moved] = next.splice(fromIdx, 1);
+    let insertIdx = next.findIndex((n) => n.id === targetId);
+    if (insertIdx === -1) return;
+    if (placement === 'after') insertIdx += 1;
+    next.splice(insertIdx, 0, moved);
+    userMutatedRef.current = true;
+    notesRef.current = next;
+    setNotes(next);
+    void saveWorkspaceValue('GeekTabs-one-notes', next);
+  }, []);
+
+  const getGridNotePlacement = useCallback((sourceId: string, targetId: string): 'before' | 'after' => {
+    const current = notesRef.current;
+    const fromIdx = current.findIndex((n) => n.id === sourceId);
+    const targetIdx = current.findIndex((n) => n.id === targetId);
+    if (fromIdx !== -1 && targetIdx !== -1 && fromIdx < targetIdx) {
+      return 'after';
+    }
+    return 'before';
+  }, []);
+
+  const handleNoteTouchStart = (e: React.TouchEvent, noteId: string) => {
+    e.stopPropagation();
+    draggedNoteIdRef.current = noteId;
+    noteDropTargetRef.current = null;
+    setDraggedNoteId(noteId);
+    setNoteDropTarget(null);
+  };
+
+  const handleNoteTouchMove = (e: React.TouchEvent, surface: 'sidebar' | 'grid') => {
+    const sourceId = draggedNoteIdRef.current;
+    if (!sourceId) return;
+    const touch = e.touches[0];
+    if (!touch) return;
+    const attr = surface === 'sidebar' ? 'data-note-sidebar-id' : 'data-note-card-id';
+    const el = document.elementFromPoint(touch.clientX, touch.clientY)?.closest(`[${attr}]`) as HTMLElement | null;
+    const targetId = el?.getAttribute(attr);
+    if (!targetId || targetId === sourceId || !el) {
+      if (noteDropTargetRef.current !== null) {
+        noteDropTargetRef.current = null;
+        setNoteDropTarget(null);
+      }
+      return;
+    }
+    let placement: 'before' | 'after' = 'before';
+    if (surface === 'sidebar') {
+      const rect = el.getBoundingClientRect();
+      placement = touch.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+    } else {
+      placement = getGridNotePlacement(sourceId, targetId);
+    }
+    if (
+      noteDropTargetRef.current?.id !== targetId ||
+      noteDropTargetRef.current?.placement !== placement ||
+      noteDropTargetRef.current?.surface !== surface
+    ) {
+      const nextTarget = { id: targetId, placement, surface };
+      noteDropTargetRef.current = nextTarget;
+      setNoteDropTarget(nextTarget);
+    }
+  };
+
+  const handleNoteTouchEnd = () => {
+    const sourceId = draggedNoteIdRef.current;
+    const target = noteDropTargetRef.current;
+    if (sourceId && target && sourceId !== target.id) {
+      reorderNote(sourceId, target.id, target.placement);
+    }
+    clearNoteDrag();
+  };
+
   const formatDate = (ts: number) => {
     const d = new Date(ts);
     return d.toLocaleString(locale, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -1761,7 +1879,7 @@ export default function NotesTab({ language = 'English' }: NotesTabProps = {}) {
         </div>
 
         {/* Note Pages List in Section */}
-        <div className="flex-1 overflow-y-auto p-2.5 space-y-1 scrollbar-thin">
+        <div className="flex-1 overflow-y-auto p-2.5 space-y-1 scrollbar-thin" onDragOver={(e) => e.preventDefault()}>
           <div className="px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-slate-600 dark:text-white/70">
             {dictionary.sheetsList}
           </div>
@@ -1773,23 +1891,88 @@ export default function NotesTab({ language = 'English' }: NotesTabProps = {}) {
           ) : (
             notesBySection.map((note) => {
               const active = activeNoteId === note.id;
+              const isDragging = draggedNoteId === note.id;
+              const isDropBefore = noteDropTarget?.surface === 'sidebar' && noteDropTarget.id === note.id && noteDropTarget.placement === 'before';
+              const isDropAfter = noteDropTarget?.surface === 'sidebar' && noteDropTarget.id === note.id && noteDropTarget.placement === 'after';
+
               return (
                 <div
                   key={note.id}
+                  data-note-sidebar-id={note.id}
+                  draggable
+                  onDragStart={(e) => {
+                    draggedNoteIdRef.current = note.id;
+                    setDraggedNoteId(note.id);
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', note.id);
+                  }}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    const sourceId = draggedNoteIdRef.current;
+                    if (!sourceId || sourceId === note.id) return;
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const placement: 'before' | 'after' = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+                    if (
+                      noteDropTargetRef.current?.id !== note.id ||
+                      noteDropTargetRef.current?.placement !== placement ||
+                      noteDropTargetRef.current?.surface !== 'sidebar'
+                    ) {
+                      const nextTarget = { id: note.id, placement, surface: 'sidebar' as const };
+                      noteDropTargetRef.current = nextTarget;
+                      setNoteDropTarget(nextTarget);
+                    }
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const sourceId = draggedNoteIdRef.current || e.dataTransfer.getData('text/plain');
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const placement: 'before' | 'after' = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+                    if (sourceId && sourceId !== note.id) {
+                      reorderNote(sourceId, note.id, placement);
+                    }
+                    clearNoteDrag();
+                  }}
+                  onDragEnd={clearNoteDrag}
                   onClick={() => {
                     setActiveNoteId(note.id);
                     setMobileSidebarOpen(false);
                   }}
-                  className={`group relative w-full flex flex-col p-2.5 md:p-3 rounded-xl cursor-pointer text-left transition-colors border ${
-                    active
-                      ? 'bg-[#4f46e5]/15 text-[#4f46e5] dark:text-indigo-400 border-[#4f46e5]/30 shadow-xs'
-                      : 'hover:bg-black/5 dark:hover:bg-white/5 border-transparent text-slate-700 dark:text-white/70'
+                  className={`group relative w-full flex flex-col p-2.5 md:p-3 rounded-xl cursor-pointer text-left transition-all border select-none ${
+                    isDragging
+                      ? 'opacity-45 scale-[0.98] border-[#4f46e5]/40'
+                      : isDropBefore || isDropAfter
+                        ? 'border-[#4f46e5]/50 ring-2 ring-[#4f46e5]/15'
+                        : active
+                          ? 'bg-[#4f46e5]/15 text-[#4f46e5] dark:text-indigo-400 border-[#4f46e5]/30 shadow-xs'
+                          : 'hover:bg-black/5 dark:hover:bg-white/5 border-transparent text-slate-700 dark:text-white/70'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-[11px] md:text-xs truncate leading-snug text-emerald-600 dark:text-emerald-400">
-                      {note.title.trim() || dictionary.untitledPage}
-                    </span>
+                  {isDropBefore && (
+                    <div className="pointer-events-none absolute -top-1 left-2 right-2 h-0.5 rounded-full bg-[#4f46e5] z-20" />
+                  )}
+                  {isDropAfter && (
+                    <div className="pointer-events-none absolute -bottom-1 left-2 right-2 h-0.5 rounded-full bg-[#4f46e5] z-20" />
+                  )}
+
+                  <div className="flex items-center justify-between gap-1.5">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span
+                        onTouchStart={(e) => handleNoteTouchStart(e, note.id)}
+                        onTouchMove={(e) => handleNoteTouchMove(e, 'sidebar')}
+                        onTouchEnd={handleNoteTouchEnd}
+                        onTouchCancel={clearNoteDrag}
+                        onClick={(e) => e.stopPropagation()}
+                        title={dragReorderLabel}
+                        aria-label={dragReorderLabel}
+                        className="p-0.5 -ml-1 rounded text-slate-300 hover:text-[#4f46e5] cursor-grab active:cursor-grabbing touch-none shrink-0 transition-colors"
+                      >
+                        <GripVertical size={13} />
+                      </span>
+                      <span className="font-bold text-[11px] md:text-xs truncate leading-snug text-emerald-600 dark:text-emerald-400">
+                        {note.title.trim() || dictionary.untitledPage}
+                      </span>
+                    </div>
                     <button
                       type="button"
                       onClick={(e) => {
@@ -1802,7 +1985,7 @@ export default function NotesTab({ language = 'English' }: NotesTabProps = {}) {
                       <Trash2 size={12} />
                     </button>
                   </div>
-                  <span className="notes-item-datetime text-[10px] font-mono text-black dark:text-white/85 mt-1.5 flex items-center gap-1">
+                  <span className="notes-item-datetime text-[10px] font-mono text-black dark:text-white/85 mt-1.5 pl-4 flex items-center gap-1">
                     {formatDate(note.updatedAt)}
                   </span>
                 </div>
@@ -1956,25 +2139,95 @@ export default function NotesTab({ language = 'English' }: NotesTabProps = {}) {
                   <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-3">
                     {extraT.chooseNoteHint} ({notesBySection.length})
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left">
-                    {notesBySection.map((note) => (
-                      <button
-                        key={note.id}
-                        type="button"
-                        onClick={() => setActiveNoteId(note.id)}
-                        className="group p-3.5 rounded-2xl border border-black/10 bg-slate-50/70 hover:bg-indigo-50/70 hover:border-indigo-300 transition-all cursor-pointer flex flex-col gap-1"
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <FileText size={14} className="text-indigo-500 shrink-0" />
-                          <span className="font-bold text-xs text-slate-900 group-hover:text-indigo-700 truncate">
-                            {note.title.trim() || dictionary.untitledPage}
-                          </span>
-                        </div>
-                        <span className="text-[10px] font-mono text-slate-500">
-                          {formatDate(note.updatedAt)}
-                        </span>
-                      </button>
-                    ))}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left" onDragOver={(e) => e.preventDefault()}>
+                    {notesBySection.map((note) => {
+                      const isDragging = draggedNoteId === note.id;
+                      const isDropTarget = noteDropTarget?.surface === 'grid' && noteDropTarget.id === note.id;
+
+                      return (
+                        <motion.div
+                          key={note.id}
+                          layout
+                          transition={{ duration: 0.18 }}
+                        >
+                          <div
+                            data-note-card-id={note.id}
+                            role="button"
+                            tabIndex={0}
+                            draggable
+                            onDragStart={(e) => {
+                              draggedNoteIdRef.current = note.id;
+                              setDraggedNoteId(note.id);
+                              e.dataTransfer.effectAllowed = 'move';
+                              e.dataTransfer.setData('text/plain', note.id);
+                            }}
+                            onDragOver={(e) => {
+                              e.preventDefault();
+                              e.dataTransfer.dropEffect = 'move';
+                              const sourceId = draggedNoteIdRef.current;
+                              if (!sourceId || sourceId === note.id) return;
+                              const placement = getGridNotePlacement(sourceId, note.id);
+                              if (
+                                noteDropTargetRef.current?.id !== note.id ||
+                                noteDropTargetRef.current?.placement !== placement ||
+                                noteDropTargetRef.current?.surface !== 'grid'
+                              ) {
+                                const nextTarget = { id: note.id, placement, surface: 'grid' as const };
+                                noteDropTargetRef.current = nextTarget;
+                                setNoteDropTarget(nextTarget);
+                              }
+                            }}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              const sourceId = draggedNoteIdRef.current || e.dataTransfer.getData('text/plain');
+                              if (sourceId && sourceId !== note.id) {
+                                reorderNote(sourceId, note.id, getGridNotePlacement(sourceId, note.id));
+                              }
+                              clearNoteDrag();
+                            }}
+                            onDragEnd={clearNoteDrag}
+                            onClick={() => setActiveNoteId(note.id)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                setActiveNoteId(note.id);
+                              }
+                            }}
+                            className={`group p-3.5 rounded-2xl border transition-all cursor-pointer flex flex-col gap-1 select-none ${
+                              isDragging
+                                ? 'opacity-45 scale-[0.98] border-[#4f46e5]/45 bg-indigo-50/40'
+                                : isDropTarget
+                                  ? 'border-[#4f46e5] ring-2 ring-[#4f46e5]/25 bg-indigo-50/90 scale-[1.01]'
+                                  : 'border-black/10 bg-slate-50/70 hover:bg-indigo-50/70 hover:border-indigo-300'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2 min-w-0">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <FileText size={14} className="text-indigo-500 shrink-0" />
+                                <span className="font-bold text-xs text-slate-900 group-hover:text-indigo-700 truncate">
+                                  {note.title.trim() || dictionary.untitledPage}
+                                </span>
+                              </div>
+                              <span
+                                onTouchStart={(e) => handleNoteTouchStart(e, note.id)}
+                                onTouchMove={(e) => handleNoteTouchMove(e, 'grid')}
+                                onTouchEnd={handleNoteTouchEnd}
+                                onTouchCancel={clearNoteDrag}
+                                onClick={(e) => e.stopPropagation()}
+                                title={dragReorderLabel}
+                                aria-label={dragReorderLabel}
+                                className="p-1 -mr-1 rounded-lg text-slate-300 hover:text-[#4f46e5] hover:bg-black/5 cursor-grab active:cursor-grabbing touch-none shrink-0 transition-colors"
+                              >
+                                <GripVertical size={14} />
+                              </span>
+                            </div>
+                            <span className="text-[10px] font-mono text-slate-500">
+                              {formatDate(note.updatedAt)}
+                            </span>
+                          </div>
+                        </motion.div>
+                      );
+                    })}
                   </div>
                 </div>
               ) : (

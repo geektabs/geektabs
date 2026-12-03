@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Plus, Check, Trash2, ListTodo, Pencil, X, Calendar, Flag, Users, CalendarDays, User, Briefcase, ShoppingBag, PanelLeft, PanelLeftClose, Folder } from 'lucide-react';
+import { Plus, Check, Trash2, ListTodo, Pencil, X, Calendar, Flag, Users, CalendarDays, User, Briefcase, ShoppingBag, PanelLeft, PanelLeftClose, Folder, GripVertical } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import ConfirmModal from '../ConfirmModal';
 import { GEEKTABS_STORAGE_SYNC_EVENT } from '../../hooks/useLocalStorage';
@@ -947,8 +947,36 @@ const getProjectName = (id: string, lang: string, customSections?: TodoSection[]
   }
 };
 
+const DRAG_REORDER_LABELS: Record<string, string> = {
+  English: 'Drag to reorder',
+  Chinese: '拖动调整位置',
+  'Chinese Traditional': '拖曳調整位置',
+  Spanish: 'Arrastra para reordenar',
+  French: 'Glisser pour réorganiser',
+  German: 'Zum Sortieren ziehen',
+  Japanese: 'ドラッグして並べ替え',
+  Korean: '드래그하여 순서 변경',
+  Italian: 'Trascina per riordinare',
+  Russian: 'Перетащите для изменения порядка',
+  Luxembourgish: 'Zéien fir nei ze sortéieren',
+  Dutch: 'Sleep om te herschikken',
+  Swedish: 'Dra för att ändra ordning',
+  Finnish: 'Vedä järjestääksesi uudelleen',
+  Hindi: 'क्रम बदलने के लिए खींचें',
+  Norwegian: 'Dra for å endre rekkefølge',
+  Thai: 'ลากเพื่อจัดเรียงใหม่',
+  Portuguese: 'Arraste para reordenar',
+  Vietnamese: 'Kéo để sắp xếp lại',
+  Polish: 'Przeciągnij, aby zmienić kolejność',
+  Danish: 'Træk for at ændre rækkefølge',
+  Turkish: 'Sıralamak için sürükleyin',
+  Greek: 'Σύρετε για αναδιάταξη',
+  Belgum: 'Sleep om te herschikken',
+};
+
 export default function TodoListTab({ language = 'English' }: TodoListProps) {
   const todoExtra = TODO_EXTRA_T[language] || TODO_EXTRA_T['English'];
+  const dragReorderLabel = DRAG_REORDER_LABELS[language] || DRAG_REORDER_LABELS['English'];
   const [tasks, setTasks] = useState<Task[]>(() => {
     const cached = getWorkspaceCachedValue<Task[]>('GeekTabs-tasks');
     return Array.isArray(cached) ? cached : [];
@@ -1190,6 +1218,77 @@ export default function TodoListTab({ language = 'English' }: TodoListProps) {
     setTasks(next);
     persistTasksNow(next);
     setConfirmDeleteTask(null);
+  };
+
+  const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
+  const [taskDropTarget, setTaskDropTarget] = useState<{ id: string; placement: 'before' | 'after' } | null>(null);
+  const draggedTaskIdRef = useRef<string | null>(null);
+  const taskDropTargetRef = useRef<{ id: string; placement: 'before' | 'after' } | null>(null);
+
+  const clearTaskDrag = useCallback(() => {
+    draggedTaskIdRef.current = null;
+    taskDropTargetRef.current = null;
+    setDraggedTaskId(null);
+    setTaskDropTarget(null);
+  }, []);
+
+  const reorderTask = useCallback((sourceId: string, targetId: string, placement: 'before' | 'after') => {
+    if (!sourceId || !targetId || sourceId === targetId) return;
+    const current = tasksRef.current;
+    const fromIdx = current.findIndex((t) => t.id === sourceId);
+    if (fromIdx === -1) return;
+    const next = [...current];
+    const [moved] = next.splice(fromIdx, 1);
+    let insertIdx = next.findIndex((t) => t.id === targetId);
+    if (insertIdx === -1) return;
+    if (placement === 'after') insertIdx += 1;
+    next.splice(insertIdx, 0, moved);
+    userMutatedRef.current = true;
+    setTasks(next);
+    persistTasksNow(next);
+  }, [persistTasksNow]);
+
+  const handleTaskTouchStart = (e: React.TouchEvent, taskId: string) => {
+    e.stopPropagation();
+    draggedTaskIdRef.current = taskId;
+    taskDropTargetRef.current = null;
+    setDraggedTaskId(taskId);
+    setTaskDropTarget(null);
+  };
+
+  const handleTaskTouchMove = (e: React.TouchEvent) => {
+    const sourceId = draggedTaskIdRef.current;
+    if (!sourceId) return;
+    const touch = e.touches[0];
+    if (!touch) return;
+    const el = document.elementFromPoint(touch.clientX, touch.clientY)?.closest('[data-task-id]') as HTMLElement | null;
+    const targetId = el?.getAttribute('data-task-id');
+    if (!targetId || targetId === sourceId || !el) {
+      if (taskDropTargetRef.current !== null) {
+        taskDropTargetRef.current = null;
+        setTaskDropTarget(null);
+      }
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    const placement: 'before' | 'after' = touch.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+    if (
+      taskDropTargetRef.current?.id !== targetId ||
+      taskDropTargetRef.current?.placement !== placement
+    ) {
+      const nextTarget = { id: targetId, placement };
+      taskDropTargetRef.current = nextTarget;
+      setTaskDropTarget(nextTarget);
+    }
+  };
+
+  const handleTaskTouchEnd = () => {
+    const sourceId = draggedTaskIdRef.current;
+    const target = taskDropTargetRef.current;
+    if (sourceId && target && sourceId !== target.id) {
+      reorderTask(sourceId, target.id, target.placement);
+    }
+    clearTaskDrag();
   };
 
   const handleCreateSection = (e: React.FormEvent) => {
@@ -1630,85 +1729,153 @@ export default function TodoListTab({ language = 'English' }: TodoListProps) {
             </AnimatePresence>
 
             {/* Task Items List */}
-            <div className="space-y-3.5">
+            <div className="space-y-3.5" onDragOver={(e) => e.preventDefault()}>
               <AnimatePresence mode="popLayout">
                 {filteredTasks.map((task) => {
                   const pColor = PRIORITY_COLORS[task.priority || 4];
+                  const isDragging = draggedTaskId === task.id;
+                  const isDropBefore = taskDropTarget?.id === task.id && taskDropTarget.placement === 'before';
+                  const isDropAfter = taskDropTarget?.id === task.id && taskDropTarget.placement === 'after';
 
                   return (
                     <motion.div
                       key={task.id}
+                      layout
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -8 }}
                       transition={{ duration: 0.18 }}
-                      className="group py-3.5 px-4 sm:py-4 sm:px-6 flex items-start justify-between gap-3 bg-white border border-black/10 rounded-2xl transition-all shadow-xs hover:border-[#5438dc]/30"
                     >
-                      <div className="flex-1 flex gap-3 sm:gap-4 items-start min-w-0">
-                        <button
-                          type="button"
-                          onClick={() => toggleTask(task.id)}
-                          className="w-10 h-10 -m-2.5 lg:m-0 lg:mt-0.5 lg:w-5 lg:h-5 flex items-center justify-center shrink-0 cursor-pointer"
-                          aria-label={task.completed ? todoExtra.markIncomplete : todoExtra.markComplete}
-                        >
-                          <span
-                            className={`w-5 h-5 rounded-full flex items-center justify-center border-2 transition-all ${
-                              task.completed
-                                ? 'bg-[#5438dc] border-[#5438dc] text-white'
-                                : 'border-slate-400 hover:border-[#5438dc]'
-                            }`}
-                          >
-                            {task.completed && (
-                              <Check size={11} className="text-white" strokeWidth={3} />
-                            )}
-                          </span>
-                        </button>
+                      <div
+                        data-task-id={task.id}
+                        draggable
+                        onDragStart={(e) => {
+                          draggedTaskIdRef.current = task.id;
+                          setDraggedTaskId(task.id);
+                          e.dataTransfer.effectAllowed = 'move';
+                          e.dataTransfer.setData('text/plain', task.id);
+                        }}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          e.dataTransfer.dropEffect = 'move';
+                          const sourceId = draggedTaskIdRef.current;
+                          if (!sourceId || sourceId === task.id) return;
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const placement: 'before' | 'after' = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+                          if (
+                            taskDropTargetRef.current?.id !== task.id ||
+                            taskDropTargetRef.current?.placement !== placement
+                          ) {
+                            const nextTarget = { id: task.id, placement };
+                            taskDropTargetRef.current = nextTarget;
+                            setTaskDropTarget(nextTarget);
+                          }
+                        }}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          const sourceId = draggedTaskIdRef.current || e.dataTransfer.getData('text/plain');
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          const placement: 'before' | 'after' = e.clientY < rect.top + rect.height / 2 ? 'before' : 'after';
+                          if (sourceId && sourceId !== task.id) {
+                            reorderTask(sourceId, task.id, placement);
+                          }
+                          clearTaskDrag();
+                        }}
+                        onDragEnd={clearTaskDrag}
+                        className={`relative group py-3.5 px-4 sm:py-4 sm:px-6 flex items-start justify-between gap-3 bg-white border rounded-2xl transition-all shadow-xs select-none ${
+                          isDragging
+                            ? 'opacity-45 scale-[0.99] border-[#5438dc]/45'
+                            : isDropBefore || isDropAfter
+                              ? 'border-[#5438dc]/50 ring-2 ring-[#5438dc]/15'
+                              : 'border-black/10 hover:border-[#5438dc]/30'
+                        }`}
+                      >
+                        {isDropBefore && (
+                          <div className="pointer-events-none absolute -top-2 left-3 right-3 h-0.5 rounded-full bg-[#5438dc] z-20" />
+                        )}
+                        {isDropAfter && (
+                          <div className="pointer-events-none absolute -bottom-2 left-3 right-3 h-0.5 rounded-full bg-[#5438dc] z-20" />
+                        )}
 
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1 flex gap-2.5 sm:gap-3.5 items-start min-w-0">
+                          <span
+                            onTouchStart={(e) => handleTaskTouchStart(e, task.id)}
+                            onTouchMove={handleTaskTouchMove}
+                            onTouchEnd={handleTaskTouchEnd}
+                            onTouchCancel={clearTaskDrag}
+                            onClick={(e) => e.stopPropagation()}
+                            title={dragReorderLabel}
+                            aria-label={dragReorderLabel}
+                            className="mt-0.5 p-1 -ml-1.5 rounded-lg text-slate-300 hover:text-[#5438dc] hover:bg-black/5 cursor-grab active:cursor-grabbing touch-none shrink-0 transition-colors"
+                          >
+                            <GripVertical size={16} />
+                          </span>
+
+                          <button
+                            type="button"
+                            onClick={() => toggleTask(task.id)}
+                            className="w-10 h-10 -m-2.5 lg:m-0 lg:mt-0.5 lg:w-5 lg:h-5 flex items-center justify-center shrink-0 cursor-pointer"
+                            aria-label={task.completed ? todoExtra.markIncomplete : todoExtra.markComplete}
+                          >
                             <span
-                              className={`block font-semibold text-sm sm:text-base leading-snug select-text tracking-normal break-words ${
+                              className={`w-5 h-5 rounded-full flex items-center justify-center border-2 transition-all ${
                                 task.completed
-                                  ? 'line-through text-emerald-700/40 font-normal'
-                                  : 'text-emerald-600'
+                                  ? 'bg-[#5438dc] border-[#5438dc] text-white'
+                                  : 'border-slate-400 hover:border-[#5438dc]'
                               }`}
                             >
-                              {task.text}
+                              {task.completed && (
+                                <Check size={11} className="text-white" strokeWidth={3} />
+                              )}
                             </span>
-                            <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border shrink-0 mt-0.5 ${pColor.bg} ${pColor.border} ${pColor.text}`}
-                              title={`${dict.priority} P${task.priority || 4}`}
-                            >
-                              <Flag size={11} className="fill-current text-current" />
-                              <span>P{task.priority || 4}</span>
-                            </span>
-                          </div>
-                          {task.description && (
-                            <p className="text-sm sm:text-base text-slate-600 mt-1.5 select-text leading-relaxed font-normal whitespace-pre-wrap break-words">
-                              {task.description}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+                          </button>
 
-                      {/* Inline Controls */}
-                      <div className="flex items-center gap-0.5 sm:gap-1 opacity-100 lg:opacity-60 lg:group-hover:opacity-100 transition-all shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => startEdit(task)}
-                          className="p-2.5 lg:p-1.5 min-w-[38px] min-h-[38px] lg:min-w-0 lg:min-h-0 flex items-center justify-center hover:bg-black/5 text-slate-500 hover:text-slate-900 rounded-lg transition-all cursor-pointer"
-                          title={todoExtra.editTaskBtn}
-                        >
-                          <Pencil size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteTask(task.id)}
-                          className="p-2.5 lg:p-1.5 min-w-[38px] min-h-[38px] lg:min-w-0 lg:min-h-0 flex items-center justify-center hover:bg-red-500/10 text-neutral-400 hover:text-red-500 rounded-lg transition-all cursor-pointer"
-                          title={todoExtra.deleteTaskBtn}
-                        >
-                          <Trash2 size={14} />
-                        </button>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between gap-2">
+                              <span
+                                className={`block font-semibold text-sm sm:text-base leading-snug select-text tracking-normal break-words ${
+                                  task.completed
+                                    ? 'line-through text-emerald-700/40 font-normal'
+                                    : 'text-emerald-600'
+                                }`}
+                              >
+                                {task.text}
+                              </span>
+                              <span
+                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border shrink-0 mt-0.5 ${pColor.bg} ${pColor.border} ${pColor.text}`}
+                                title={`${dict.priority} P${task.priority || 4}`}
+                              >
+                                <Flag size={11} className="fill-current text-current" />
+                                <span>P{task.priority || 4}</span>
+                              </span>
+                            </div>
+                            {task.description && (
+                              <p className="text-sm sm:text-base text-slate-600 mt-1.5 select-text leading-relaxed font-normal whitespace-pre-wrap break-words">
+                                {task.description}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Inline Controls */}
+                        <div className="flex items-center gap-0.5 sm:gap-1 opacity-100 lg:opacity-60 lg:group-hover:opacity-100 transition-all shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => startEdit(task)}
+                            className="p-2.5 lg:p-1.5 min-w-[38px] min-h-[38px] lg:min-w-0 lg:min-h-0 flex items-center justify-center hover:bg-black/5 text-slate-500 hover:text-slate-900 rounded-lg transition-all cursor-pointer"
+                            title={todoExtra.editTaskBtn}
+                          >
+                            <Pencil size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteTask(task.id)}
+                            className="p-2.5 lg:p-1.5 min-w-[38px] min-h-[38px] lg:min-w-0 lg:min-h-0 flex items-center justify-center hover:bg-red-500/10 text-neutral-400 hover:text-red-500 rounded-lg transition-all cursor-pointer"
+                            title={todoExtra.deleteTaskBtn}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
                       </div>
                     </motion.div>
                   );
