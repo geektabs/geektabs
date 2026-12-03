@@ -817,11 +817,6 @@ export default function DownloadAppTab({ language = 'English' }: DownloadAppTabP
     <div className="w-full max-w-4xl mx-auto flex flex-col gap-6 sm:gap-8 relative z-10 p-2 sm:p-4 select-none">
       {/* Clean Centered Hero Header — matches Wallpaper head title styling */}
       <div className="mb-2 sm:mb-4 flex flex-col items-center justify-center text-center max-w-2xl mx-auto">
-        <img
-          src="/icon.svg"
-          alt="GeekTabs App Logo"
-          className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl shadow-lg hover:scale-105 transition-transform duration-300 mb-3 sm:mb-4"
-        />
         <h2 className="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-2 sm:mb-3">
           {guide.pageTitle}
         </h2>

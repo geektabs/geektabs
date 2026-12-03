@@ -986,7 +986,7 @@ export default function WeatherSettingsTab({ language = 'English' }: WeatherSett
         </p>
       </div>
 
-      <div className="space-y-6 divide-y divide-black/5">
+      <div className="space-y-6">
         {/* Setting 0: Location & Region */}
         <div className="pt-2 flex flex-col items-center text-center">
           <label className="text-xs font-black uppercase tracking-widest text-indigo-600 mb-2 flex items-center justify-center gap-2">

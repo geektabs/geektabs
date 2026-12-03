@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Settings as SettingsIcon, Palette, Image as ImageIcon, Layout, Check, Trash2, Globe, Compass, Download, RotateCcw, Type, ChevronDown, CloudSun, Cloud, UploadCloud, DownloadCloud, User as UserIcon, X, Info, PanelLeft, PanelLeftClose } from 'lucide-react';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { useAuth } from '../../contexts/AuthContext';
-import { getAuthStrings } from '../../data/authTranslations';
+import { getAuthStrings, formatAuthError } from '../../data/authTranslations';
 import ThemesTab from './ThemesTab';
 import WallpapersTab from './WallpapersTab';
 import TextTab from './TextTab';
@@ -1771,7 +1771,7 @@ export default function SettingsTab({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.2 }}
-                  className="space-y-6 sm:space-y-8"
+                  className="max-w-4xl mx-auto"
                 >
                   <div className="mb-6 sm:mb-10 flex flex-col items-center text-center">
                     <h2 className="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-2 sm:mb-3">
@@ -1782,272 +1782,321 @@ export default function SettingsTab({
                     </p>
                   </div>
 
-                  <div className="space-y-6 sm:space-y-8 divide-y divide-black/5 max-w-2xl mx-auto text-center">
-                    {/* Board Name */}
-                    <div className="py-2 sm:py-4 flex flex-col items-center">
-                      <label className="block text-xs font-black uppercase tracking-widest text-indigo-600 mb-2">
-                        {tData.customBoardName}
-                      </label>
-                      <p className="text-xs text-slate-600 mb-4 leading-relaxed max-w-xl mx-auto">
-                        {tData.boardNameDesc}
-                      </p>
-                      
-                      <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 w-full max-w-lg mx-auto">
-                        <input
-                          type="text"
-                          value={localName}
-                          onChange={(e) => setLocalName(e.target.value)}
-                          className="settings-input w-full sm:flex-1 min-w-0 bg-neutral-100 border border-neutral-300 rounded-xl px-4 py-2.5 min-h-[44px] lg:min-h-0 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-base sm:text-sm font-semibold transition-all shadow-sm"
-                          placeholder={`${tData.defaultPlaceholder}${getGreetingByTime()}`}
-                        />
-                        
-                        <div className="flex items-center gap-2 shrink-0 justify-center">
-                          <button
-                            onClick={handleSave}
-                            className="flex-1 sm:flex-initial px-5 py-2.5 min-h-[44px] lg:min-h-0 bg-indigo-500 hover:bg-indigo-600 !text-white text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-98"
-                            style={{ color: '#ffffff' }}
-                          >
-                            {saved ? (
-                              <>
-                                <Check size={14} className="!text-white text-white" style={{ color: '#ffffff', stroke: '#ffffff' }} />
-                                {tData.saved}
-                              </>
-                            ) : (
-                              tData.save
-                            )}
-                          </button>
-                          
-                          <button
-                            onClick={handleDelete}
-                            className="p-2.5 min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 bg-red-100 hover:bg-red-200 text-red-600 rounded-xl flex items-center justify-center transition-all cursor-pointer"
-                            title={extraT.removeName}
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </div>
+                  {/* Webcard Container - matches TextTab webcard design & reference layout */}
+                  <div
+                    className="rounded-2xl sm:rounded-[2rem] p-4 sm:p-6 md:p-8 flex flex-col transition-all duration-300 border w-full max-w-full text-slate-900"
+                    style={{
+                      background: '#ffffff',
+                      borderColor: 'rgba(0, 0, 0, 0.08)',
+                      boxShadow: '0 4px 6px rgba(60,64,67,0.1), 0 16px 40px rgba(60,64,67,0.06)',
+                    }}
+                  >
+                    {/* Card Header Bar */}
+                    <div className="flex items-center gap-3.5 border-b border-black/10 pb-5">
+                      <div className="w-10 h-10 rounded-xl flex items-center justify-center border bg-indigo-50 border-indigo-100 text-indigo-600 shrink-0">
+                        <SettingsIcon size={18} />
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+                          {tData.generalSettings}
+                        </h3>
+                        <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                          {tData.managePreferences}
+                        </p>
                       </div>
                     </div>
 
-                    {/* Language Selection */}
-                    <div className="pt-6 pb-2 flex flex-col items-center">
-                      <label className="text-xs font-black uppercase tracking-widest text-indigo-600 mb-2 flex items-center justify-center gap-2">
-                        <Globe size={14} />
-                        {tData.languageSelection}
-                      </label>
-                      <p className="text-xs text-slate-600 mb-4 leading-relaxed max-w-xl mx-auto">
-                        {tData.langDesc}
-                      </p>
-                      <div className="mb-4 w-full flex justify-center">
-                        <SettingsDropdown
-                          value={language}
-                          onChange={setLanguage}
-                          options={languageOptions}
-                          isDarkGlass={isDarkGlass}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Card Style */}
-                    <div className="pt-6 pb-2 flex flex-col items-center">
-                      <label className="text-xs font-black uppercase tracking-widest text-indigo-600 mb-2 flex items-center justify-center gap-2">
-                        <Layout size={14} />
-                        {tData.cardStyle}
-                      </label>
-                      <p className="text-xs text-slate-600 mb-4 leading-relaxed max-w-xl mx-auto">
-                        {tData.cardDesc}
-                      </p>
-                      <div className="mb-4 w-full flex justify-center">
-                        <SettingsDropdown
-                          value={cardBgMode}
-                          onChange={(val) => setCardBgMode(val as 'white' | 'dark' | 'dark-glass')}
-                          options={cardStyleOptions}
-                          isDarkGlass={isDarkGlass}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Cloud Account & Auto-Backup */}
-                    <div className="pt-6 pb-2 flex flex-col items-center">
-                      <label className="text-xs font-black uppercase tracking-widest text-indigo-600 mb-2 flex items-center justify-center gap-2">
-                        <Cloud size={14} />
-                        {at.settingsCloudTitle}
-                      </label>
-                      <p className="text-xs text-slate-600 mb-4 leading-relaxed max-w-xl mx-auto">
-                        {at.settingsCloudDesc}
-                      </p>
-
-                      {!user ? (
-                        <button
-                          type="button"
-                          onClick={openAuthModal}
-                          className="w-full sm:w-auto px-5 py-3 min-h-[44px] lg:min-h-0 bg-indigo-500 hover:bg-indigo-600 !text-white text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
-                          style={{ color: '#ffffff' }}
-                        >
-                          <UserIcon size={14} className="!text-white text-white shrink-0" style={{ color: '#ffffff', stroke: '#ffffff' }} />
-                          <span className="!text-white text-white font-bold" style={{ color: '#ffffff' }}>
-                            {at.settingsEnableBtn}
-                          </span>
-                        </button>
-                      ) : !user.emailVerified ? (
-                        <div className="flex flex-col items-center gap-2.5">
-                          <p className="text-xs font-semibold text-amber-600">
-                            {`${at.settingsPendingPrefix} ${user.email || ''}`}
+                    {/* Settings Rows */}
+                    <div className="divide-y divide-slate-200/75">
+                      {/* Row 1: Custom Board Name */}
+                      <div className="py-5 sm:py-6 flex flex-col gap-3.5 text-left">
+                        <div className="w-full min-w-0">
+                          <label className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                            <Type size={15} className="text-indigo-600 shrink-0" />
+                            <span>{tData.customBoardName}</span>
+                          </label>
+                          <p className="text-xs text-slate-500 mt-1 leading-relaxed w-full">
+                            {tData.boardNameDesc}
                           </p>
-                          <button
-                            type="button"
-                            onClick={openAuthModal}
-                            className="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shadow-sm"
-                            style={{ color: '#ffffff' }}
-                          >
-                            {at.settingsCompleteVerify}
-                          </button>
                         </div>
-                      ) : (
-                        <div className="flex flex-col items-center gap-3 w-full">
-                          <p className="text-xs font-semibold text-slate-700">
-                            {user.email}
-                          </p>
-                          <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 justify-center w-full">
+
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full">
+                          <input
+                            type="text"
+                            value={localName}
+                            onChange={(e) => setLocalName(e.target.value)}
+                            className="settings-input flex-1 min-w-0 bg-neutral-100 border border-neutral-300 rounded-xl px-3.5 py-2.5 min-h-[44px] lg:min-h-0 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-base sm:text-sm font-semibold transition-all shadow-xs"
+                            placeholder={`${tData.defaultPlaceholder}${getGreetingByTime()}`}
+                          />
+                          <div className="flex items-center gap-2 shrink-0">
                             <button
                               type="button"
-                              disabled={cloudBusy}
-                              onClick={async () => {
-                                setCloudBusy(true);
-                                setCloudActionMsg(null);
-                                try {
-                                  await syncNow();
-                                  setCloudActionMsg({
-                                    type: 'success',
-                                    text: at.settingsBackedUp,
-                                  });
-                                } catch (err) {
-                                  setCloudActionMsg({
-                                    type: 'error',
-                                    text: err instanceof Error ? err.message : 'Sync failed',
-                                  });
-                                } finally {
-                                  setCloudBusy(false);
-                                }
-                              }}
-                              className="w-full sm:w-auto px-4 py-2.5 bg-indigo-500 hover:bg-indigo-600 !text-white text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-60"
+                              onClick={handleSave}
+                              className="flex-1 sm:flex-initial px-4 py-2.5 min-h-[44px] lg:min-h-0 bg-indigo-500 hover:bg-indigo-600 !text-white text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs whitespace-nowrap shrink-0"
                               style={{ color: '#ffffff' }}
                             >
-                              <UploadCloud size={14} className="!text-white text-white" style={{ color: '#ffffff', stroke: '#ffffff' }} />
-                              <span className="!text-white text-white" style={{ color: '#ffffff' }}>
-                                {at.backupNowBtn}
-                              </span>
+                              {saved ? (
+                                <>
+                                  <Check size={14} className="!text-white text-white" style={{ color: '#ffffff', stroke: '#ffffff' }} />
+                                  {tData.saved}
+                                </>
+                              ) : (
+                                tData.save
+                              )}
                             </button>
-
                             <button
                               type="button"
-                              disabled={cloudBusy}
-                              onClick={async () => {
-                                setCloudBusy(true);
-                                setCloudActionMsg(null);
-                                try {
-                                  const ok = await restoreFromCloud();
-                                  setCloudActionMsg(
-                                    ok
-                                      ? { type: 'success', text: at.settingsRestored }
-                                      : { type: 'error', text: at.settingsNoBackup }
-                                  );
-                                } catch (err) {
-                                  setCloudActionMsg({
-                                    type: 'error',
-                                    text: err instanceof Error ? err.message : 'Restore failed',
-                                  });
-                                } finally {
-                                  setCloudBusy(false);
-                                }
-                              }}
-                              className="w-full sm:w-auto px-4 py-2.5 bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-slate-800 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-60"
+                              onClick={handleDelete}
+                              className="p-2.5 min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 bg-red-100 hover:bg-red-200 text-red-600 rounded-xl flex items-center justify-center transition-all cursor-pointer shrink-0"
+                              title={extraT.removeName}
+                              aria-label={extraT.removeName}
                             >
-                              <DownloadCloud size={14} />
-                              {at.restoreCloudBtn}
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={openAuthModal}
-                              className="w-full sm:w-auto px-4 py-2.5 bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-slate-800 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
-                            >
-                              <UserIcon size={14} />
-                              {at.settingsManageAccount}
+                              <Trash2 size={16} />
                             </button>
                           </div>
+                        </div>
+                      </div>
+
+                      {/* Row 2: Language Selection */}
+                      <div className="py-5 sm:py-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 text-left">
+                        <div className="w-full lg:flex-1 min-w-0 lg:pr-6">
+                          <label className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                            <Globe size={15} className="text-indigo-600 shrink-0" />
+                            <span>{tData.languageSelection}</span>
+                          </label>
+                          <p className="text-xs text-slate-500 mt-1 leading-relaxed max-w-md sm:max-w-none lg:max-w-md">
+                            {tData.langDesc}
+                          </p>
+                        </div>
+
+                        <div className="w-full sm:w-60 shrink-0">
+                          <SettingsDropdown
+                            value={language}
+                            onChange={setLanguage}
+                            options={languageOptions}
+                            isDarkGlass={isDarkGlass}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Row 3: Card Background Style */}
+                      <div className="py-5 sm:py-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 text-left">
+                        <div className="w-full lg:flex-1 min-w-0 lg:pr-6">
+                          <label className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                            <Layout size={15} className="text-indigo-600 shrink-0" />
+                            <span>{tData.cardStyle}</span>
+                          </label>
+                          <p className="text-xs text-slate-500 mt-1 leading-relaxed max-w-md sm:max-w-none lg:max-w-md">
+                            {tData.cardDesc}
+                          </p>
+                        </div>
+
+                        <div className="w-full sm:w-60 shrink-0">
+                          <SettingsDropdown
+                            value={cardBgMode}
+                            onChange={(val) => setCardBgMode(val as 'white' | 'dark' | 'dark-glass')}
+                            options={cardStyleOptions}
+                            isDarkGlass={isDarkGlass}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Row 4: Cloud Account & Auto-Backup */}
+                      <div className="py-5 sm:py-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 text-left">
+                        <div className="w-full lg:flex-1 min-w-0 lg:pr-6">
+                          <label className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                            <Cloud size={15} className="text-indigo-600 shrink-0" />
+                            <span>{at.settingsCloudTitle}</span>
+                          </label>
+                          <p className="text-xs text-slate-500 mt-1 leading-relaxed max-w-md sm:max-w-none lg:max-w-md">
+                            {at.settingsCloudDesc}
+                          </p>
+                          {user && !user.emailVerified && (
+                            <p className="text-xs font-semibold text-amber-600 mt-1.5">
+                              {`${at.settingsPendingPrefix} ${user.email || ''}`}
+                            </p>
+                          )}
+                          {user && user.emailVerified && (
+                            <p className="text-xs font-semibold text-slate-700 mt-1.5">
+                              {user.email}
+                            </p>
+                          )}
                           {cloudActionMsg && (
-                            <p className={`text-xs font-semibold ${cloudActionMsg.type === 'success' ? 'text-emerald-600' : 'text-red-600'}`}>
+                            <p className={`mt-1.5 max-w-full break-words [overflow-wrap:anywhere] text-xs font-semibold ${cloudActionMsg.type === 'success' ? 'text-emerald-600' : 'text-red-600'}`}>
                               {cloudActionMsg.text}
                             </p>
                           )}
                         </div>
-                      )}
-                    </div>
 
-                    {/* Export & Import (Restore) Section */}
-                    <div className="pt-6 pb-2 flex flex-col items-center">
-                      <label className="text-xs font-black uppercase tracking-widest text-indigo-600 mb-2 flex items-center justify-center gap-2">
-                        <Download size={14} />
-                        {tData.dataBackup}
-                      </label>
-                      <p className="text-xs text-slate-600 mb-4 leading-relaxed max-w-xl mx-auto">
-                        {tData.dataDesc}
-                      </p>
-                      <div className="flex flex-col sm:flex-row flex-wrap gap-3 justify-center w-full">
-                        <button
-                          type="button"
-                          onClick={handleExportData}
-                          disabled={isBackupBusy}
-                          className="w-full sm:w-auto px-5 py-3 min-h-[44px] lg:min-h-0 bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-slate-800 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-60"
-                        >
-                          <Download size={14} />
-                          {tData.exportBackup}
-                        </button>
-                        
-                        <label 
-                          className="settings-backup-import-btn w-full sm:w-auto px-5 py-3 min-h-[44px] lg:min-h-0 bg-indigo-500 hover:bg-indigo-600 !text-white text-white border border-transparent rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm select-none"
-                          style={{ color: '#ffffff' }}
-                        >
-                          <RotateCcw size={14} className="!text-white text-white shrink-0" style={{ color: '#ffffff', stroke: '#ffffff' }} />
-                          <span className="!text-white text-white font-bold" style={{ color: '#ffffff' }}>
-                            {tData.importBackup}
-                          </span>
-                          <input 
-                            type="file" 
-                            accept=".json" 
-                            onChange={handleImportData}
-                            disabled={isBackupBusy}
-                            className="hidden"
-                          />
-                        </label>
+                        <div className="w-full lg:w-auto shrink-0 flex flex-col sm:flex-row flex-wrap lg:justify-end gap-2">
+                          {!user ? (
+                            <button
+                              type="button"
+                              onClick={openAuthModal}
+                              className="w-full sm:w-auto px-4 py-2.5 min-h-[44px] lg:min-h-0 bg-indigo-500 hover:bg-indigo-600 !text-white text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs whitespace-nowrap shrink-0"
+                              style={{ color: '#ffffff' }}
+                            >
+                              <UserIcon size={14} className="!text-white text-white shrink-0" style={{ color: '#ffffff', stroke: '#ffffff' }} />
+                              <span className="!text-white text-white font-bold" style={{ color: '#ffffff' }}>
+                                {at.settingsEnableBtn}
+                              </span>
+                            </button>
+                          ) : !user.emailVerified ? (
+                            <button
+                              type="button"
+                              onClick={openAuthModal}
+                              className="w-full sm:w-auto px-4 py-2.5 min-h-[44px] lg:min-h-0 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0"
+                              style={{ color: '#ffffff' }}
+                            >
+                              {at.settingsCompleteVerify}
+                            </button>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                disabled={cloudBusy}
+                                onClick={async () => {
+                                  setCloudBusy(true);
+                                  setCloudActionMsg(null);
+                                  try {
+                                    await syncNow();
+                                    setCloudActionMsg({
+                                      type: 'success',
+                                      text: at.settingsBackedUp,
+                                    });
+                                  } catch (err) {
+                                    setCloudActionMsg({
+                                      type: 'error',
+                                      text: formatAuthError(err, at, language),
+                                    });
+                                  } finally {
+                                    setCloudBusy(false);
+                                  }
+                                }}
+                                className="w-full sm:w-auto px-3.5 py-2.5 min-h-[44px] lg:min-h-0 bg-indigo-500 hover:bg-indigo-600 !text-white text-white rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-60 whitespace-nowrap shrink-0"
+                                style={{ color: '#ffffff' }}
+                              >
+                                <UploadCloud size={14} className="!text-white text-white" style={{ color: '#ffffff', stroke: '#ffffff' }} />
+                                <span className="!text-white text-white" style={{ color: '#ffffff' }}>
+                                  {at.backupNowBtn}
+                                </span>
+                              </button>
+
+                              <button
+                                type="button"
+                                disabled={cloudBusy}
+                                onClick={async () => {
+                                  setCloudBusy(true);
+                                  setCloudActionMsg(null);
+                                  try {
+                                    const ok = await restoreFromCloud();
+                                    setCloudActionMsg(
+                                      ok
+                                        ? { type: 'success', text: at.settingsRestored }
+                                        : { type: 'error', text: at.settingsNoBackup }
+                                    );
+                                  } catch (err) {
+                                    setCloudActionMsg({
+                                      type: 'error',
+                                      text: formatAuthError(err, at, language),
+                                    });
+                                  } finally {
+                                    setCloudBusy(false);
+                                  }
+                                }}
+                                className="w-full sm:w-auto px-3.5 py-2.5 min-h-[44px] lg:min-h-0 bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-slate-800 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-60 whitespace-nowrap shrink-0"
+                              >
+                                <DownloadCloud size={14} />
+                                {at.restoreCloudBtn}
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={openAuthModal}
+                                className="w-full sm:w-auto px-3.5 py-2.5 min-h-[44px] lg:min-h-0 bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-slate-800 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs whitespace-nowrap shrink-0"
+                              >
+                                <UserIcon size={14} />
+                                {at.settingsManageAccount}
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </div>
-                      {backupFeedback && (
-                        <p
-                          className={`mt-3 text-xs font-semibold ${
-                            backupFeedback.type === 'success' ? 'text-emerald-600' : 'text-red-600'
-                          }`}
-                        >
-                          {backupFeedback.message}
-                        </p>
-                      )}
-                    </div>
 
-                    {/* Reset to Default Section */}
-                    <div className="pt-6 pb-2 flex flex-col items-center">
-                      <label className="text-xs font-black uppercase tracking-widest text-red-600 mb-2 flex items-center justify-center gap-2">
-                        <RotateCcw size={14} />
-                        {tData.resetTitle}
-                      </label>
-                      <p className="text-xs text-slate-600 mb-4 leading-relaxed max-w-xl mx-auto">
-                        {tData.resetDesc}
-                      </p>
-                      <button
-                        onClick={() => setShowResetConfirm(true)}
-                        className="w-full sm:w-auto px-5 py-3 min-h-[44px] lg:min-h-0 bg-red-100 hover:bg-red-200 text-red-600 border border-red-200/50 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
-                      >
-                        <RotateCcw size={14} />
-                        {tData.resetButton}
-                      </button>
+                      {/* Row 5: Export & Import (Restore) Section */}
+                      <div className="py-5 sm:py-6 flex flex-col gap-3.5 text-left">
+                        <div className="w-full min-w-0">
+                          <label className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                            <Download size={15} className="text-indigo-600 shrink-0" />
+                            <span>{tData.dataBackup}</span>
+                          </label>
+                          <p className="text-xs text-slate-500 mt-1 leading-relaxed w-full">
+                            {tData.dataDesc}
+                          </p>
+                          {backupFeedback && (
+                            <p
+                              className={`mt-1.5 text-xs font-semibold ${
+                                backupFeedback.type === 'success' ? 'text-emerald-600' : 'text-red-600'
+                              }`}
+                            >
+                              {backupFeedback.message}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 w-full">
+                          <button
+                            type="button"
+                            onClick={handleExportData}
+                            disabled={isBackupBusy}
+                            className="w-full sm:w-auto px-4 py-2.5 min-h-[44px] lg:min-h-0 bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-slate-800 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs disabled:opacity-60 whitespace-nowrap shrink-0"
+                          >
+                            <Download size={14} />
+                            {tData.exportBackup}
+                          </button>
+
+                          <label
+                            className="settings-backup-import-btn w-full sm:w-auto px-4 py-2.5 min-h-[44px] lg:min-h-0 bg-indigo-500 hover:bg-indigo-600 !text-white text-white border border-transparent rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs select-none whitespace-nowrap shrink-0"
+                            style={{ color: '#ffffff' }}
+                          >
+                            <RotateCcw size={14} className="!text-white text-white shrink-0" style={{ color: '#ffffff', stroke: '#ffffff' }} />
+                            <span className="!text-white text-white font-bold" style={{ color: '#ffffff' }}>
+                              {tData.importBackup}
+                            </span>
+                            <input
+                              type="file"
+                              accept=".json"
+                              onChange={handleImportData}
+                              disabled={isBackupBusy}
+                              className="hidden"
+                            />
+                          </label>
+                        </div>
+                      </div>
+
+                      {/* Row 6: Reset to Default Section */}
+                      <div className="pt-5 sm:pt-6 pb-1 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 text-left">
+                        <div className="w-full lg:flex-1 min-w-0 lg:pr-6">
+                          <label className="text-sm font-semibold text-red-600 flex items-center gap-2">
+                            <RotateCcw size={15} className="shrink-0" />
+                            <span>{tData.resetTitle}</span>
+                          </label>
+                          <p className="text-xs text-slate-500 mt-1 leading-relaxed max-w-md sm:max-w-none lg:max-w-md">
+                            {tData.resetDesc}
+                          </p>
+                        </div>
+
+                        <div className="w-full lg:w-auto shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => setShowResetConfirm(true)}
+                            className="w-full sm:w-auto px-4 py-2.5 min-h-[44px] lg:min-h-0 bg-red-100 hover:bg-red-200 text-red-600 border border-red-200/50 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs whitespace-nowrap shrink-0"
+                          >
+                            <RotateCcw size={14} />
+                            {tData.resetButton}
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </motion.div>
@@ -2156,15 +2205,12 @@ export default function SettingsTab({
                   className="space-y-6"
                 >
                   <div className="mb-6 sm:mb-10 flex flex-col items-center text-center">
-                    <h2 className="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-2 sm:mb-3">
-                      {tData.aboutTitle}
-                    </h2>
-                    <p className="text-slate-500 font-bold uppercase tracking-[0.25em] text-[10px]">
+                    <h2 className="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight">
                       {tData.aboutDesc}
-                    </p>
+                    </h2>
                   </div>
 
-                  <div className="space-y-6 max-w-2xl mx-auto divide-y divide-black/5 text-center">
+                  <div className="space-y-6 max-w-3xl mx-auto divide-y divide-black/5 text-center">
                     <div className="py-4">
                       <h3 className="text-lg font-bold text-slate-900 mb-3">
                         {tData.aboutWelcome}
@@ -2176,7 +2222,7 @@ export default function SettingsTab({
                         {tData.aboutText2}
                       </p>
                     </div>
-                    <div className="py-5 space-y-3 text-left">
+                    <div className="py-5 space-y-4 text-left">
                       <h3 className="text-base font-bold text-slate-900 flex items-center justify-center gap-2 text-center">
                         <Cloud size={16} className="text-indigo-500 shrink-0" />
                         <span>{at.aboutCloudTitle}</span>
@@ -2184,18 +2230,18 @@ export default function SettingsTab({
                       <p className="text-slate-700 text-xs sm:text-sm leading-relaxed text-center">
                         {at.aboutCloudIntro}
                       </p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                        <div className="p-3.5 rounded-2xl bg-black/5 border border-black/5 space-y-1.5">
-                          <h4 className="text-xs font-bold text-slate-900">{at.aboutCloudMethodsTitle}</h4>
-                          <ul className="space-y-1 text-xs text-slate-700 list-disc pl-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                        <div className="p-4 sm:p-5 rounded-2xl bg-black/5 border border-black/5 space-y-2.5">
+                          <h4 className="text-sm sm:text-base font-bold text-slate-900">{at.aboutCloudMethodsTitle}</h4>
+                          <ul className="space-y-2 text-sm sm:text-[15px] leading-relaxed text-slate-700 list-disc pl-5">
                             {at.aboutCloudMethods.map((item) => (
                               <li key={item}>{item}</li>
                             ))}
                           </ul>
                         </div>
-                        <div className="p-3.5 rounded-2xl bg-black/5 border border-black/5 space-y-1.5">
-                          <h4 className="text-xs font-bold text-slate-900">{at.aboutCloudBenefitsTitle}</h4>
-                          <ul className="space-y-1 text-xs text-slate-700 list-disc pl-4">
+                        <div className="p-4 sm:p-5 rounded-2xl bg-black/5 border border-black/5 space-y-2.5">
+                          <h4 className="text-sm sm:text-base font-bold text-slate-900">{at.aboutCloudBenefitsTitle}</h4>
+                          <ul className="space-y-2 text-sm sm:text-[15px] leading-relaxed text-slate-700 list-disc pl-5">
                             {at.aboutCloudBenefits.map((item) => (
                               <li key={item}>{item}</li>
                             ))}

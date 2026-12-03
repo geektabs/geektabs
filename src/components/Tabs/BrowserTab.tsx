@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Compass, Globe, Copy, Check } from 'lucide-react';
+import { Globe, Copy, Check } from 'lucide-react';
 
 export interface BrowserTabProps {
   language?: string;
@@ -1253,9 +1253,6 @@ export default function BrowserTab({ language = 'English' }: BrowserTabProps = {
     <div className="w-full max-w-4xl mx-auto flex flex-col gap-6 sm:gap-8 relative z-10 p-2 sm:p-4 select-none">
       {/* Header */}
       <div className="mb-4 sm:mb-6 flex flex-col items-center justify-center text-center max-w-2xl mx-auto">
-        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl sm:rounded-[1.5rem] bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-500 shadow-xl shadow-violet-500/5 hover:scale-105 transition-transform duration-300 mb-3 sm:mb-4">
-          <Compass size={28} className="stroke-[1.5] sm:w-8 sm:h-8" />
-        </div>
         <h2 className="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-2 sm:mb-3">
           {guides.title}
         </h2>

@@ -49,11 +49,13 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [, setAuthRefreshTick] = useState(0);
   const [authReady, setAuthReady] = useState(false);
   const [syncStatus, setSyncStatus] = useState<CloudSyncStatus>('idle');
   const [syncError, setSyncError] = useState<string | null>(null);
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const [hasCloudBackup, setHasCloudBackup] = useState(false);
+  const [reconciledUid, setReconciledUid] = useState<string | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   const userRef = useRef<User | null>(null);
@@ -73,12 +75,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const runInitialReconciliation = useCallback(async (activeUser: User) => {
     if (!activeUser.emailVerified) {
+      setReconciledUid(null);
       setSyncStatus('unverified');
       return;
     }
 
     const runId = ++bootstrapVersionRef.current;
     isBootstrappingRef.current = true;
+    setReconciledUid(null);
     setSyncStatus('syncing');
     setSyncError(null);
 
@@ -95,23 +99,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setHasCloudBackup(true);
         if (cloudBackup.clientUpdatedAt > localMutationTs || localMutationTs === 0) {
           await applyCloudBackupToLocal(cloudBackup);
+          if (bootstrapVersionRef.current !== runId) return;
           setLastSyncedAt(cloudBackup.clientUpdatedAt || Date.now());
+          setSyncError(null);
           setSyncStatus('synced');
         } else if (localMutationTs > cloudBackup.clientUpdatedAt) {
           const uploadedTs = await uploadCloudBackup(activeUser, localMutationTs);
+          if (bootstrapVersionRef.current !== runId) return;
           setLastSyncedAt(uploadedTs);
+          setSyncError(null);
           setSyncStatus('synced');
         } else {
           setLastSyncedAt(cloudBackup.clientUpdatedAt || Date.now());
+          setSyncError(null);
           setSyncStatus('synced');
         }
       } else {
         const uploadedTs = await uploadCloudBackup(activeUser, localMutationTs || Date.now());
+        if (bootstrapVersionRef.current !== runId) return;
         setHasCloudBackup(true);
         setLastSyncedAt(uploadedTs);
+        setSyncError(null);
         setSyncStatus('synced');
       }
+
+      if (bootstrapVersionRef.current === runId) {
+        setReconciledUid(activeUser.uid);
+      }
     } catch (err) {
+      if (bootstrapVersionRef.current !== runId) return;
       const msg = err instanceof Error ? err.message : String(err);
       setSyncError(msg);
       setSyncStatus('error');
@@ -132,6 +148,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!nextUser) {
         bootstrapVersionRef.current++;
         isBootstrappingRef.current = false;
+        setReconciledUid(null);
         setSyncStatus('idle');
         setSyncError(null);
         setLastSyncedAt(null);
@@ -140,6 +157,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (!nextUser.emailVerified) {
+        bootstrapVersionRef.current++;
+        isBootstrappingRef.current = false;
+        setReconciledUid(null);
         setSyncStatus('unverified');
         setSyncError(null);
         return;
@@ -154,14 +174,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [clearPendingUpload, runInitialReconciliation]);
 
-  // Live Firestore cross-device listener when verified & signed in
+  // Live Firestore cross-device listener when verified, signed in, and profile doc exists
   useEffect(() => {
-    if (!user || !user.emailVerified) return;
+    if (!user || !user.emailVerified || reconciledUid !== user.uid) return;
 
     const myInstanceId = getClientInstanceId();
     const unsub = subscribeToCloudBackup(
       user.uid,
       (remoteBackup) => {
+        setSyncError(null);
         if (!remoteBackup) {
           setHasCloudBackup(false);
           return;
@@ -174,6 +195,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (remoteBackup.clientUpdatedAt > localTs) {
           void applyCloudBackupToLocal(remoteBackup).then(() => {
             setLastSyncedAt(remoteBackup.clientUpdatedAt || Date.now());
+            setSyncError(null);
             setSyncStatus('synced');
           });
         }
@@ -185,7 +207,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     );
 
     return () => unsub();
-  }, [user]);
+  }, [user, reconciledUid]);
 
   // Debounced auto-cloud upload on any local Bookmarks, Calendar, To-Do, Notes, or Settings change
   useEffect(() => {
@@ -206,6 +228,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setLastSyncedAt(uploadedTs);
           setSyncError(null);
           setSyncStatus('synced');
+          setReconciledUid(latestUser.uid);
         } catch (err) {
           setSyncError(err instanceof Error ? err.message : String(err));
           setSyncStatus('error');
@@ -222,6 +245,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .then((ts) => {
           setHasCloudBackup(true);
           setLastSyncedAt(ts);
+          setSyncError(null);
           setSyncStatus('synced');
         })
         .catch(() => {
@@ -259,7 +283,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await updateProfile(cred.user, { displayName: displayName.trim().slice(0, 120) });
       }
       await sendEmailVerification(cred.user);
-      setUser({ ...cred.user });
+      userRef.current = cred.user;
+      setUser(cred.user);
+      setAuthRefreshTick((t) => t + 1);
       setSyncStatus('unverified');
     },
     []
@@ -279,8 +305,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await auth.currentUser.reload();
     const refreshed = auth.currentUser;
     userRef.current = refreshed;
-    setUser(refreshed ? ({ ...refreshed } as User) : null);
+    setUser(refreshed);
+    setAuthRefreshTick((t) => t + 1);
     if (refreshed && refreshed.emailVerified) {
+      await refreshed.getIdToken(true);
       await runInitialReconciliation(refreshed);
       return true;
     }
@@ -289,6 +317,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOutUser = useCallback(async () => {
     clearPendingUpload();
+    setReconciledUid(null);
     await signOut(auth);
   }, [clearPendingUpload]);
 
@@ -302,7 +331,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const uploadedTs = await uploadCloudBackup(activeUser, Date.now());
       setHasCloudBackup(true);
       setLastSyncedAt(uploadedTs);
+      setSyncError(null);
       setSyncStatus('synced');
+      setReconciledUid(activeUser.uid);
     } catch (err) {
       setSyncError(err instanceof Error ? err.message : String(err));
       setSyncStatus('error');
@@ -317,16 +348,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setSyncStatus('syncing');
     setSyncError(null);
     try {
+      await ensureUserProfileDoc(activeUser);
       const cloudBackup = await fetchCloudBackup(activeUser.uid);
       if (!cloudBackup) {
         setHasCloudBackup(false);
+        setSyncError(null);
         setSyncStatus('synced');
+        setReconciledUid(activeUser.uid);
         return false;
       }
       await applyCloudBackupToLocal(cloudBackup);
       setHasCloudBackup(true);
       setLastSyncedAt(cloudBackup.clientUpdatedAt || Date.now());
+      setSyncError(null);
       setSyncStatus('synced');
+      setReconciledUid(activeUser.uid);
       return true;
     } catch (err) {
       setSyncError(err instanceof Error ? err.message : String(err));

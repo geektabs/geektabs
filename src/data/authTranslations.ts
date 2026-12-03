@@ -966,3 +966,77 @@ export const AUTH_TRANSLATIONS: Record<string, AuthStrings> = {
 export function getAuthStrings(language: string): AuthStrings {
   return AUTH_TRANSLATIONS[language] || AUTH_TRANSLATIONS.English;
 }
+
+export function formatAuthError(err: unknown, at: AuthStrings, language = 'English'): string {
+  const raw = err instanceof Error ? err.message : String(err || '');
+  const isZh = language === 'Chinese' || language === 'Traditional Chinese';
+
+  if (raw.includes('auth/popup-closed-by-user') || raw.includes('auth/cancelled-popup-request')) {
+    return at.errPopupClosed;
+  }
+  if (raw.includes('auth/popup-blocked')) {
+    return at.errPopupBlocked;
+  }
+  if (
+    raw.includes('auth/invalid-credential') ||
+    raw.includes('auth/wrong-password') ||
+    raw.includes('auth/user-not-found')
+  ) {
+    return at.errInvalidCred;
+  }
+  if (raw.includes('auth/email-already-in-use')) {
+    return at.errEmailInUse;
+  }
+  if (raw.includes('auth/weak-password')) {
+    return at.errWeakPassword;
+  }
+  if (raw.includes('auth/invalid-email')) {
+    return at.errInvalidEmail;
+  }
+  if (raw.includes('auth/too-many-requests')) {
+    return at.errTooMany;
+  }
+  if (raw.includes('auth/operation-not-allowed')) {
+    return at.errNotAllowed;
+  }
+  if (raw.includes('auth/unauthorized-domain')) {
+    return isZh
+      ? '当前域名尚未添加到 Firebase 授权域名列表，请在 Firebase Console → Authentication → Settings → Authorized domains 中添加此域名。'
+      : 'This domain is not added to Firebase Authorized domains yet. Please add it in Firebase Console → Authentication → Settings.';
+  }
+  if (raw.includes('auth/network-request-failed')) {
+    return isZh
+      ? '网络连接失败，请检查网络或代理设置后重试。'
+      : 'Network error while signing in. Please check your connection and try again.';
+  }
+  if (raw.includes('auth/account-exists-with-different-credential')) {
+    return isZh
+      ? '该邮箱已绑定其他登录方式，请使用原登录方式登录后重试。'
+      : 'An account already exists with this email using a different sign-in method.';
+  }
+
+  if (raw.trim().startsWith('{')) {
+    try {
+      const parsed = JSON.parse(raw) as { error?: unknown };
+      if (typeof parsed.error === 'string' && parsed.error.trim()) {
+        if (parsed.error.includes('Missing or insufficient permissions')) {
+          return isZh
+            ? '云端权限校验未通过，请点击“立即同步上传”或退出后重新登录再试。'
+            : 'Cloud backup permission check failed. Please click "Sync Now" or sign out and sign in again.';
+        }
+        return parsed.error;
+      }
+    } catch {
+      // Fall through to generic handling
+    }
+  }
+
+  if (raw.includes('Missing or insufficient permissions') || raw.includes('permission-denied')) {
+    return isZh
+      ? '云端权限校验未通过，请点击“立即同步上传”或退出后重新登录再试。'
+      : 'Cloud backup permission check failed. Please click "Sync Now" or sign out and sign in again.';
+  }
+
+  return raw || at.statusError;
+}
+

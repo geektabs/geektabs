@@ -17,45 +17,11 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import { getAuthStrings, AuthStrings } from '../../data/authTranslations';
+import { getAuthStrings, formatAuthError } from '../../data/authTranslations';
 
 interface AuthModalProps {
   language: string;
   isDarkMode: boolean;
-}
-
-function formatAuthError(err: unknown, at: AuthStrings): string {
-  const msg = err instanceof Error ? err.message : String(err);
-
-  if (msg.includes('auth/popup-closed-by-user') || msg.includes('auth/cancelled-popup-request')) {
-    return at.errPopupClosed;
-  }
-  if (msg.includes('auth/popup-blocked')) {
-    return at.errPopupBlocked;
-  }
-  if (
-    msg.includes('auth/invalid-credential') ||
-    msg.includes('auth/wrong-password') ||
-    msg.includes('auth/user-not-found')
-  ) {
-    return at.errInvalidCred;
-  }
-  if (msg.includes('auth/email-already-in-use')) {
-    return at.errEmailInUse;
-  }
-  if (msg.includes('auth/weak-password')) {
-    return at.errWeakPassword;
-  }
-  if (msg.includes('auth/invalid-email')) {
-    return at.errInvalidEmail;
-  }
-  if (msg.includes('auth/too-many-requests')) {
-    return at.errTooMany;
-  }
-  if (msg.includes('auth/operation-not-allowed')) {
-    return at.errNotAllowed;
-  }
-  return msg;
 }
 
 export default function AuthModal({ language, isDarkMode }: AuthModalProps) {
@@ -105,7 +71,7 @@ export default function AuthModal({ language, isDarkMode }: AuthModalProps) {
     try {
       await signInWithGoogle();
     } catch (err) {
-      setFeedback({ type: 'error', text: formatAuthError(err, at) });
+      setFeedback({ type: 'error', text: formatAuthError(err, at, language) });
     } finally {
       setBusy(false);
     }
@@ -126,7 +92,7 @@ export default function AuthModal({ language, isDarkMode }: AuthModalProps) {
         setFeedback({ type: 'success', text: at.resetSentNotice });
       }
     } catch (err) {
-      setFeedback({ type: 'error', text: formatAuthError(err, at) });
+      setFeedback({ type: 'error', text: formatAuthError(err, at, language) });
     } finally {
       setBusy(false);
     }
@@ -141,7 +107,7 @@ export default function AuthModal({ language, isDarkMode }: AuthModalProps) {
         setFeedback({ type: 'error', text: at.notVerifiedYet });
       }
     } catch (err) {
-      setFeedback({ type: 'error', text: formatAuthError(err, at) });
+      setFeedback({ type: 'error', text: formatAuthError(err, at, language) });
     } finally {
       setBusy(false);
     }
@@ -154,7 +120,7 @@ export default function AuthModal({ language, isDarkMode }: AuthModalProps) {
       await resendVerificationEmail();
       setFeedback({ type: 'success', text: at.verifySentNotice });
     } catch (err) {
-      setFeedback({ type: 'error', text: formatAuthError(err, at) });
+      setFeedback({ type: 'error', text: formatAuthError(err, at, language) });
     } finally {
       setBusy(false);
     }
@@ -167,7 +133,7 @@ export default function AuthModal({ language, isDarkMode }: AuthModalProps) {
       await syncNow();
       setFeedback({ type: 'success', text: at.backupNowSuccess });
     } catch (err) {
-      setFeedback({ type: 'error', text: formatAuthError(err, at) });
+      setFeedback({ type: 'error', text: formatAuthError(err, at, language) });
     } finally {
       setBusy(false);
     }
@@ -184,7 +150,7 @@ export default function AuthModal({ language, isDarkMode }: AuthModalProps) {
           : { type: 'error', text: at.noCloudBackupFound }
       );
     } catch (err) {
-      setFeedback({ type: 'error', text: formatAuthError(err, at) });
+      setFeedback({ type: 'error', text: formatAuthError(err, at, language) });
     } finally {
       setBusy(false);
     }
@@ -417,7 +383,7 @@ export default function AuthModal({ language, isDarkMode }: AuthModalProps) {
                       ) : (
                         <CheckCircle2 size={15} className="shrink-0 mt-0.5" />
                       )}
-                      <span>{feedback.text}</span>
+                      <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">{feedback.text}</span>
                     </div>
                   )}
 
@@ -476,7 +442,7 @@ export default function AuthModal({ language, isDarkMode }: AuthModalProps) {
                     ) : (
                       <CheckCircle2 size={15} className="shrink-0 mt-0.5" />
                     )}
-                    <span>{feedback.text}</span>
+                    <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">{feedback.text}</span>
                   </div>
                 )}
 
@@ -591,7 +557,9 @@ export default function AuthModal({ language, isDarkMode }: AuthModalProps) {
                     ) : (
                       <CheckCircle2 size={15} className="shrink-0 mt-0.5" />
                     )}
-                    <span className="break-words">{feedback?.text || syncError}</span>
+                    <span className="min-w-0 flex-1 break-words [overflow-wrap:anywhere]">
+                      {feedback?.text || (syncError ? formatAuthError(syncError, at, language) : '')}
+                    </span>
                   </div>
                 )}
 
