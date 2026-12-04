@@ -19,10 +19,13 @@ interface LegalBundle {
     eyebrow: string;
     title: string;
     updated: string;
+    noCollectTitle: string;
+    noCollectBody: string;
     s1Title: string;
     s1p1Prefix: string;
     s1p1Suffix: string;
     s1p2: string;
+    s1p3: string;
     s2Title: string;
     s2p1: string;
     s3Title: string;
@@ -101,12 +104,16 @@ const EN_BUNDLE: LegalBundle = {
   privacy: {
     eyebrow: 'Privacy & Data Protection',
     title: 'Privacy Policy',
-    updated: 'Last Updated: November 23, 2026',
+    updated: 'Last Updated: December 3, 2026',
+    noCollectTitle: 'Zero Data Collection & Local-First Privacy',
+    noCollectBody:
+      'GeekTabs does not collect, track, profile, or sell your browsing history, search queries, bookmarks, notes, tasks, calendar events, or personal settings. When used without signing in, your entire workspace stays strictly on your own device.',
     s1Title: '1. Information Stored Locally on Your Device',
     s1p1Prefix:
       'GeekTabs is built with a privacy-first architecture. Personal productivity items you create—including bookmarks, calendar events and reminders, notes, to-do lists, theme colors, custom wallpapers, and language preferences—are stored locally in your web browser via ',
     s1p1Suffix: ' and IndexedDB.',
-    s1p2: 'GeekTabs does not require account registration to use core dashboard features and does not sell your personal productivity entries to third parties. You may export, back up, or delete your local workspace data at any time from Settings.',
+    s1p2: 'GeekTabs does not require account registration to use core dashboard features, runs no behavioral tracking on your personal entries, and never sells or rents your data to third parties. You may export, back up, or delete your local workspace data at any time from Settings.',
+    s1p3: 'Optional Cloud Sync: If you choose to sign in with Google or Email to enable Cloud Auto-Backup, only your authentication identifier (email and account ID) and your private workspace snapshot are stored in Firebase strictly isolated to your verified account so only you can access or restore them across devices.',
     s2Title: '2. External Utilities & Network Requests',
     s2p1: 'Certain optional tools retrieve live public information on demand: weather forecasts query meteorological endpoints using your chosen city or coordinates; currency conversion fetches live foreign exchange quotes; the IP address lookup displays network routing metadata; and the broadband speed test measures throughput and latency against edge test servers.',
     s3Title: '3. Advertising, Cookies, and Google AdSense',
@@ -165,9 +172,9 @@ const EN_BUNDLE: LegalBundle = {
         body: 'Standard and scientific math, live currency conversion, public IPv4/IPv6 network inspection, and real-time broadband speed benchmarking.',
       },
     ],
-    privacyTitle: 'Privacy-First & Multi-Language Support',
+    privacyTitle: 'Zero Data Collection & Multi-Language Support',
     privacyBody:
-      'With 24 supported languages, customizable light/dark/glass card themes, 1920×1080 wallpaper presets, and built-in data backup/restore, GeekTabs adapts cleanly to desktop and mobile workflows while keeping personal workspace entries in your own browser.',
+      'GeekTabs does not collect, track, or sell your personal workspace data. With 24 supported languages, customizable light/dark/glass card themes, 1920×1080 wallpaper presets, local backup/restore, and optional private cloud sync, GeekTabs keeps your entries in your own browser by default.',
   },
   contact: {
     eyebrow: 'Get In Touch',
@@ -203,11 +210,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: '隐私与数据保护',
       title: '隐私政策',
-      updated: '最后更新：2026年11月23日',
+      updated: '最后更新：2026年12月3日',
+      noCollectTitle: '不收集个人数据 · 本地隐私优先',
+      noCollectBody: 'GeekTabs 不会收集、追踪、画像或出售您的浏览记录、搜索查询、书签、笔记、待办事项、日历日程或个人设置。未登录使用时，所有工作区数据仅保存在您自己的设备本地。',
       s1Title: '1. 存储在您设备本地的信息',
       s1p1Prefix: 'GeekTabs 采用隐私优先架构设计。您创建的个人效率数据——包括书签、日历活动与提醒、笔记、待办清单、主题配色、自定义壁纸与语言偏好——均通过 ',
       s1p1Suffix: ' 与 IndexedDB 存储在您的本地浏览器中。',
-      s1p2: '使用核心仪表盘功能无需注册账号，GeekTabs 也不会向任何第三方出售您的个人工作区记录。您可以随时前往“设置”导出、备份或清除本地数据。',
+      s1p2: '使用核心仪表盘功能无需注册账号，GeekTabs 不会对您的个人记录进行行为追踪，也不会向任何第三方出售您的个人工作区记录。您可以随时前往“设置”导出、备份或清除本地数据。',
+      s1p3: '可选云同步：如果您主动选择使用 Google 或邮箱登录以开启云端自动备份，仅您的账号识别信息（邮箱与账号 ID）和私人工作区备份快照会保存在 Firebase 中，并严格隔离于您本人已验证的账号下，仅您本人可跨设备读取或恢复。',
       s2Title: '2. 外部工具与网络请求',
       s2p1: '部分可选工具会按需获取实时公开信息：天气预报根据您选择的城市或坐标请求气象接口；汇率换算获取实时外汇报价；IP 地址查询展示网络路由元数据；宽带测速则向边缘测试服务器测量吞吐与延迟。',
       s3Title: '3. 广告、Cookie 与 Google AdSense',
@@ -251,8 +261,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: '日历与多国节假日', body: '支持个人日程、定时提醒与多国家地区法定节假日同步追踪的交互式月历。' },
         { title: '计算器、IP 与网速诊断', body: '标准与科学计算、实时汇率换算、公网 IPv4/IPv6 网络信息检查及实时宽带速度评测。' },
       ],
-      privacyTitle: '隐私优先与 24 种语言支持',
-      privacyBody: '支持 24 种语言、浅色/深色/玻璃质感卡片主题、1920×1080 高清壁纸预设以及内置数据备份恢复，GeekTabs 在桌面与移动端均能流畅适配，同时将个人数据安心留在您自己的浏览器中。',
+      privacyTitle: '不收集个人数据与 24 种语言支持',
+      privacyBody: 'GeekTabs 不会收集、追踪或出售您的个人工作区数据。支持 24 种语言、浅色/深色/玻璃质感卡片主题、1920×1080 壁纸预设、本地备份恢复及可选私人云同步，默认将个人数据安心留在您自己的浏览器中。',
     },
     contact: {
       eyebrow: '联系我们',
@@ -285,11 +295,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: '隱私與資料保護',
       title: '隱私權政策',
-      updated: '最後更新：2026年11月23日',
+      updated: '最後更新：2026年12月3日',
+      noCollectTitle: '不蒐集個人資料 · 本機隱私優先',
+      noCollectBody: 'GeekTabs 不會蒐集、追蹤、分析或販售您的瀏覽紀錄、搜尋查詢、書籤、筆記、待辦清單、行事曆活動或個人設定。未登入使用時，所有工作區資料皆僅保留於您自己的裝置本機。',
       s1Title: '1. 儲存於您裝置本機的資訊',
       s1p1Prefix: 'GeekTabs 採用隱私優先架構。您建立的個人生產力項目——包含書籤、行事曆活動與提醒、筆記、待辦清單、主題色彩、自訂桌布與語言偏好——皆透過 ',
       s1p1Suffix: ' 與 IndexedDB 儲存於您的瀏覽器本機空間。',
-      s1p2: '使用核心儀表板功能無需註冊帳號，GeekTabs 亦不會將您的個人資料販售予任何第三方。您隨時可於「設定」匯出、備份或清除本機工作區資料。',
+      s1p2: '使用核心儀表板功能無需註冊帳號，GeekTabs 不會對您的個人項目進行行為追蹤，亦不會將您的個人資料販售予任何第三方。您隨時可於「設定」匯出、備份或清除本機工作區資料。',
+      s1p3: '選用雲端同步：若您自行選擇透過 Google 或電子郵件登入以啟用雲端自動備份，僅您的帳號識別資訊（電子郵件與帳號 ID）及私人工作區備份快照會儲存於 Firebase，並嚴格隔離於您本人已驗證的帳號下，僅您本人可跨裝置存取或還原。',
       s2Title: '2. 外部工具與網路請求',
       s2p1: '部分選用工具會依需求擷取即時公開資訊：天氣預報依您選擇的城市或座標查詢氣象端點；匯率換算擷取即時外匯報價；IP 位址查詢顯示網路路由中繼資訊；寬頻測速則針對邊緣測試伺服器量測頻寬與延遲。',
       s3Title: '3. 廣告、Cookie 與 Google AdSense',
@@ -333,8 +346,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: '行事曆與國定假日', body: '支援個人活動、定時提醒與多國家地區國定假日同步追蹤的互動式月曆。' },
         { title: '計算機、IP 與網速診斷', body: '標準與科學計算、即時匯率換算、公網 IPv4/IPv6 網路檢視與即時寬頻速度測試。' },
       ],
-      privacyTitle: '隱私優先與多語系支援',
-      privacyBody: '支援 24 種語言、淺色/深色/玻璃質感卡片主題、1920×1080 桌布預設與內建資料備份/還原，GeekTabs 能流暢適配桌面與行動裝置工作流程，同時將個人資料安心留存於您自己的瀏覽器內。',
+      privacyTitle: '不蒐集個人資料與多語系支援',
+      privacyBody: 'GeekTabs 不會蒐集、追蹤或販售您的個人工作區資料。支援 24 種語言、淺色/深色/玻璃質感卡片主題、1920×1080 桌布預設、本機備份還原與選用私人雲端同步，預設將個人資料安心留存於您自己的瀏覽器內。',
     },
     contact: {
       eyebrow: '聯絡我們',
@@ -367,11 +380,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: 'Privacidad y protección de datos',
       title: 'Política de privacidad',
-      updated: 'Última actualización: 23 de noviembre de 2026',
+      updated: 'Última actualización: 3 de diciembre de 2026',
+      noCollectTitle: 'Cero recopilación de datos y privacidad local',
+      noCollectBody: 'GeekTabs no recopila, rastrea, perfila ni vende tu historial de navegación, búsquedas, marcadores, notas, tareas, eventos de calendario ni ajustes personales. Si lo usas sin iniciar sesión, todo tu espacio permanece estrictamente en tu dispositivo.',
       s1Title: '1. Información almacenada localmente en tu dispositivo',
       s1p1Prefix: 'GeekTabs está diseñado con una arquitectura centrada en la privacidad. Los elementos personales que creas —marcadores, eventos y recordatorios, notas, listas de tareas, colores de tema, fondos personalizados e idioma— se guardan localmente en tu navegador mediante ',
       s1p1Suffix: ' e IndexedDB.',
-      s1p2: 'GeekTabs no requiere registro de cuenta para usar las funciones principales del panel ni vende tus datos personales a terceros. Puedes exportar, respaldar o eliminar tus datos locales en cualquier momento desde Ajustes.',
+      s1p2: 'GeekTabs no requiere registro de cuenta para usar las funciones principales, no realiza seguimiento conductual de tus entradas personales ni vende tus datos a terceros. Puedes exportar, respaldar o eliminar tus datos locales en cualquier momento desde Ajustes.',
+      s1p3: 'Sincronización en la nube opcional: Si decides iniciar sesión con Google o correo electrónico para activar la copia automática en la nube, solo tu identificador de acceso (correo e ID de cuenta) y tu copia privada del espacio se guardan en Firebase, estrictamente aislados en tu cuenta verificada para que solo tú puedas acceder a ellos.',
       s2Title: '2. Utilidades externas y solicitudes de red',
       s2p1: 'Algunas herramientas opcionales obtienen información pública en directo bajo demanda: el clima consulta puntos meteorológicos según tu ciudad o coordenadas; el conversor de divisas obtiene cotizaciones cambiarias; la consulta de IP muestra metadatos de red; y el test de velocidad mide rendimiento y latencia frente a servidores de prueba.',
       s3Title: '3. Publicidad, cookies y Google AdSense',
@@ -415,8 +431,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: 'Calendario y festivos', body: 'Planificador mensual interactivo para eventos, recordatorios y festivos oficiales de múltiples países.' },
         { title: 'Calculadora, IP y Velocidad', body: 'Cálculo estándar y científico, cambio de divisas en vivo, inspección IPv4/IPv6 y prueba de banda ancha en tiempo real.' },
       ],
-      privacyTitle: 'Privacidad primero y soporte en 24 idiomas',
-      privacyBody: 'Con 24 idiomas compatibles, temas claro/oscuro/cristal, fondos 1920×1080 y copia de seguridad integrada, GeekTabs se adapta perfectamente a escritorio y móvil manteniendo tus datos en tu propio navegador.',
+      privacyTitle: 'Cero recopilación de datos y soporte en 24 idiomas',
+      privacyBody: 'GeekTabs no recopila, rastrea ni vende tus datos personales. Con 24 idiomas compatibles, temas claro/oscuro/cristal, fondos 1920×1080, copia de seguridad local y sincronización privada opcional, mantiene tus datos en tu propio navegador por defecto.',
     },
     contact: {
       eyebrow: 'Ponte en contacto',
@@ -449,11 +465,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: 'Confidentialité et protection des données',
       title: 'Politique de confidentialité',
-      updated: 'Dernière mise à jour : 23 novembre 2026',
+      updated: 'Dernière mise à jour : 3 décembre 2026',
+      noCollectTitle: 'Aucune collecte de données & confidentialité locale',
+      noCollectBody: 'GeekTabs ne collecte, ne suit, ne profile et ne vend jamais votre historique de navigation, vos recherches, favoris, notes, tâches, événements ou réglages personnels. Sans connexion, toutes vos données restent strictement sur votre appareil.',
       s1Title: '1. Informations stockées localement sur votre appareil',
       s1p1Prefix: 'GeekTabs repose sur une architecture respectueuse de la vie privée. Vos éléments personnels — favoris, événements et rappels, notes, tâches, thèmes, fonds d’écran et langue — sont stockés localement dans votre navigateur via ',
       s1p1Suffix: ' et IndexedDB.',
-      s1p2: 'Aucune création de compte n’est requise pour utiliser les fonctionnalités principales et GeekTabs ne revend jamais vos données personnelles à des tiers. Vous pouvez exporter ou effacer vos données locales à tout moment depuis les Paramètres.',
+      s1p2: 'Aucune création de compte n’est requise pour les fonctionnalités principales, aucun suivi comportemental n’est appliqué à vos contenus et GeekTabs ne revend jamais vos données à des tiers. Vous pouvez exporter ou effacer vos données locales à tout moment depuis les Paramètres.',
+      s1p3: 'Synchronisation cloud facultative : Si vous choisissez de vous connecter avec Google ou par e-mail pour activer la sauvegarde cloud automatique, seuls votre identifiant de compte (e-mail et ID) et votre sauvegarde privée sont stockés dans Firebase, strictement isolés sur votre compte vérifié.',
       s2Title: '2. Outils externes et requêtes réseau',
       s2p1: 'Certains outils optionnels récupèrent des données publiques à la demande : la météo interroge des services météorologiques selon votre ville ; le convertisseur obtient les taux de change en direct ; l’outil IP affiche les métadonnées réseau ; et le test de débit mesure la vitesse vers des serveurs dédiés.',
       s3Title: '3. Publicité, cookies et Google AdSense',
@@ -497,8 +516,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: 'Calendrier et jours fériés', body: 'Agenda mensuel interactif gérant événements, rappels et jours fériés de plusieurs pays.' },
         { title: 'Calculatrice, IP et Débit', body: 'Calculs standard et scientifiques, taux de change en direct, analyse IPv4/IPv6 et test de vitesse haut débit.' },
       ],
-      privacyTitle: 'Confidentialité et support multilingue',
-      privacyBody: 'Avec 24 langues prises en charge, thèmes clair/sombre/verre, fonds d’écran 1920×1080 et sauvegarde intégrée, GeekTabs s’adapte au bureau comme au mobile tout en conservant vos données dans votre navigateur.',
+      privacyTitle: 'Aucune collecte de données & support multilingue',
+      privacyBody: 'GeekTabs ne collecte, ne suit et ne vend jamais vos données personnelles. Avec 24 langues, thèmes clair/sombre/verre, fonds 1920×1080, sauvegarde locale et synchronisation cloud privée facultative, vos données restent par défaut dans votre navigateur.',
     },
     contact: {
       eyebrow: 'Nous contacter',
@@ -531,11 +550,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: 'Datenschutz & Datensicherheit',
       title: 'Datenschutzerklärung',
-      updated: 'Zuletzt aktualisiert: 23. November 2026',
+      updated: 'Zuletzt aktualisiert: 3. Dezember 2026',
+      noCollectTitle: 'Keine Datenerfassung & lokale Privatsphäre',
+      noCollectBody: 'GeekTabs erfasst, verfolgt, profiliert oder verkauft weder Ihren Browserverlauf noch Ihre Suchanfragen, Lesezeichen, Notizen, Aufgaben, Termine oder Einstellungen. Ohne Anmeldung bleiben alle Daten ausschließlich auf Ihrem eigenen Gerät.',
       s1Title: '1. Lokal auf Ihrem Gerät gespeicherte Informationen',
       s1p1Prefix: 'GeekTabs folgt einem Privacy-First-Prinzip. Ihre persönlichen Produktivitätsdaten — Lesezeichen, Termine und Erinnerungen, Notizen, Aufgabenlisten, Designfarben, eigene Hintergrundbilder und Spracheinstellungen — werden lokal im Browser über ',
       s1p1Suffix: ' und IndexedDB gespeichert.',
-      s1p2: 'Für die Kernfunktionen ist keine Kontoregistrierung erforderlich, und GeekTabs verkauft keine persönlichen Daten an Dritte. Sie können Ihre lokalen Daten jederzeit in den Einstellungen exportieren, sichern oder löschen.',
+      s1p2: 'Für die Kernfunktionen ist keine Registrierung nötig, es findet kein Tracking Ihrer persönlichen Einträge statt, und GeekTabs verkauft keine Daten an Dritte. Sie können Ihre lokalen Daten jederzeit in den Einstellungen exportieren, sichern oder löschen.',
+      s1p3: 'Optionale Cloud-Synchronisierung: Wenn Sie sich optional mit Google oder E-Mail für das automatische Cloud-Backup anmelden, werden ausschließlich Ihre Anmeldekennung (E-Mail und Konto-ID) sowie Ihre private Arbeitsbereichs-Sicherung isoliert unter Ihrem verifizierten Firebase-Konto gespeichert.',
       s2Title: '2. Externe Dienste & Netzwerkanfragen',
       s2p1: 'Einige optionale Werkzeuge rufen auf Abruf öffentliche Echtzeitdaten ab: Wettervorhersagen nutzen Ihren gewählten Ort; die Währungsumrechnung lädt aktuelle Wechselkurse; die IP-Abfrage zeigt Routing-Metadaten; und der Speedtest misst Durchsatz und Latenz gegen Testserver.',
       s3Title: '3. Werbung, Cookies und Google AdSense',
@@ -579,8 +601,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: 'Kalender & Feiertage', body: 'Interaktiver Monatsplaner für eigene Termine, Erinnerungen und Feiertage mehrerer Länder.' },
         { title: 'Rechner, IP & Speedtest', body: 'Standard- und wissenschaftliches Rechnen, Live-Währungskurse, IPv4/IPv6-Analyse und Breitband-Speedtest.' },
       ],
-      privacyTitle: 'Datenschutz zuerst & 24 Sprachen',
-      privacyBody: 'Mit 24 unterstützten Sprachen, Hell-/Dunkel-/Glas-Designs, 1920×1080-Hintergrundbildern und integrierter Sicherungsfunktion passt sich GeekTabs nahtlos an Desktop und Mobilgeräte an.',
+      privacyTitle: 'Keine Datenerfassung & 24 Sprachen',
+      privacyBody: 'GeekTabs erfasst, verfolgt oder verkauft keine persönlichen Arbeitsbereichsdaten. Mit 24 Sprachen, Hell-/Dunkel-/Glas-Designs, 1920×1080-Hintergründen, lokaler Sicherung und optionalem privatem Cloud-Backup bleiben Ihre Daten standardmäßig in Ihrem Browser.',
     },
     contact: {
       eyebrow: 'Kontakt aufnehmen',
@@ -613,11 +635,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: 'プライバシーとデータ保護',
       title: 'プライバシーポリシー',
-      updated: '最終更新日：2026年11月23日',
+      updated: '最終更新日：2026年12月3日',
+      noCollectTitle: '個人データの収集なし・ローカル優先のプライバシー',
+      noCollectBody: 'GeekTabs は閲覧履歴、検索内容、ブックマーク、メモ、タスク、カレンダー予定、個人設定を収集・追跡・プロファイリング・販売しません。ログインせずに利用する場合、すべてのデータは端末内にのみ保存されます。',
       s1Title: '1. お使いの端末にローカル保存される情報',
       s1p1Prefix: 'GeekTabs はプライバシー重視の設計を採用しています。ブックマーク、カレンダー予定やリマインダー、メモ、To-Doリスト、テーマ設定、カスタム壁紙、言語設定などのデータは ',
       s1p1Suffix: ' および IndexedDB を通じてお使いのブラウザ内にローカル保存されます。',
-      s1p2: '主要機能の利用にアカウント登録は不要であり、個人データを第三者へ販売することはありません。ローカルデータは「設定」からいつでも書き出し・バックアップ・削除できます。',
+      s1p2: '主要機能の利用にアカウント登録は不要であり、個人項目に対する行動追跡も行わず、個人データを第三者へ販売することは一切ありません。ローカルデータは「設定」からいつでも書き出し・バックアップ・削除できます。',
+      s1p3: '任意のクラウド同期：クラウド自動バックアップを有効にするため Google またはメールでログインした場合、認証情報（メールアドレスとアカウント ID）およびプライベートなバックアップデータのみが Firebase に保存され、認証済みのご自身のアカウント専用として厳格に隔離されます。',
       s2Title: '2. 外部ユーティリティとネットワーク通信',
       s2p1: '一部の任意ツールは操作に応じて公開情報を取得します。天気予報は選択都市や座標をもとに気象データを取得し、通貨換算は為替レートを取得し、IP確認はネットワーク経路情報を表示し、回線速度テストはテストサーバーとの通信速度と遅延を計測します。',
       s3Title: '3. 広告、Cookie および Google AdSense',
@@ -661,8 +686,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: 'カレンダー＆世界祝日', body: '個人の予定やリマインダーに加え、複数国・地域の祝日をまとめて確認できる月間カレンダー。' },
         { title: '電卓・IP確認・速度テスト', body: '標準・関数電卓、ライブ為替変換、IPv4/IPv6 ネットワーク診断、リアルタイム回線速度テスト。' },
       ],
-      privacyTitle: 'プライバシー優先＆24言語対応',
-      privacyBody: '24言語対応、ライト/ダーク/ガラスカードテーマ、1920×1080 壁紙プリセット、バックアップ機能を備え、PC でもモバイルでもデータをローカルに保ったまま快適に利用できます。',
+      privacyTitle: 'データ収集なし＆24言語対応',
+      privacyBody: 'GeekTabs は個人の作業データを収集・追跡・販売しません。24言語対応、ライト/ダーク/ガラスカードテーマ、1920×1080 壁紙、ローカルバックアップ、任意のプライベートクラウド同期を備え、標準でデータをブラウザ内に保持します。',
     },
     contact: {
       eyebrow: 'お問い合わせ',
@@ -695,11 +720,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: '개인정보 보호 및 데이터 보안',
       title: '개인정보 처리방침',
-      updated: '최종 업데이트: 2026년 11월 23일',
+      updated: '최종 업데이트: 2026년 12월 3일',
+      noCollectTitle: '데이터 수집 없음 및 로컬 우선 개인정보 보호',
+      noCollectBody: 'GeekTabs는 사용자의 검색 기록, 방문 내역, 북마크, 메모, 할 일, 캘린더 일정 또는 개인 설정을 수집·추적·프로파일링하거나 판매하지 않습니다. 로그인 없이 사용할 경우 모든 작업 공간 데이터는 사용자의 기기에만 보관됩니다.',
       s1Title: '1. 기기에 로컬 저장되는 정보',
       s1p1Prefix: 'GeekTabs는 개인정보 보호 우선 구조로 설계되었습니다. 북마크, 달력 일정 및 알림, 메모, 할 일 목록, 테마 색상, 사용자 배경화면, 언어 설정 등 직접 생성한 항목은 ',
       s1p1Suffix: ' 및 IndexedDB를 통해 브라우저 내부에 로컬 저장됩니다.',
-      s1p2: '핵심 대시보드 기능을 사용하기 위해 회원가입이 필요하지 않으며 개인 데이터를 제3자에게 판매하지 않습니다. 설정에서 언제든 로컬 데이터를 내보내거나 백업·삭제할 수 있습니다.',
+      s1p2: '핵심 대시보드 기능을 사용하기 위해 회원가입이 필요하지 않으며 개인 항목에 대한 행동 추적을 하지 않고 제3자에게 판매하지 않습니다. 설정에서 언제든 로컬 데이터를 내보내거나 백업·삭제할 수 있습니다.',
+      s1p3: '선택적 클라우드 동기화: 클라우드 자동 백업을 위해 Google 또는 이메일로 로그인하는 경우, 계정 식별자(이메일 및 계정 ID)와 비공개 작업 공간 백업만 Firebase에 저장되며 인증된 본인 계정으로만 격리되어 타인이 열람할 수 없습니다.',
       s2Title: '2. 외부 유틸리티 및 네트워크 요청',
       s2p1: '일부 선택 도구는 요청 시 공개 실시간 정보를 조회합니다. 날씨는 선택한 도시 또는 좌표로 기상 정보를 조회하며, 환율 변환은 실시간 외환 시세를 불러오고, IP 조회는 네트워크 라우팅 정보를 표시하며, 속도 측정은 엣지 테스트 서버와의 대역폭·지연 시간을 측정합니다.',
       s3Title: '3. 광고, 쿠키 및 Google 애드센스',
@@ -743,8 +771,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: '캘린더 및 공휴일', body: '개인 일정, 시간 알림, 여러 국가의 공휴일을 함께 확인하는 인터랙티브 월간 플래너.' },
         { title: '계산기 · IP · 속도 측정', body: '일반 및 공학용 계산, 실시간 환율 변환, IPv4/IPv6 네트워크 점검, 광대역 속도 벤치마크.' },
       ],
-      privacyTitle: '개인정보 우선 및 24개 언어 지원',
-      privacyBody: '24개 언어, 라이트/다크/글래스 카드 테마, 1920×1080 고해상도 배경화면, 내장 백업 및 복원을 지원하며 개인 데이터는 사용자 브라우저 안에 안전하게 유지됩니다.',
+      privacyTitle: '데이터 수집 없음 및 24개 언어 지원',
+      privacyBody: 'GeekTabs는 개인 작업 데이터를 수집·추적·판매하지 않습니다. 24개 언어, 라이트/다크/글래스 테마, 1920×1080 배경화면, 로컬 백업 및 선택적 비공개 클라우드 동기화를 지원하며 기본적으로 데이터를 브라우저에 안전하게 보관합니다.',
     },
     contact: {
       eyebrow: '연락하기',
@@ -777,11 +805,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: 'Privacy e protezione dei dati',
       title: 'Informativa sulla privacy',
-      updated: 'Ultimo aggiornamento: 23 novembre 2026',
+      updated: 'Ultimo aggiornamento: 3 dicembre 2026',
+      noCollectTitle: 'Nessuna raccolta dati e privacy locale',
+      noCollectBody: 'GeekTabs non raccoglie, non traccia, non profila e non vende la cronologia di navigazione, le ricerche, i segnalibri, le note, le attività, gli eventi del calendario o le impostazioni personali. Senza accesso, tutti i dati restano esclusivamente sul tuo dispositivo.',
       s1Title: '1. Informazioni salvate localmente sul dispositivo',
       s1p1Prefix: 'GeekTabs è progettato con un’architettura orientata alla privacy. I contenuti personali — segnalibri, eventi e promemoria, note, attività, colori del tema, sfondi personalizzati e lingua — restano salvati localmente nel browser tramite ',
       s1p1Suffix: ' e IndexedDB.',
-      s1p2: 'Non è necessaria alcuna registrazione per usare le funzioni principali e GeekTabs non vende i tuoi dati personali a terzi. Puoi esportare, eseguire il backup o eliminare i dati locali in qualsiasi momento dalle Impostazioni.',
+      s1p2: 'Non è necessaria alcuna registrazione per le funzioni principali, non effettuiamo tracciamento comportamentale sui tuoi dati personali e non vendiamo nulla a terzi. Puoi esportare, eseguire il backup o eliminare i dati locali in qualsiasi momento dalle Impostazioni.',
+      s1p3: 'Sincronizzazione cloud facoltativa: Se scegli di accedere con Google o Email per attivare il backup automatico su cloud, solo il tuo identificativo (email e ID account) e il backup privato vengono salvati su Firebase in modo strettamente isolato per il tuo account verificato.',
       s2Title: '2. Utilità esterne e richieste di rete',
       s2p1: 'Alcuni strumenti opzionali recuperano dati pubblici in tempo reale su richiesta: le previsioni meteo interrogano i servizi meteorologici per la località scelta; il convertitore recupera i cambi valutari; la ricerca IP mostra i metadati di rete; e lo speed test misura banda e latenza verso server di prova.',
       s3Title: '3. Pubblicità, cookie e Google AdSense',
@@ -825,8 +856,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: 'Calendario e festività', body: 'Pianificatore mensile interattivo per eventi, promemoria e festività ufficiali di più paesi.' },
         { title: 'Calcolatrice, IP e Speed Test', body: 'Calcolo standard e scientifico, tassi di cambio live, verifica rete IPv4/IPv6 e benchmark velocità broadband.' },
       ],
-      privacyTitle: 'Privacy prima di tutto e 24 lingue',
-      privacyBody: 'Con 24 lingue supportate, temi chiaro/scuro/vetro, sfondi 1920×1080 e backup integrato, GeekTabs si adatta perfettamente a desktop e mobile mantenendo i tuoi dati nel browser.',
+      privacyTitle: 'Nessuna raccolta dati e 24 lingue',
+      privacyBody: 'GeekTabs non raccoglie, non traccia né vende i tuoi dati personali. Con 24 lingue, temi chiaro/scuro/vetro, sfondi 1920×1080, backup locale e sincronizzazione cloud privata facoltativa, mantiene i tuoi dati nel tuo browser per impostazione predefinita.',
     },
     contact: {
       eyebrow: 'Restiamo in contatto',
@@ -859,11 +890,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: 'Конфиденциальность и защита данных',
       title: 'Политика конфиденциальности',
-      updated: 'Последнее обновление: 23 ноября 2026 г.',
+      updated: 'Последнее обновление: 3 декабря 2026 г.',
+      noCollectTitle: 'Без сбора данных и локальная приватность',
+      noCollectBody: 'GeekTabs не собирает, не отслеживает, не профилирует и не продаёт историю посещений, поисковые запросы, закладки, заметки, задачи, события календаря или личные настройки. Без входа в аккаунт все данные остаются исключительно на вашем устройстве.',
       s1Title: '1. Информация, хранящаяся локально на вашем устройстве',
       s1p1Prefix: 'GeekTabs построен на принципах приоритета приватности. Ваши личные данные — закладки, события и напоминания календаря, заметки, список дел, настройки темы, свои обои и язык — хранятся локально в браузере через ',
       s1p1Suffix: ' и IndexedDB.',
-      s1p2: 'Для работы основных функций регистрация не требуется, а GeekTabs не продаёт ваши данные третьим лицам. Вы можете экспортировать, сохранить резервную копию или удалить локальные данные в Настройках.',
+      s1p2: 'Для работы основных функций регистрация не требуется, мы не отслеживаем ваши личные записи и не продаём данные третьим лицам. Вы можете экспортировать, сохранить резервную копию или удалить локальные данные в Настройках.',
+      s1p3: 'Дополнительная облачная синхронизация: Если вы сами войдёте через Google или эл. почту для автокопирования в облако, в Firebase сохраняются только идентификатор аккаунта (email и ID) и ваша личная копия пространства, строго изолированная для вашего подтверждённого аккаунта.',
       s2Title: '2. Внешние сервисы и сетевые запросы',
       s2p1: 'Отдельные инструменты запрашивают публичные данные по мере необходимости: прогноз погоды использует выбранный город или координаты; конвертер валют загружает курсы обмена; проверка IP отображает сетевые метаданные; а тест скорости измеряет пропускную способность и задержку.',
       s3Title: '3. Реклама, файлы cookie и Google AdSense',
@@ -907,8 +941,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: 'Календарь и праздники', body: 'Интерактивный календарь на месяц для событий, напоминаний и праздников разных стран.' },
         { title: 'Калькулятор, IP и тест скорости', body: 'Обычный и научный калькулятор, живой обмен валют, анализ IPv4/IPv6 и измерение скорости канала.' },
       ],
-      privacyTitle: 'Приватность и поддержка 24 языков',
-      privacyBody: '24 поддерживаемых языка, светлая/тёмная/стеклянная темы, обои 1920×1080 и встроенное резервное копирование делают GeekTabs удобным на компьютере и телефоне, сохраняя ваши записи локально.',
+      privacyTitle: 'Без сбора данных и поддержка 24 языков',
+      privacyBody: 'GeekTabs не собирает, не отслеживает и не продаёт ваши личные записи. 24 языка, светлая/тёмная/стеклянная темы, обои 1920×1080, локальное резервирование и опциональная облачная синхронизация сохраняют ваши данные в браузере по умолчанию.',
     },
     contact: {
       eyebrow: 'Связаться с нами',
@@ -941,11 +975,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: 'Dateschutz & Datesécherheet',
       title: 'Dateschutzerklärung',
-      updated: 'Lescht Aktualiséierung: 23. November 2026',
+      updated: 'Lescht Aktualiséierung: 3. Dezember 2026',
+      noCollectTitle: 'Keng Datesammlung & lokal Privatsphär',
+      noCollectBody: 'GeekTabs sammelt, verfollegt, profiléiert a verkeeft keng Surfactivitéiten, Sichufroen, Lieszeechen, Notizen, Aufgaben, Kalennerevenementer oder perséinlech Astellungen. Ouni Umeldung bleift alles strikt op Ärem eegenen Apparat.',
       s1Title: '1. Lokal op Ärem Apparat gespäichert Donnéeën',
       s1p1Prefix: 'GeekTabs ass op Privatsphär ausgeluecht. Är perséinlech Produktivitéitsdaten — Lieszeechen, Kalennerevenementer, Notizen, To-do-Lëschten, Faarwen, eegen Hannergrondbiller a Sprooch — ginn lokal an Ärem Browser iwwer ',
       s1p1Suffix: ' an IndexedDB gespäichert.',
-      s1p2: 'Fir d’Haaptfunktiounen ass keng Umeldung néideg a GeekTabs verkeeft keng perséinlech Daten un Drëtter. Dir kënnt Är lokal Daten zu all Moment an den Astellungen exportéieren oder läschen.',
+      s1p2: 'Fir d’Haaptfunktiounen ass keng Umeldung néideg, et gëtt kee Verhalens-Tracking op Ären Donnéeën a GeekTabs verkeeft keng Daten un Drëtter. Dir kënnt Är lokal Daten zu all Moment an den Astellungen exportéieren oder läschen.',
+      s1p3: 'Optional Cloud-Synchronisatioun: Wann Dir Iech fakultativ mat Google oder E-Mail fir de Cloud-Backup umellt, ginn nëmmen Är Kontokennung (E-Mail an ID) an Äre private Backup isoléiert ënner Ärem bestätegte Firebase-Kont gespäichert.',
       s2Title: '2. Extern Tools & Netzwierkufroen',
       s2p1: 'Verschidde fakultativ Tools froen ëffentlech Echtzäitdaten of: d’Wiederprävisioun sicht fir Är gewielte Stad; de Wärungsemrechner luet aktuell Coursen; den IP-Lookup weist Netzwierk-Metadaten; an de Speedtest moosst Duerchsaz a Latenz.',
       s3Title: '3. Reklamm, Cookien a Google AdSense',
@@ -989,8 +1026,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: 'Kalenner & Feierdeeg', body: 'Interaktive Mountplang fir Evenementer, Erënnerungen a Feierdeeg aus méi Länner.' },
         { title: 'Rechner, IP & Speedtest', body: 'Standard- a wëssenschaftleche Rechner, Live-Wärungen, IPv4/IPv6-Analys a Vitesse-Test.' },
       ],
-      privacyTitle: 'Privatsphär & 24 Sproochen',
-      privacyBody: 'Mat 24 Sproochen, Hell-/Donkel-/Glas-Designen, 1920×1080 Hannergrënn an integréiertem Backup funktionéiert GeekTabs op Desktop a Mobil an hält Är Donnéeën an Ärem Browser.',
+      privacyTitle: 'Keng Datesammlung & 24 Sproochen',
+      privacyBody: 'GeekTabs sammelt, verfollegt a verkeeft keng perséinlech Donnéeën. Mat 24 Sproochen, Hell-/Donkel-/Glas-Designen, 1920×1080 Hannergrënn, lokalem Backup an optionalem Cloud-Sync bleiwen Är Donnéeën standardméisseg an Ärem Browser.',
     },
     contact: {
       eyebrow: 'Kontakt ophuelen',
@@ -1023,11 +1060,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: 'Privacy & gegevensbescherming',
       title: 'Privacybeleid',
-      updated: 'Laatst bijgewerkt: 23 november 2026',
+      updated: 'Laatst bijgewerkt: 3 december 2026',
+      noCollectTitle: 'Geen gegevensverzameling & lokale privacy',
+      noCollectBody: 'GeekTabs verzamelt, volgt, profileert of verkoopt uw surfgeschiedenis, zoekopdrachten, bladwijzers, notities, taken, agenda-afspraken of persoonlijke instellingen niet. Zonder inloggen blijft uw volledige werkruimte strikt op uw eigen apparaat.',
       s1Title: '1. Lokaal op uw apparaat opgeslagen gegevens',
       s1p1Prefix: 'GeekTabs is gebouwd met privacy voorop. Persoonlijke items die u aanmaakt — bladwijzers, agenda-afspraken en herinneringen, notities, takenlijsten, themakleuren, eigen achtergronden en taal — worden lokaal in uw browser opgeslagen via ',
       s1p1Suffix: ' en IndexedDB.',
-      s1p2: 'Er is geen accountregistratie nodig voor de hoofdfuncties en GeekTabs verkoopt uw persoonlijke gegevens nooit aan derden. U kunt uw lokale gegevens altijd via Instellingen exporteren, back-uppen of verwijderen.',
+      s1p2: 'Er is geen accountregistratie nodig voor de hoofdfuncties, er vindt geen gedragstracking plaats op uw persoonlijke gegevens en GeekTabs verkoopt uw gegevens nooit aan derden. U kunt uw lokale gegevens altijd via Instellingen exporteren, back-uppen of verwijderen.',
+      s1p3: 'Optionele cloudsynchronisatie: Als u ervoor kiest om in te loggen met Google of e-mail voor automatische cloudback-up, worden alleen uw aanmeldings-ID (e-mail en account-ID) en uw privéback-up strikt geïsoleerd onder uw geverifieerde Firebase-account opgeslagen.',
       s2Title: '2. Externe hulpmiddelen & netwerkverzoeken',
       s2p1: 'Sommige optionele tools halen op verzoek live openbare informatie op: het weer gebruikt uw gekozen stad of coördinaten; valutaomrekening haalt actuele wisselkoersen op; IP-opzoeking toont netwerkroutering; en de snelheidstest meet doorvoer en latentie.',
       s3Title: '3. Advertenties, cookies en Google AdSense',
@@ -1071,8 +1111,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: 'Agenda & Feestdagen', body: 'Interactieve maandplanner voor eigen afspraken, herinneringen en feestdagen van meerdere landen.' },
         { title: 'Rekenmachine, IP & Snelheid', body: 'Standaard en wetenschappelijk rekenen, live wisselkoersen, IPv4/IPv6-diagnose en breedbandsnelheidstest.' },
       ],
-      privacyTitle: 'Privacy voorop & 24 talen',
-      privacyBody: 'Met 24 talen, lichte/donkere/glas-thema’s, 1920×1080 achtergronden en ingebouwde back-up past GeekTabs moeiteloos op desktop en mobiel terwijl uw gegevens in uw eigen browser blijven.',
+      privacyTitle: 'Geen gegevensverzameling & 24 talen',
+      privacyBody: 'GeekTabs verzamelt, volgt of verkoopt uw persoonlijke gegevens niet. Met 24 talen, lichte/donkere/glas-thema’s, 1920×1080 achtergronden, lokale back-up en optionele privé-cloudsync blijven uw gegevens standaard in uw eigen browser.',
     },
     contact: {
       eyebrow: 'Neem contact op',
@@ -1105,11 +1145,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: 'Integritet & dataskydd',
       title: 'Integritetspolicy',
-      updated: 'Senast uppdaterad: 23 november 2026',
+      updated: 'Senast uppdaterad: 3 december 2026',
+      noCollectTitle: 'Ingen datainsamling & lokal integritet',
+      noCollectBody: 'GeekTabs samlar inte in, spårar, profilerar eller säljer din surfhistorik, dina sökningar, bokmärken, anteckningar, att göra-listor, kalenderhändelser eller personliga inställningar. Utan inloggning stannar allt strikt på din enhet.',
       s1Title: '1. Information som lagras lokalt på din enhet',
       s1p1Prefix: 'GeekTabs är byggt med integritet i första rummet. Personliga data du skapar — bokmärken, kalenderhändelser, anteckningar, att göra-listor, temafärger, egna bakgrunder och språkval — lagras lokalt i din webbläsare via ',
       s1p1Suffix: ' och IndexedDB.',
-      s1p2: 'Inget konto krävs för kärnfunktionerna och GeekTabs säljer aldrig dina personliga uppgifter till tredje part. Du kan när som helst exportera, säkerhetskopiera eller radera lokala data i Inställningar.',
+      s1p2: 'Inget konto krävs för kärnfunktionerna, ingen beteendespårning görs på dina poster och GeekTabs säljer aldrig dina uppgifter till tredje part. Du kan när som helst exportera, säkerhetskopiera eller radera lokala data i Inställningar.',
+      s1p3: 'Valfri molnsynkronisering: Om du väljer att logga in med Google eller e-post för automatisk molnbackup lagras endast ditt konto-ID (e-post och kontonyckel) och din privata säkerhetskopia strikt isolerat under ditt verifierade Firebase-konto.',
       s2Title: '2. Externa verktyg & nätverksanrop',
       s2p1: 'Vissa valfria verktyg hämtar offentlig realtidsinformation vid behov: väderprognoser hämtas för vald stad; valutakonverteraren hämtar aktuella kurser; IP-kontrollen visar nätverksdata; och hastighetstestet mäter prestanda mot testservrar.',
       s3Title: '3. Annonser, cookies och Google AdSense',
@@ -1153,8 +1196,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: 'Kalender & Helgdagar', body: 'Interaktiv månadsplanerare med händelser, påminnelser och helgdagar för flera länder.' },
         { title: 'Kalkylator, IP & Hastighetstest', body: 'Standard- och vetenskaplig matte, valutakurser i realtid, IPv4/IPv6-koll och bredbandstest.' },
       ],
-      privacyTitle: 'Integritet först & stöd för 24 språk',
-      privacyBody: 'Med 24 språk, ljusa/mörka/glas-teman, 1920×1080-bakgrunder och inbyggd backup anpassar sig GeekTabs smidigt mellan dator och mobil medan dina data stannar i din webbläsare.',
+      privacyTitle: 'Ingen datainsamling & 24 språk',
+      privacyBody: 'GeekTabs samlar inte in, spårar eller säljer dina personliga arbetsdata. Med 24 språk, ljusa/mörka/glas-teman, 1920×1080-bakgrunder, lokal backup och valfri privat molnsynk stannar dina data i din webbläsare som standard.',
     },
     contact: {
       eyebrow: 'Hör av dig',
@@ -1187,11 +1230,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: 'Tietosuoja & tietoturva',
       title: 'Tietosuojakäytäntö',
-      updated: 'Päivitetty viimeksi: 23. marraskuuta 2026',
+      updated: 'Päivitetty viimeksi: 3. joulukuuta 2026',
+      noCollectTitle: 'Ei tiedonkeruuta & paikallinen tietosuoja',
+      noCollectBody: 'GeekTabs ei kerää, seuraa, profiloi tai myy selaushistoriaasi, hakujasi, kirjanmerkkejäsi, muistiinpanojasi, tehtävälistojasi, kalenteritapahtumiasi tai asetuksiasi. Ilman kirjautumista kaikki työtilan tiedot pysyvät yksinomaan laitteellasi.',
       s1Title: '1. Laitteellesi paikallisesti tallennettavat tiedot',
       s1p1Prefix: 'GeekTabs on suunniteltu tietosuoja edellä. Luomasi henkilökohtaiset tiedot — kirjanmerkit, kalenteritapahtumat, muistiinpanot, tehtävälistat, teemavärit, omat taustakuvat ja kieli — tallentuvat paikallisesti selaimeesi ',
       s1p1Suffix: ' ja IndexedDB-tallennustilan avulla.',
-      s1p2: 'Perustoimintoihin ei vaadita rekisteröitymistä, eikä GeekTabs myy henkilötietoja kolmansille osapuolille. Voit viedä, varmuuskopioida tai poistaa paikalliset tiedot milloin tahansa Asetuksista.',
+      s1p2: 'Perustoimintoihin ei vaadita rekisteröitymistä, henkilökohtaisiin merkintöihisi ei kohdisteta seurantaa eikä GeekTabs myy tietoja kolmansille osapuolille. Voit viedä, varmuuskopioida tai poistaa paikalliset tiedot milloin tahansa Asetuksista.',
+      s1p3: 'Valinnainen pilvisynkronointi: Jos päätät kirjautua Googlella tai sähköpostilla pilvivarmuuskopiointia varten, vain tilitunniste (sähköposti ja tili-ID) sekä yksityinen varmuuskopiosi tallennetaan Firebaseen tiukasti omalle vahvistetulle tilillesi eristettynä.',
       s2Title: '2. Ulkoiset työkalut & verkkopyynnöt',
       s2p1: 'Tietyt valinnaiset työkalut hakevat julkisia tietoja pyynnöstä: sääennusteet hakevat valitun kaupungin tiedot, valuuttamuunnin hakee kurssit, IP-haku näyttää reititystietoja ja nopeustesti mittaa yhteyden suorituskykyä.',
       s3Title: '3. Mainonta, evästeet ja Google AdSense',
@@ -1235,8 +1281,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: 'Kalenteri & Pyhäpäivät', body: 'Interaktiivinen kuukausikalenteri omille tapahtumille, muistutuksille ja useiden maiden juhlapyhille.' },
         { title: 'Laskin, IP & Nopeustesti', body: 'Perus- ja tieteellinen laskin, live-valuuttakurssit, IPv4/IPv6-tarkistus ja laajakaistan nopeustesti.' },
       ],
-      privacyTitle: 'Tietosuoja edellä & 24 kieltä',
-      privacyBody: '24 tuettua kieltä, vaalea/tumma/lasi-teemat, 1920×1080 taustakuvat ja sisäänrakennettu varmuuskopiointi mukautuvat sujuvasti työpöydälle ja mobiiliin tietojen pysyessä selaimessasi.',
+      privacyTitle: 'Ei tiedonkeruuta & 24 kieltä',
+      privacyBody: 'GeekTabs ei kerää, seuraa tai myy henkilökohtaisia työtilatietojasi. 24 tuettua kieltä, vaalea/tumma/lasi-teemat, 1920×1080 taustakuvat, paikallinen varmuuskopiointi ja valinnainen yksityinen pilvisynk pitävät tiedot oletuksena omassa selaimessasi.',
     },
     contact: {
       eyebrow: 'Ota yhteyttä',
@@ -1269,11 +1315,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: 'गोपनीयता और डेटा सुरक्षा',
       title: 'गोपनीयता नीति',
-      updated: 'अंतिम अद्यतन: 23 नवंबर 2026',
+      updated: 'अंतिम अद्यतन: 3 दिसंबर 2026',
+      noCollectTitle: 'शून्य डेटा संग्रह और स्थानीय गोपनीयता',
+      noCollectBody: 'GeekTabs आपका ब्राउज़िंग इतिहास, खोज प्रश्न, बुकमार्क, नोट्स, कार्य, कैलेंडर ईवेंट या व्यक्तिगत सेटिंग्स एकत्र, ट्रैक, प्रोफ़ाइल या बेचता नहीं है। साइन-इन किए बिना उपयोग करने पर आपका संपूर्ण डेटा केवल आपके अपने डिवाइस पर रहता है।',
       s1Title: '1. आपके डिवाइस पर स्थानीय रूप से सहेजी गई जानकारी',
       s1p1Prefix: 'GeekTabs को गोपनीयता-प्रथम संरचना के साथ बनाया गया है। आपके द्वारा बनाई गई व्यक्तिगत सामग्री—जैसे बुकमार्क, कैलेंडर ईवेंट और रिमाइंडर, नोट्स, टू-डू सूचियाँ, थीम रंग, कस्टम वॉलपेपर और भाषा प्राथमिकताएँ—आपके वेब ब्राउज़र में ',
       s1p1Suffix: ' और IndexedDB के माध्यम से स्थानीय रूप से संग्रहीत होती हैं।',
-      s1p2: 'मुख्य डैशबोर्ड सुविधाओं के लिए किसी खाते के पंजीकरण की आवश्यकता नहीं है और GeekTabs आपका व्यक्तिगत डेटा किसी तीसरे पक्ष को नहीं बेचता। आप सेटिंग्स से कभी भी अपना स्थानीय डेटा एक्सपोर्ट, बैकअप या हटा सकते हैं।',
+      s1p2: 'मुख्य सुविधाओं के लिए खाता पंजीकरण की आवश्यकता नहीं है, आपकी व्यक्तिगत प्रविष्टियों पर कोई ट्रैकिंग नहीं की जाती और GeekTabs आपका डेटा किसी तीसरे पक्ष को नहीं बेचता। आप सेटिंग्स से कभी भी अपना स्थानीय डेटा एक्सपोर्ट, बैकअप या हटा सकते हैं।',
+      s1p3: 'वैकल्पिक क्लाउड सिंक: यदि आप क्लाउड ऑटो-बैकअप के लिए Google या ईमेल से साइन इन करना चुनते हैं, तो केवल आपकी खाता पहचान (ईमेल और खाता आईडी) और आपका निजी बैकअप Firebase में आपके सत्यापित खाते तक सीमित रूप से संग्रहीत होता है।',
       s2Title: '2. बाहरी उपयोगिताएँ और नेटवर्क अनुरोध',
       s2p1: 'कुछ वैकल्पिक टूल आवश्यकता अनुसार लाइव सार्वजनिक जानकारी प्राप्त करते हैं: मौसम पूर्वानुमान आपके चुने शहर या निर्देशांक से मौसम डेटा लाता है; मुद्रा परिवर्तक लाइव विनिमय दरें प्राप्त करता है; IP लुकअप नेटवर्क रूटिंग दिखाता है; और स्पीड टेस्ट परीक्षण सर्वर से गति व लेटेंसी मापता है।',
       s3Title: '3. विज्ञापन, कुकीज़ और Google AdSense',
@@ -1317,8 +1366,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: 'कैलेंडर और अवकाश', body: 'व्यक्तिगत इवेंट, रिमाइंडर और बहु-देशीय सार्वजनिक अवकाश ट्रैकिंग वाला मासिक प्लानर।' },
         { title: 'कैलकुलेटर, IP और स्पीड टेस्ट', body: 'मानक व वैज्ञानिक गणित, लाइव मुद्रा विनिमय, IPv4/IPv6 जाँच और रीयल-टाइम ब्रॉडबैंड स्पीड टेस्ट।' },
       ],
-      privacyTitle: 'गोपनीयता-प्रथम और 24 भाषा समर्थन',
-      privacyBody: '24 भाषाओं, लाइट/डार्क/ग्लास कार्ड थीम, 1920×1080 वॉलपेपर प्रीसेट और अंतर्निहित बैकअप/रिस्टोर के साथ GeekTabs डेस्कटॉप और मोबाइल दोनों पर सहज काम करता है।',
+      privacyTitle: 'शून्य डेटा संग्रह और 24 भाषाएँ',
+      privacyBody: 'GeekTabs आपका व्यक्तिगत डेटा एकत्र, ट्रैक या बेचता नहीं है। 24 भाषाओं, लाइट/डार्क/ग्लास थीम, 1920×1080 वॉलपेपर, स्थानीय बैकअप और वैकल्पिक निजी क्लाउड सिंक के साथ यह डिफ़ॉल्ट रूप से डेटा आपके ब्राउज़र में रखता है।',
     },
     contact: {
       eyebrow: 'संपर्क करें',
@@ -1351,11 +1400,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: 'Personvern & datasikkerhet',
       title: 'Personvernerklæring',
-      updated: 'Sist oppdatert: 23. november 2026',
+      updated: 'Sist oppdatert: 3. desember 2026',
+      noCollectTitle: 'Ingen datainnsamling og lokalt personvern',
+      noCollectBody: 'GeekTabs samler ikke inn, sporer, profilerer eller selger nettleserhistorikken, søkene, bokmerkene, notatene, gjøremålslistene, kalenderhendelsene eller innstillingene dine. Uten innlogging forblir hele arbeidsområdet utelukkende på din egen enhet.',
       s1Title: '1. Informasjon som lagres lokalt på enheten din',
       s1p1Prefix: 'GeekTabs er bygget med personvern først. Personlige data du oppretter — bokmerker, kalenderhendelser, notater, gjøremålslister, temafarger, bakgrunner og språkvalg — lagres lokalt i nettleseren din via ',
       s1p1Suffix: ' og IndexedDB.',
-      s1p2: 'Ingen kontoregistrering kreves for kjernefunksjonene, og GeekTabs selger ikke dine personlige data til tredjeparter. Du kan når som helst eksportere, sikkerhetskopiere eller slette lokale data fra Innstillinger.',
+      s1p2: 'Ingen kontoregistrering kreves for kjernefunksjonene, ingen atferdssporing gjøres på oppføringene dine, og GeekTabs selger aldri dine data til tredjeparter. Du kan når som helst eksportere, sikkerhetskopiere eller slette lokale data fra Innstillinger.',
+      s1p3: 'Valgfri skysynkronisering: Hvis du velger å logge inn med Google eller e-post for automatisk skysikkerhetskopi, lagres kun kontoidentifikatoren (e-post og konto-ID) og din private sikkerhetskopi strengt isolert under din verifiserte Firebase-konto.',
       s2Title: '2. Eksterne verktøy & nettverksforespørsler',
       s2p1: 'Enkelte valgfrie verktøy henter offentlig sanntidsinformasjon ved behov: værvarsel henter data for valgt sted, valutakalkulatoren henter kurser, IP-oppslaget viser rutingsmetadata, og hastighetstesten måler båndbredde og forsinkelse.',
       s3Title: '3. Annonsering, informasjonskapsler og Google AdSense',
@@ -1399,8 +1451,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: 'Kalender & Helligdager', body: 'Interaktiv månedskalender for hendelser, påminnelser og helligdager i flere land.' },
         { title: 'Kalkulator, IP & Hastighetstest', body: 'Standard og vitenskapelig matte, live valutakurser, IPv4/IPv6-sjekk og bredbåndstest.' },
       ],
-      privacyTitle: 'Personvern først & 24 språk',
-      privacyBody: 'Med 24 språk, lyse/mørke/glass-temaer, 1920×1080-bakgrunner og innebygd sikkerhetskopiering tilpasser GeekTabs seg sømløst til både PC og mobil.',
+      privacyTitle: 'Ingen datainnsamling & 24 språk',
+      privacyBody: 'GeekTabs samler ikke inn, sporer eller selger personlige data. Med 24 språk, lyse/mørke/glass-temaer, 1920×1080-bakgrunner, lokal backup og valgfri privat skysynkronisering forblir dataene dine i nettleseren som standard.',
     },
     contact: {
       eyebrow: 'Ta kontakt',
@@ -1433,11 +1485,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: 'ความเป็นส่วนตัวและการคุ้มครองข้อมูล',
       title: 'นโยบายความเป็นส่วนตัว',
-      updated: 'อัปเดตล่าสุด: 23 พฤศจิกายน 2026',
+      updated: 'อัปเดตล่าสุด: 3 ธันวาคม 2026',
+      noCollectTitle: 'ไม่เก็บข้อมูลผู้ใช้และเน้นความเป็นส่วนตัวบนเครื่อง',
+      noCollectBody: 'GeekTabs ไม่เก็บ ติดตาม วิเคราะห์พฤติกรรม หรือขายประวัติการท่องเว็บ คำค้นหา บุ๊กมาร์ก บันทึก รายการสิ่งที่ต้องทำ กิจกรรมปฏิทิน หรือการตั้งค่าของคุณ เมื่อใช้งานโดยไม่เข้าสู่ระบบ ข้อมูลทั้งหมดจะอยู่บนอุปกรณ์ของคุณเท่านั้น',
       s1Title: '1. ข้อมูลที่จัดเก็บไว้ในอุปกรณ์ของคุณ',
       s1p1Prefix: 'GeekTabs ออกแบบโดยคำนึงถึงความเป็นส่วนตัวเป็นหลัก ข้อมูลส่วนตัวที่คุณสร้าง—เช่น บุ๊กมาร์ก กิจกรรมและการแจ้งเตือนในปฏิทิน บันทึก รายการสิ่งที่ต้องทำ สีธีม วอลเปเปอร์ และภาษา—จะถูกเก็บไว้ในเบราว์เซอร์ของคุณผ่าน ',
       s1p1Suffix: ' และ IndexedDB',
-      s1p2: 'ไม่จำเป็นต้องลงทะเบียนบัญชีเพื่อใช้งานหลัก และ GeekTabs ไม่ขายข้อมูลส่วนตัวของคุณแก่บุคคลที่สาม คุณสามารถส่งออก สำรอง หรือลบข้อมูลในเครื่องได้ทุกเมื่อที่การตั้งค่า',
+      s1p2: 'ไม่จำเป็นต้องลงทะเบียนบัญชีเพื่อใช้งานหลัก ไม่มีการติดตามพฤติกรรมในข้อมูลส่วนตัวของคุณ และ GeekTabs ไม่ขายข้อมูลแก่บุคคลที่สาม คุณสามารถส่งออก สำรอง หรือลบข้อมูลในเครื่องได้ทุกเมื่อที่การตั้งค่า',
+      s1p3: 'การซิงค์คลาวด์แบบเลือกได้: หากคุณเลือกเข้าสู่ระบบด้วย Google หรืออีเมลเพื่อสำรองข้อมูลอัตโนมัติ เฉพาะรหัสระบุบัญชี (อีเมลและรหัสบัญชี) และไฟล์สำรองส่วนตัวของคุณจะถูกเก็บใน Firebase โดยแยกสิทธิ์ให้เข้าถึงได้เฉพาะบัญชีที่ยืนยันแล้วของคุณเท่านั้น',
       s2Title: '2. เครื่องมือภายนอกและคำขอเครือข่าย',
       s2p1: 'เครื่องมือเสริมบางอย่างจะดึงข้อมูลสาธารณะแบบเรียลไทม์เมื่อใช้งาน เช่น พยากรณ์อากาศดึงข้อมูลตามเมืองหรือพิกัด การแปลงสกุลเงินดึงอัตราแลกเปลี่ยนสด การตรวจ IP แสดงเส้นทางเครือข่าย และทดสอบความเร็ววัดค่าการรับส่งและความหน่วง',
       s3Title: '3. โฆษณา คุกกี้ และ Google AdSense',
@@ -1481,8 +1536,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: 'ปฏิทิน & วันหยุด', body: 'ตัววางแผนรายเดือนแบบโต้ตอบ รองรับกิจกรรม การแจ้งเตือน และวันหยุดหลายประเทศ' },
         { title: 'เครื่องคิดเลข IP & ทดสอบความเร็ว', body: 'คำนวณทั่วไปและวิทยาศาสตร์ อัตราแลกเปลี่ยนสด ตรวจ IPv4/IPv6 และทดสอบสปีดเน็ต' },
       ],
-      privacyTitle: 'เน้นความเป็นส่วนตัวและรองรับ 24 ภาษา',
-      privacyBody: 'รองรับ 24 ภาษา ธีมการ์ดสว่าง/มืด/กระจก วอลเปเปอร์ 1920×1080 และระบบสำรองข้อมูลในตัว ใช้ได้ลื่นไหลทั้งบนเดสก์ท็อปและมือถือโดยข้อมูลยังอยู่ในเบราว์เซอร์ของคุณ',
+      privacyTitle: 'ไม่เก็บข้อมูลผู้ใช้และรองรับ 24 ภาษา',
+      privacyBody: 'GeekTabs ไม่เก็บ ติดตาม หรือขายข้อมูลการทำงานส่วนตัวของคุณ รองรับ 24 ภาษา ธีมการ์ดสว่าง/มืด/กระจก วอลเปเปอร์ 1920×1080 การสำรองข้อมูลบนเครื่อง และซิงค์คลาวด์ส่วนตัวแบบเลือกได้ โดยเก็บข้อมูลไว้ในเบราว์เซอร์เป็นค่าเริ่มต้น',
     },
     contact: {
       eyebrow: 'ติดต่อเรา',
@@ -1515,11 +1570,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: 'Privacidade e Proteção de Dados',
       title: 'Política de Privacidade',
-      updated: 'Última atualização: 23 de novembro de 2026',
+      updated: 'Última atualização: 3 de dezembro de 2026',
+      noCollectTitle: 'Sem recolha de dados e privacidade local',
+      noCollectBody: 'O GeekTabs não recolhe, rastreia, cria perfis nem vende o seu histórico de navegação, pesquisas, marcadores, notas, tarefas, eventos de calendário ou definições pessoais. Sem iniciar sessão, todo o seu espaço permanece estritamente no seu dispositivo.',
       s1Title: '1. Informações armazenadas localmente no seu dispositivo',
       s1p1Prefix: 'O GeekTabs foi concebido com foco na privacidade. Os seus itens pessoais — marcadores, eventos e lembretes, notas, listas de tarefas, cores de tema, fundos personalizados e idioma — são guardados localmente no navegador através de ',
       s1p1Suffix: ' e IndexedDB.',
-      s1p2: 'Não é necessário registo de conta para utilizar as funções principais e o GeekTabs não vende os seus dados pessoais a terceiros. Pode exportar, fazer cópia de segurança ou eliminar os dados locais em qualquer altura nas Definições.',
+      s1p2: 'Não é necessário registo de conta para as funções principais, não existe rastreamento comportamental das suas entradas e o GeekTabs nunca vende os seus dados a terceiros. Pode exportar, fazer cópia de segurança ou eliminar os dados locais em qualquer altura nas Definições.',
+      s1p3: 'Sincronização na nuvem opcional: Se optar por iniciar sessão com Google ou E-mail para ativar a cópia automática na nuvem, apenas o seu identificador de conta (e-mail e ID) e a cópia privada são guardados no Firebase de forma estritamente isolada para a sua conta verificada.',
       s2Title: '2. Utilitários externos e pedidos de rede',
       s2p1: 'Algumas ferramentas opcionais obtêm dados públicos em tempo real mediante pedido: a meteorologia consulta a sua cidade ou coordenadas; o conversor cambial obtém cotações; a pesquisa IP mostra metadados de rede; e o teste de velocidade mede débito e latência.',
       s3Title: '3. Publicidade, Cookies e Google AdSense',
@@ -1563,8 +1621,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: 'Calendário e Feriados', body: 'Agenda mensal interativa para eventos pessoais, lembretes e feriados oficiais de vários países.' },
         { title: 'Calculadora, IP e Velocidade', body: 'Cálculo padrão e científico, câmbio ao vivo, inspeção IPv4/IPv6 e teste de velocidade em tempo real.' },
       ],
-      privacyTitle: 'Privacidade em primeiro lugar e 24 idiomas',
-      privacyBody: 'Com 24 idiomas suportados, temas claro/escuro/vidro, papéis de parede 1920×1080 e cópia de segurança integrada, o GeekTabs adapta-se perfeitamente ao computador e telemóvel mantendo os seus dados no navegador.',
+      privacyTitle: 'Sem recolha de dados e 24 idiomas',
+      privacyBody: 'O GeekTabs não recolhe, rastreia nem vende os seus dados pessoais. Com 24 idiomas, temas claro/escuro/vidro, fundos 1920×1080, cópia de segurança local e sincronização privada opcional, os seus dados ficam por predefinição no seu navegador.',
     },
     contact: {
       eyebrow: 'Fale Connosco',
@@ -1597,11 +1655,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: 'Quyền riêng tư & Bảo vệ dữ liệu',
       title: 'Chính sách bảo mật',
-      updated: 'Cập nhật lần cuối: 23 tháng 11, 2026',
+      updated: 'Cập nhật lần cuối: 3 tháng 12, 2026',
+      noCollectTitle: 'Không thu thập dữ liệu & Quyền riêng tư cục bộ',
+      noCollectBody: 'GeekTabs không thu thập, theo dõi, lập hồ sơ hay bán lịch sử duyệt web, truy vấn tìm kiếm, dấu trang, ghi chú, công việc, sự kiện lịch hoặc cài đặt cá nhân của bạn. Khi dùng không đăng nhập, mọi dữ liệu luôn nằm hoàn toàn trên thiết bị của bạn.',
       s1Title: '1. Thông tin được lưu cục bộ trên thiết bị của bạn',
       s1p1Prefix: 'GeekTabs được xây dựng với kiến trúc ưu tiên quyền riêng tư. Dữ liệu cá nhân bạn tạo—bao gồm dấu trang, sự kiện và lời nhắc lịch, ghi chú, danh sách việc cần làm, màu giao diện, hình nền tùy chỉnh và ngôn ngữ—được lưu cục bộ trong trình duyệt qua ',
       s1p1Suffix: ' và IndexedDB.',
-      s1p2: 'Bạn không cần đăng ký tài khoản để dùng các tính năng cốt lõi và GeekTabs không bán dữ liệu cá nhân của bạn cho bên thứ ba. Bạn có thể xuất, sao lưu hoặc xóa dữ liệu cục bộ bất kỳ lúc nào trong Cài đặt.',
+      s1p2: 'Bạn không cần đăng ký tài khoản để dùng các tính năng cốt lõi, không có theo dõi hành vi đối với nội dung cá nhân và GeekTabs không bán dữ liệu của bạn cho bên thứ ba. Bạn có thể xuất, sao lưu hoặc xóa dữ liệu cục bộ bất kỳ lúc nào trong Cài đặt.',
+      s1p3: 'Đồng bộ đám mây tùy chọn: Nếu bạn chọn đăng nhập bằng Google hoặc Email để bật sao lưu đám mây tự động, chỉ mã định danh tài khoản (email và ID) cùng bản sao lưu riêng tư của bạn được lưu trên Firebase, tách biệt hoàn toàn cho tài khoản đã xác minh của bạn.',
       s2Title: '2. Tiện ích bên ngoài & Yêu cầu mạng',
       s2p1: 'Một số công cụ tùy chọn tải thông tin công khai trực tiếp khi bạn yêu cầu: dự báo thời tiết truy vấn theo thành phố hoặc tọa độ; chuyển đổi tiền tệ lấy tỷ giá hối đoái; tra cứu IP hiển thị thông tin tuyến mạng; và đo tốc độ kiểm tra băng thông cùng độ trễ tới máy chủ thử nghiệm.',
       s3Title: '3. Quảng cáo, Cookie và Google AdSense',
@@ -1645,8 +1706,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: 'Lịch & Ngày lễ', body: 'Lịch tháng tương tác hỗ trợ sự kiện cá nhân, lời nhắc và theo dõi ngày lễ nhiều quốc gia.' },
         { title: 'Máy tính, IP & Đo tốc độ', body: 'Tính toán cơ bản & khoa học, tỷ giá trực tiếp, kiểm tra mạng IPv4/IPv6 và đo tốc độ băng thông.' },
       ],
-      privacyTitle: 'Ưu tiên quyền riêng tư & Hỗ trợ 24 ngôn ngữ',
-      privacyBody: 'Với 24 ngôn ngữ, giao diện sáng/tối/kính, hình nền 1920×1080 và sao lưu tích hợp, GeekTabs thích ứng mượt mà trên cả máy tính và di động trong khi vẫn giữ dữ liệu trong trình duyệt của bạn.',
+      privacyTitle: 'Không thu thập dữ liệu & Hỗ trợ 24 ngôn ngữ',
+      privacyBody: 'GeekTabs không thu thập, theo dõi hay bán dữ liệu cá nhân của bạn. Với 24 ngôn ngữ, giao diện sáng/tối/kính, hình nền 1920×1080, sao lưu cục bộ và đồng bộ đám mây riêng tư tùy chọn, dữ liệu mặc định luôn ở trong trình duyệt của bạn.',
     },
     contact: {
       eyebrow: 'Kết nối với chúng tôi',
@@ -1679,11 +1740,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: 'Prywatność i ochrona danych',
       title: 'Polityka prywatności',
-      updated: 'Ostatnia aktualizacja: 23 listopada 2026',
+      updated: 'Ostatnia aktualizacja: 3 grudnia 2026',
+      noCollectTitle: 'Brak zbierania danych i lokalna prywatność',
+      noCollectBody: 'GeekTabs nie zbiera, nie śledzi, nie profiluje ani nie sprzedaje Twojej historii przeglądania, wyszukiwań, zakładek, notatek, zadań, wydarzeń w kalendarzu ani ustawień osobistych. Bez logowania cała przestrzeń robocza pozostaje wyłącznie na Twoim urządzeniu.',
       s1Title: '1. Informacje przechowywane lokalnie na Twoim urządzeniu',
       s1p1Prefix: 'GeekTabs powstał z myślą o prywatności. Twoje osobiste elementy — zakładki, wydarzenia i przypomnienia, notatki, listy zadań, kolory motywu, własne tapety i język — są przechowywane lokalnie w przeglądarce za pomocą ',
       s1p1Suffix: ' i IndexedDB.',
-      s1p2: 'Korzystanie z głównych funkcji nie wymaga rejestracji konta, a GeekTabs nie sprzedaje Twoich danych podmiotom trzecim. Możesz w każdej chwili wyeksportować, wykonać kopię lub usunąć dane lokalne w Ustawieniach.',
+      s1p2: 'Korzystanie z głównych funkcji nie wymaga konta, nie prowadzimy śledzenia behawioralnego Twoich wpisów, a GeekTabs nigdy nie sprzedaje danych podmiotom trzecim. Możesz w każdej chwili wyeksportować, wykonać kopię lub usunąć dane lokalne w Ustawieniach.',
+      s1p3: 'Opcjonalna synchronizacja w chmurze: Jeśli zalogujesz się przez Google lub e-mail, aby włączyć automatyczną kopię w chmurze, w Firebase zapisywany jest wyłącznie identyfikator konta (e-mail i ID) oraz prywatna kopia robocza, ściśle odizolowana dla Twojego zweryfikowanego konta.',
       s2Title: '2. Zewnętrzne narzędzia i żądania sieciowe',
       s2p1: 'Wybrane narzędzia pobierają publiczne dane na żądanie: prognoza pogody używa wybranego miasta lub współrzędnych; przelicznik walut pobiera kursy wymiany; test IP prezentuje metadane sieciowe; a test prędkości mierzy transfer i opóźnienia.',
       s3Title: '3. Reklamy, pliki cookie i Google AdSense',
@@ -1727,8 +1791,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: 'Kalendarz i Święta', body: 'Interaktywny planer miesięczny obsługujący wydarzenia, przypomnienia oraz święta wielu krajów.' },
         { title: 'Kalkulator, IP i Test prędkości', body: 'Obliczenia zwykłe i naukowe, kursy walut na żywo, inspekcja IPv4/IPv6 oraz pomiar szybkości łącza.' },
       ],
-      privacyTitle: 'Prywatność przede wszystkim i 24 języki',
-      privacyBody: 'Dzięki 24 językom, motywom jasnym/ciemnym/szklanym, tapetom 1920×1080 oraz funkcji kopii zapasowej GeekTabs świetnie sprawdza się na komputerze i smartfonie, utrzymując Twoje dane w przeglądarce.',
+      privacyTitle: 'Brak zbierania danych i 24 języki',
+      privacyBody: 'GeekTabs nie zbiera, nie śledzi ani nie sprzedaje Twoich danych. Dzięki 24 językom, motywom jasnym/ciemnym/szklanym, tapetom 1920×1080, kopii lokalnej i opcjonalnej prywatnej synchronizacji w chmurze dane domyślnie zostają w przeglądarce.',
     },
     contact: {
       eyebrow: 'Skontaktuj się',
@@ -1761,11 +1825,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: 'Privatliv & databeskyttelse',
       title: 'Privatlivspolitik',
-      updated: 'Sidst opdateret: 23. november 2026',
+      updated: 'Sidst opdateret: 3. december 2026',
+      noCollectTitle: 'Ingen dataindsamling & lokalt privatliv',
+      noCollectBody: 'GeekTabs indsamler, sporer, profilerer eller sælger ikke din browserhistorik, dine søgninger, bogmærker, noter, opgavelister, kalenderaftaler eller personlige indstillinger. Uden login forbliver hele dit arbejdsområde strengt på din egen enhed.',
       s1Title: '1. Oplysninger gemt lokalt på din enhed',
       s1p1Prefix: 'GeekTabs er bygget med fokus på privatliv. Personlige data du opretter — bogmærker, kalenderaftaler og påmindelser, noter, opgavelister, temafarver, egne baggrunde og sprogvalg — gemmes lokalt i din browser via ',
       s1p1Suffix: ' og IndexedDB.',
-      s1p2: 'Det kræver ingen konto at bruge hovedfunktionerne, og GeekTabs sælger ikke dine personlige oplysninger til tredjeparter. Du kan til enhver tid eksportere, sikkerhedskopiere eller slette lokale data i Indstillinger.',
+      s1p2: 'Det kræver ingen konto til hovedfunktionerne, der sker ingen adfærdssporing af dine data, og GeekTabs sælger aldrig personlige oplysninger til tredjeparter. Du kan til enhver tid eksportere, sikkerhedskopiere eller slette lokale data i Indstillinger.',
+      s1p3: 'Valgfri cloud-synkronisering: Hvis du vælger at logge ind med Google eller e-mail for automatisk cloud-backup, gemmes kun din konto-id (e-mail og id) samt din private backup i Firebase, strengt isoleret til din verificerede konto.',
       s2Title: '2. Eksterne værktøjer & netværksanmodninger',
       s2p1: 'Visse valgfrie værktøjer henter offentlige live-data efter behov: vejrudsigter henter data for valgt by; valutaomregneren henter aktuelle kurser; IP-opslag viser netværksruting; og hastighedstesten måler båndbredde og svartid.',
       s3Title: '3. Annoncering, cookies og Google AdSense',
@@ -1809,8 +1876,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: 'Kalender & Helligdage', body: 'Interaktiv månedsplanlægger med begivenheder, påmindelser og helligdage i flere lande.' },
         { title: 'Lommeregner, IP & Hastighed', body: 'Standard og videnskabelig beregning, live valutakurser, IPv4/IPv6-tjek og bredbåndstest.' },
       ],
-      privacyTitle: 'Privatliv først & 24 sprog',
-      privacyBody: 'Med 24 sprog, lyse/mørke/glas-temaer, 1920×1080 baggrunde og indbygget backup fungerer GeekTabs gnidningsfrit på både computer og mobil med alle data sikkert i din browser.',
+      privacyTitle: 'Ingen dataindsamling & 24 sprog',
+      privacyBody: 'GeekTabs indsamler, sporer eller sælger ikke dine personlige data. Med 24 sprog, lyse/mørke/glas-temaer, 1920×1080 baggrunde, lokal backup og valgfri privat cloud-synk bliver dine data som standard i din browser.',
     },
     contact: {
       eyebrow: 'Kontakt os',
@@ -1843,11 +1910,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: 'Gizlilik ve Veri Koruma',
       title: 'Gizlilik Politikası',
-      updated: 'Son Güncelleme: 23 Kasım 2026',
+      updated: 'Son Güncelleme: 3 Aralık 2026',
+      noCollectTitle: 'Veri Toplama Yok & Yerel Gizlilik',
+      noCollectBody: 'GeekTabs tarama geçmişinizi, aramalarınızı, yer imlerinizi, notlarınızı, yapılacaklar listenizi, takvim etkinliklerinizi veya kişisel ayarlarınızı toplamaz, izlemez, profillemez ve satmaz. Oturum açmadan kullanıldığında tüm verileriniz yalnızca kendi cihazınızda kalır.',
       s1Title: '1. Cihazınızda Yerel Olarak Saklanan Bilgiler',
       s1p1Prefix: 'GeekTabs gizlilik odaklı bir mimariyle tasarlanmıştır. Yer imleri, takvim etkinlikleri ve hatırlatmalar, notlar, yapılacaklar listesi, tema renkleri, özel duvar kâğıtları ve dil tercihleriniz tarayıcınızda ',
       s1p1Suffix: ' ve IndexedDB aracılığıyla yerel olarak saklanır.',
-      s1p2: 'Temel pano özelliklerini kullanmak için hesap kaydı gerekmez ve GeekTabs kişisel verilerinizi üçüncü taraflara satmaz. Yerel verilerinizi dilediğiniz zaman Ayarlar üzerinden dışa aktarabilir, yedekleyebilir veya silebilirsiniz.',
+      s1p2: 'Temel özellikler için hesap kaydı gerekmez, kişisel kayıtlarınız üzerinde davranışsal izleme yapılmaz ve GeekTabs verilerinizi üçüncü taraflara asla satmaz. Yerel verilerinizi dilediğiniz zaman Ayarlar üzerinden dışa aktarabilir, yedekleyebilir veya silebilirsiniz.',
+      s1p3: 'İsteğe bağlı bulut senkronizasyonu: Otomatik bulut yedeklemesini açmak için Google veya E-posta ile giriş yapmayı seçerseniz, yalnızca hesap kimliğiniz (e-posta ve hesap ID) ile özel çalışma alanı yedeğiniz doğrulanmış hesabınıza izole biçimde Firebase’de saklanır.',
       s2Title: '2. Harici Araçlar ve Ağ İstekleri',
       s2p1: 'Bazı isteğe bağlı araçlar talep üzerine canlı genel bilgileri alır: hava durumu seçtiğiniz şehre göre tahmin sorgular; döviz çevirici canlı kurları getirir; IP sorgulama ağ yönlendirme bilgilerini gösterir; hız testi ise aktarım hızı ve gecikmeyi ölçer.',
       s3Title: '3. Reklamlar, Çerezler ve Google AdSense',
@@ -1891,8 +1961,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: 'Takvim ve Tatiller', body: 'Kişisel etkinlikler, hatırlatmalar ve çoklu ülke resmi tatillerini destekleyen etkileşimli aylık planlayıcı.' },
         { title: 'Hesap Makinesi, IP ve Hız Testi', body: 'Standart ve bilimsel matematik, canlı döviz çevirme, IPv4/IPv6 incelemesi ve gerçek zamanlı hız testi.' },
       ],
-      privacyTitle: 'Önce Gizlilik ve 24 Dil Desteği',
-      privacyBody: '24 dil, açık/koyu/cam kart temaları, 1920×1080 duvar kâğıdı ön ayarları ve yerleşik yedekleme ile GeekTabs verilerinizi tarayıcınızda tutarak masaüstü ve mobilde sorunsuz çalışır.',
+      privacyTitle: 'Veri Toplama Yok & 24 Dil Desteği',
+      privacyBody: 'GeekTabs kişisel verilerinizi toplamaz, izlemez veya satmaz. 24 dil, açık/koyu/cam kart temaları, 1920×1080 duvar kâğıtları, yerel yedekleme ve isteğe bağlı özel bulut senkronizasyonu ile verilerinizi varsayılan olarak tarayıcınızda tutar.',
     },
     contact: {
       eyebrow: 'Bize Ulaşın',
@@ -1925,11 +1995,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: 'Απόρρητο & Προστασία Δεδομένων',
       title: 'Πολιτική Απορρήτου',
-      updated: 'Τελευταία ενημέρωση: 23 Νοεμβρίου 2026',
+      updated: 'Τελευταία ενημέρωση: 3 Δεκεμβρίου 2026',
+      noCollectTitle: 'Μηδενική συλλογή δεδομένων & Τοπικό απόρρητο',
+      noCollectBody: 'Το GeekTabs δεν συλλέγει, δεν παρακολουθεί, δεν δημιουργεί προφίλ και δεν πωλεί το ιστορικό περιήγησης, τις αναζητήσεις, τους σελιδοδείκτες, τις σημειώσεις, τις εργασίες, τα συμβάντα ημερολογίου ή τις ρυθμίσεις σας. Χωρίς σύνδεση, όλα παραμένουν αποκλειστικά στη συσκευή σας.',
       s1Title: '1. Πληροφορίες που αποθηκεύονται τοπικά στη συσκευή σας',
       s1p1Prefix: 'Το GeekTabs βασίζεται σε αρχιτεκτονική προτεραιότητας απορρήτου. Τα προσωπικά σας στοιχεία — σελιδοδείκτες, συμβάντα και υπενθυμίσεις, σημειώσεις, λίστες εργασιών, χρώματα θέματος, ταπετσαρίες και γλώσσα — αποθηκεύονται τοπικά στον περιηγητή σας μέσω ',
       s1p1Suffix: ' και IndexedDB.',
-      s1p2: 'Δεν απαιτείται εγγραφή λογαριασμού για τις βασικές λειτουργίες και το GeekTabs δεν πωλεί προσωπικά δεδομένα σε τρίτους. Μπορείτε να εξαγάγετε, να δημιουργήσετε αντίγραφο ή να διαγράψετε τοπικά δεδομένα από τις Ρυθμίσεις.',
+      s1p2: 'Δεν απαιτείται λογαριασμός για τις βασικές λειτουργίες, δεν εφαρμόζεται παρακολούθηση συμπεριφοράς στις καταχωρίσεις σας και το GeekTabs δεν πωλεί ποτέ δεδομένα σε τρίτους. Μπορείτε να εξαγάγετε ή να διαγράψετε τοπικά δεδομένα ανά πάσα στιγμή από τις Ρυθμίσεις.',
+      s1p3: 'Προαιρετικός συγχρονισμός cloud: Εάν επιλέξετε να συνδεθείτε με Google ή Email για αυτόματο αντίγραφο ασφαλείας στο cloud, αποθηκεύονται μόνο το αναγνωριστικό λογαριασμού σας (email και ID) και το ιδιωτικό σας αντίγραφο στο Firebase, αυστηρά απομονωμένα στον επαληθευμένο λογαριασμό σας.',
       s2Title: '2. Εξωτερικά εργαλεία & αιτήματα δικτύου',
       s2p1: 'Ορισμένα προαιρετικά εργαλεία ανακτούν δημόσια δεδομένα κατόπιν αιτήματος: η πρόγνωση καιρού ελέγχει την επιλεγμένη πόλη, ο μετατροπέας συναλλάγματος ανακτά ισοτιμίες, η αναζήτηση IP εμφανίζει μεταδεδομένα δικτύου και το τεστ ταχύτητας μετρά ταχύτητα και καθυστέρηση.',
       s3Title: '3. Διαφημίσεις, Cookies και Google AdSense',
@@ -1973,8 +2046,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: 'Ημερολόγιο & Αργίες', body: 'Διαδραστικό μηνιαίο ημερολόγιο για προσωπικά συμβάντα, υπενθυμίσεις και αργίες πολλών χωρών.' },
         { title: 'Αριθμομηχανή, IP & Ταχύτητα', body: 'Τυπικοί και επιστημονικοί υπολογισμοί, ζωντανό συνάλλαγμα, έλεγχος IPv4/IPv6 και μέτρηση ευρυζωνικής ταχύτητας.' },
       ],
-      privacyTitle: 'Προτεραιότητα στο Απόρρητο & 24 Γλώσσες',
-      privacyBody: 'Με 24 γλώσσες, φωτεινά/σκοτεινά/γυάλινα θέματα, ταπετσαρίες 1920×1080 και ενσωματωμένο αντίγραφο ασφαλείας, το GeekTabs προσαρμόζεται σε υπολογιστή και κινητό κρατώντας τα δεδομένα στον περιηγητή σας.',
+      privacyTitle: 'Μηδενική συλλογή δεδομένων & 24 Γλώσσες',
+      privacyBody: 'Το GeekTabs δεν συλλέγει, δεν παρακολουθεί και δεν πωλεί τα προσωπικά σας δεδομένα. Με 24 γλώσσες, φωτεινά/σκοτεινά/γυάλινα θέματα, ταπετσαρίες 1920×1080, τοπικό αντίγραφο και προαιρετικό ιδιωτικό cloud, κρατά τα δεδομένα στον περιηγητή σας από προεπιλογή.',
     },
     contact: {
       eyebrow: 'Επικοινωνήστε μαζί μας',
@@ -2007,11 +2080,14 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
     privacy: {
       eyebrow: 'Privacy & Gegevensbescherming',
       title: 'Privacybeleid',
-      updated: 'Laatst bijgewerkt: 23 november 2026',
+      updated: 'Laatst bijgewerkt: 3 december 2026',
+      noCollectTitle: 'Geen gegevensverzameling & lokale privacy',
+      noCollectBody: 'GeekTabs verzamelt, volgt, profileert of verkoopt uw surfgeschiedenis, zoekopdrachten, bladwijzers, notities, taken, agenda-afspraken of persoonlijke instellingen niet. Zonder aanmelding blijft uw volledige werkruimte strikt op uw eigen toestel.',
       s1Title: '1. Informatie die lokaal op uw toestel wordt bewaard',
       s1p1Prefix: 'GeekTabs werkt volgens een privacygerichte architectuur. Uw persoonlijke gegevens — bladwijzers, afspraken en herinneringen, notities, takenlijsten, themakleuren, achtergronden en taalvoorkeur — worden lokaal in uw browser opgeslagen via ',
       s1p1Suffix: ' en IndexedDB.',
-      s1p2: 'Voor de kernfuncties is geen accountregistratie vereist en GeekTabs verkoopt geen persoonsgegevens aan derden. U kunt uw lokale gegevens op elk moment exporteren, back-uppen of wissen via Instellingen.',
+      s1p2: 'Voor de kernfuncties is geen registratie nodig, er gebeurt geen gedragstracking op uw persoonlijke items en GeekTabs verkoopt nooit gegevens aan derden. U kunt uw lokale gegevens op elk moment exporteren, back-uppen of wissen via Instellingen.',
+      s1p3: 'Optionele cloudsynchronisatie: Als u optioneel inlogt met Google of e-mail voor automatische cloudback-up, worden alleen uw accountgegevens (e-mail en account-ID) en uw privéback-up strikt geïsoleerd onder uw geverifieerde Firebase-account bewaard.',
       s2Title: '2. Externe hulpmiddelen & netwerkaanvragen',
       s2p1: 'Enkele optionele functies halen op verzoek openbare gegevens op: de weersverwachting zoekt uw geselecteerde locatie op, de valutaomzetter haalt wisselkoersen op, de IP-controle toont publieke netwerkgegevens en de snelheidstest meet doorvoer en latentie.',
       s3Title: '3. Advertenties, cookies & Google AdSense',
@@ -2055,8 +2131,8 @@ const LEGAL_TRANSLATIONS: Record<string, LegalBundle> = {
         { title: 'Kalender & Feestdagen', body: 'Interactieve maandkalender voor persoonlijke afspraken, herinneringen en feestdagen uit meerdere landen.' },
         { title: 'Rekenmachine, IP & Snelheid', body: 'Standaard en wetenschappelijke berekeningen, live wisselkoersen, IPv4/IPv6-opzoeking en snelheidstest.' },
       ],
-      privacyTitle: 'Privacy voorop & 24 talen',
-      privacyBody: 'Met ondersteuning voor 24 talen, lichte/donkere/glazen kaartthema’s, achtergronden in 1920×1080 en ingebouwde back-up past GeekTabs zich moeiteloos aan desktop en mobiel aan terwijl uw gegevens in uw browser blijven.',
+      privacyTitle: 'Geen gegevensverzameling & 24 talen',
+      privacyBody: 'GeekTabs verzamelt, volgt of verkoopt uw persoonsgegevens niet. Met 24 talen, lichte/donkere/glazen kaartthema’s, achtergronden in 1920×1080, lokale back-up en optionele privé-cloudsync blijven uw gegevens standaard in uw eigen browser.',
     },
     contact: {
       eyebrow: 'Neem contact op',
@@ -2131,26 +2207,26 @@ export default function LegalInfoPages({
 
   return (
     <article className="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28 pb-16">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <a
           href="/"
           onClick={(e) => handleLinkClick(e, 'home')}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-black/10 dark:bg-white/10 hover:bg-black/15 dark:hover:bg-white/15 text-xs font-bold uppercase tracking-wider word-color transition-colors"
+          className="legal-back-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors"
         >
           <ArrowLeft size={14} />
           <span>{L.backToHome}</span>
         </a>
 
-        <nav aria-label={L.navAria} className="flex flex-wrap items-center gap-2">
+        <nav aria-label={L.navAria} className="legal-nav-strip inline-flex flex-wrap items-center gap-1 p-1 rounded-xl">
           {navTabs.map((item) => (
             <a
               key={item.key}
               href={item.href}
               onClick={(e) => handleLinkClick(e, item.key)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                 page === item.key
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-black/5 dark:bg-white/10 word-color opacity-80 hover:opacity-100'
+                  ? 'legal-nav-active bg-indigo-500 text-white'
+                  : 'legal-nav-item opacity-80 hover:opacity-100'
               }`}
               style={page === item.key ? { color: '#ffffff', WebkitTextFillColor: '#ffffff' } : undefined}
             >
@@ -2160,15 +2236,15 @@ export default function LegalInfoPages({
         </nav>
       </div>
 
-      <div className="GeekTabs-card rounded-3xl p-6 sm:p-10 shadow-xl space-y-8">
+      <div className="GeekTabs-card legal-info-card rounded-2xl p-6 sm:p-9 space-y-7">
         {page === 'privacy' && (
           <>
-            <section aria-labelledby="privacy-heading" className="space-y-3 border-b border-black/10 dark:border-white/10 pb-6">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-indigo-500">
-                <ShieldCheck size={16} />
+            <section aria-labelledby="privacy-heading" className="space-y-2 border-b border-black/10 dark:border-white/10 pb-5">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-indigo-500 dark:text-indigo-400">
+                <ShieldCheck size={15} />
                 <span>{L.privacy.eyebrow}</span>
               </div>
-              <h1 id="privacy-heading" className="text-2xl sm:text-3xl font-black tracking-tight word-color">
+              <h1 id="privacy-heading" className="text-xl sm:text-2xl font-semibold tracking-tight word-color">
                 {L.privacy.title}
               </h1>
               <p className="text-xs sm:text-sm word-color opacity-65">
@@ -2176,23 +2252,34 @@ export default function LegalInfoPages({
               </p>
             </section>
 
-            <section className="space-y-3 text-sm sm:text-[15px] leading-relaxed word-color opacity-90">
-              <h2 className="text-lg font-bold word-color">{L.privacy.s1Title}</h2>
+            <section className="p-4 rounded-xl bg-emerald-500/8 border border-emerald-500/20 space-y-1.5">
+              <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-semibold text-sm">
+                <ShieldCheck size={17} className="shrink-0" />
+                <h2>{L.privacy.noCollectTitle}</h2>
+              </div>
+              <p className="text-xs sm:text-sm leading-relaxed word-color opacity-90">
+                {L.privacy.noCollectBody}
+              </p>
+            </section>
+
+            <section className="space-y-2.5 text-sm leading-relaxed word-color opacity-90">
+              <h2 className="text-base font-semibold word-color">{L.privacy.s1Title}</h2>
               <p>
                 {L.privacy.s1p1Prefix}
-                <code className="font-mono text-xs">localStorage</code>
+                <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10">localStorage</code>
                 {L.privacy.s1p1Suffix}
               </p>
               <p>{L.privacy.s1p2}</p>
+              <p>{L.privacy.s1p3}</p>
             </section>
 
-            <section className="space-y-3 text-sm sm:text-[15px] leading-relaxed word-color opacity-90">
-              <h2 className="text-lg font-bold word-color">{L.privacy.s2Title}</h2>
+            <section className="space-y-2.5 text-sm leading-relaxed word-color opacity-90 pt-2 border-t border-black/8 dark:border-white/8">
+              <h2 className="text-base font-semibold word-color">{L.privacy.s2Title}</h2>
               <p>{L.privacy.s2p1}</p>
             </section>
 
-            <section className="space-y-3 text-sm sm:text-[15px] leading-relaxed word-color opacity-90">
-              <h2 className="text-lg font-bold word-color">{L.privacy.s3Title}</h2>
+            <section className="space-y-2.5 text-sm leading-relaxed word-color opacity-90 pt-2 border-t border-black/8 dark:border-white/8">
+              <h2 className="text-base font-semibold word-color">{L.privacy.s3Title}</h2>
               <p>{L.privacy.s3p1}</p>
               <p>
                 {L.privacy.s3p2Start}
@@ -2200,7 +2287,7 @@ export default function LegalInfoPages({
                   href="https://adssettings.google.com/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-indigo-500 underline font-semibold hover:text-indigo-400"
+                  className="text-indigo-500 dark:text-indigo-400 underline font-medium hover:opacity-80"
                 >
                   {L.privacy.s3p2AdsSettings}
                 </a>
@@ -2209,7 +2296,7 @@ export default function LegalInfoPages({
                   href="https://www.aboutads.info/choices/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-indigo-500 underline font-semibold hover:text-indigo-400"
+                  className="text-indigo-500 dark:text-indigo-400 underline font-medium hover:opacity-80"
                 >
                   {L.privacy.s3p2AboutAds}
                 </a>
@@ -2217,14 +2304,14 @@ export default function LegalInfoPages({
               </p>
             </section>
 
-            <section className="space-y-3 text-sm sm:text-[15px] leading-relaxed word-color opacity-90">
-              <h2 className="text-lg font-bold word-color">{L.privacy.s4Title}</h2>
+            <section className="space-y-2.5 text-sm leading-relaxed word-color opacity-90 pt-2 border-t border-black/8 dark:border-white/8">
+              <h2 className="text-base font-semibold word-color">{L.privacy.s4Title}</h2>
               <p>
                 {L.privacy.s4p1Start}
                 <a
                   href="/contact"
                   onClick={(e) => handleLinkClick(e, 'contact')}
-                  className="text-indigo-500 underline font-semibold hover:text-indigo-400"
+                  className="text-indigo-500 dark:text-indigo-400 underline font-medium hover:opacity-80"
                 >
                   {L.privacy.s4p1Link}
                 </a>
@@ -2236,12 +2323,12 @@ export default function LegalInfoPages({
 
         {page === 'terms' && (
           <>
-            <section aria-labelledby="terms-heading" className="space-y-3 border-b border-black/10 dark:border-white/10 pb-6">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-indigo-500">
-                <FileText size={16} />
+            <section aria-labelledby="terms-heading" className="space-y-2 border-b border-black/10 dark:border-white/10 pb-5">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-indigo-500 dark:text-indigo-400">
+                <FileText size={15} />
                 <span>{L.terms.eyebrow}</span>
               </div>
-              <h1 id="terms-heading" className="text-2xl sm:text-3xl font-black tracking-tight word-color">
+              <h1 id="terms-heading" className="text-xl sm:text-2xl font-semibold tracking-tight word-color">
                 {L.terms.title}
               </h1>
               <p className="text-xs sm:text-sm word-color opacity-65">
@@ -2249,14 +2336,14 @@ export default function LegalInfoPages({
               </p>
             </section>
 
-            <section className="space-y-3 text-sm sm:text-[15px] leading-relaxed word-color opacity-90">
-              <h2 className="text-lg font-bold word-color">{L.terms.s1Title}</h2>
+            <section className="space-y-2.5 text-sm leading-relaxed word-color opacity-90">
+              <h2 className="text-base font-semibold word-color">{L.terms.s1Title}</h2>
               <p>
                 {L.terms.s1p1Start}
                 <a
                   href="/privacy"
                   onClick={(e) => handleLinkClick(e, 'privacy')}
-                  className="text-indigo-500 underline font-semibold hover:text-indigo-400"
+                  className="text-indigo-500 dark:text-indigo-400 underline font-medium hover:opacity-80"
                 >
                   {L.terms.s1p1Link}
                 </a>
@@ -2264,19 +2351,19 @@ export default function LegalInfoPages({
               </p>
             </section>
 
-            <section className="space-y-3 text-sm sm:text-[15px] leading-relaxed word-color opacity-90">
-              <h2 className="text-lg font-bold word-color">{L.terms.s2Title}</h2>
+            <section className="space-y-2.5 text-sm leading-relaxed word-color opacity-90 pt-2 border-t border-black/8 dark:border-white/8">
+              <h2 className="text-base font-semibold word-color">{L.terms.s2Title}</h2>
               <p>{L.terms.s2p1}</p>
               <p>{L.terms.s2p2}</p>
             </section>
 
-            <section className="space-y-3 text-sm sm:text-[15px] leading-relaxed word-color opacity-90">
-              <h2 className="text-lg font-bold word-color">{L.terms.s3Title}</h2>
+            <section className="space-y-2.5 text-sm leading-relaxed word-color opacity-90 pt-2 border-t border-black/8 dark:border-white/8">
+              <h2 className="text-base font-semibold word-color">{L.terms.s3Title}</h2>
               <p>{L.terms.s3p1}</p>
             </section>
 
-            <section className="space-y-3 text-sm sm:text-[15px] leading-relaxed word-color opacity-90">
-              <h2 className="text-lg font-bold word-color">{L.terms.s4Title}</h2>
+            <section className="space-y-2.5 text-sm leading-relaxed word-color opacity-90 pt-2 border-t border-black/8 dark:border-white/8">
+              <h2 className="text-base font-semibold word-color">{L.terms.s4Title}</h2>
               <p>{L.terms.s4p1}</p>
             </section>
           </>
@@ -2284,53 +2371,53 @@ export default function LegalInfoPages({
 
         {page === 'about' && (
           <>
-            <section aria-labelledby="about-heading" className="space-y-3 border-b border-black/10 dark:border-white/10 pb-6">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-indigo-500">
-                <Info size={16} />
+            <section aria-labelledby="about-heading" className="space-y-2 border-b border-black/10 dark:border-white/10 pb-5">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-indigo-500 dark:text-indigo-400">
+                <Info size={15} />
                 <span>{L.about.eyebrow}</span>
               </div>
-              <h1 id="about-heading" className="text-2xl sm:text-3xl font-black tracking-tight word-color">
+              <h1 id="about-heading" className="text-xl sm:text-2xl font-semibold tracking-tight word-color">
                 {L.about.title}
               </h1>
-              <p className="text-sm sm:text-base word-color opacity-75">
+              <p className="text-sm word-color opacity-75">
                 {L.about.subtitle}
               </p>
             </section>
 
-            <section className="space-y-3 text-sm sm:text-[15px] leading-relaxed word-color opacity-90">
-              <h2 className="text-lg font-bold word-color">{L.about.missionTitle}</h2>
+            <section className="space-y-2 text-sm leading-relaxed word-color opacity-90">
+              <h2 className="text-base font-semibold word-color">{L.about.missionTitle}</h2>
               <p>{L.about.missionBody}</p>
             </section>
 
-            <section className="space-y-4 text-sm sm:text-[15px] leading-relaxed word-color opacity-90">
-              <h2 className="text-lg font-bold word-color">{L.about.toolsTitle}</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <section className="space-y-3.5 text-sm leading-relaxed word-color opacity-90 pt-2 border-t border-black/8 dark:border-white/8">
+              <h2 className="text-base font-semibold word-color">{L.about.toolsTitle}</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {L.about.cards.map((card) => (
-                  <div key={card.title} className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10">
-                    <h3 className="font-bold word-color mb-1">{card.title}</h3>
-                    <p className="text-xs sm:text-sm opacity-80">{card.body}</p>
+                  <div key={card.title} className="legal-subpanel p-4 rounded-xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/10">
+                    <h3 className="text-sm font-semibold word-color mb-1">{card.title}</h3>
+                    <p className="text-xs sm:text-sm opacity-75">{card.body}</p>
                   </div>
                 ))}
               </div>
             </section>
 
-            <section className="space-y-4 text-sm sm:text-[15px] leading-relaxed word-color opacity-90">
+            <section className="space-y-3.5 text-sm leading-relaxed word-color opacity-90 pt-2 border-t border-black/8 dark:border-white/8">
               <div className="flex items-center gap-2">
-                <Cloud size={18} className="text-indigo-500 shrink-0" />
-                <h2 className="text-lg font-bold word-color">{at.aboutCloudTitle}</h2>
+                <Cloud size={17} className="text-indigo-500 dark:text-indigo-400 shrink-0" />
+                <h2 className="text-base font-semibold word-color">{at.aboutCloudTitle}</h2>
               </div>
               <p>{at.aboutCloudIntro}</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 space-y-2">
-                  <h3 className="font-bold word-color">{at.aboutCloudMethodsTitle}</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="legal-subpanel p-4 rounded-xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/10 space-y-2">
+                  <h3 className="text-sm font-semibold word-color">{at.aboutCloudMethodsTitle}</h3>
                   <ul className="space-y-1.5 text-xs sm:text-sm opacity-85 list-disc pl-4">
                     {at.aboutCloudMethods.map((item) => (
                       <li key={item}>{item}</li>
                     ))}
                   </ul>
                 </div>
-                <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 space-y-2">
-                  <h3 className="font-bold word-color">{at.aboutCloudBenefitsTitle}</h3>
+                <div className="legal-subpanel p-4 rounded-xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/10 space-y-2">
+                  <h3 className="text-sm font-semibold word-color">{at.aboutCloudBenefitsTitle}</h3>
                   <ul className="space-y-1.5 text-xs sm:text-sm opacity-85 list-disc pl-4">
                     {at.aboutCloudBenefits.map((item) => (
                       <li key={item}>{item}</li>
@@ -2342,7 +2429,7 @@ export default function LegalInfoPages({
                 <button
                   type="button"
                   onClick={openAuthModal}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold uppercase tracking-wider shadow-sm transition-colors cursor-pointer"
+                  className="official-primary-btn inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-medium transition-colors cursor-pointer"
                   style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
                 >
                   <Cloud size={14} />
@@ -2351,8 +2438,8 @@ export default function LegalInfoPages({
               </div>
             </section>
 
-            <section className="space-y-3 text-sm sm:text-[15px] leading-relaxed word-color opacity-90">
-              <h2 className="text-lg font-bold word-color">{L.about.privacyTitle}</h2>
+            <section className="space-y-2 text-sm leading-relaxed word-color opacity-90 pt-2 border-t border-black/8 dark:border-white/8">
+              <h2 className="text-base font-semibold word-color">{L.about.privacyTitle}</h2>
               <p>{L.about.privacyBody}</p>
             </section>
           </>
@@ -2360,30 +2447,30 @@ export default function LegalInfoPages({
 
         {page === 'contact' && (
           <>
-            <section aria-labelledby="contact-heading" className="space-y-3 border-b border-black/10 dark:border-white/10 pb-6">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-indigo-500">
-                <Mail size={16} />
+            <section aria-labelledby="contact-heading" className="space-y-2 border-b border-black/10 dark:border-white/10 pb-5">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-indigo-500 dark:text-indigo-400">
+                <Mail size={15} />
                 <span>{L.contact.eyebrow}</span>
               </div>
-              <h1 id="contact-heading" className="text-2xl sm:text-3xl font-black tracking-tight word-color">
+              <h1 id="contact-heading" className="text-xl sm:text-2xl font-semibold tracking-tight word-color">
                 {L.contact.title}
               </h1>
-              <p className="text-sm sm:text-base word-color opacity-75">
+              <p className="text-sm word-color opacity-75">
                 {L.contact.subtitle}
               </p>
             </section>
 
-            <section className="space-y-8">
+            <section className="space-y-7">
               <div>
                 {submitted ? (
-                  <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-3">
-                    <div className="flex items-center gap-2 text-emerald-500 font-bold text-base">
-                      <CheckCircle2 size={20} />
+                  <div className="p-5 rounded-xl bg-emerald-500/8 border border-emerald-500/20 space-y-3">
+                    <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-semibold text-sm">
+                      <CheckCircle2 size={18} />
                       <span>{L.contact.submittedTitle}</span>
                     </div>
                     <p className="text-sm word-color opacity-85 leading-relaxed">
                       {L.contact.submittedBodyStart}
-                      <a href="mailto:support@geektabs.com" className="text-indigo-500 font-semibold underline">
+                      <a href="mailto:support@geektabs.com" className="text-indigo-500 dark:text-indigo-400 font-medium underline">
                         support@geektabs.com
                       </a>
                       {L.contact.submittedBodyEnd}
@@ -2392,7 +2479,7 @@ export default function LegalInfoPages({
                       {composedMailto && (
                         <a
                           href={composedMailto}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium"
                           style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
                         >
                           <Send size={13} />
@@ -2402,7 +2489,7 @@ export default function LegalInfoPages({
                       <button
                         type="button"
                         onClick={() => setSubmitted(false)}
-                        className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+                        className="official-primary-btn px-4 py-2 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-medium cursor-pointer"
                         style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
                       >
                         {L.contact.sendAnotherBtn}
@@ -2413,7 +2500,7 @@ export default function LegalInfoPages({
                   <form onSubmit={handleContactSubmit} className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider word-color opacity-70 mb-1.5">
+                        <label className="block text-xs font-medium word-color opacity-75 mb-1.5">
                           {L.contact.nameLabel}
                         </label>
                         <input
@@ -2422,11 +2509,11 @@ export default function LegalInfoPages({
                           value={contactName}
                           onChange={(e) => setContactName(e.target.value)}
                           placeholder={L.contact.namePlaceholder}
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 text-sm word-color focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                          className="w-full px-3.5 py-2.5 rounded-lg bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 text-sm word-color focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider word-color opacity-70 mb-1.5">
+                        <label className="block text-xs font-medium word-color opacity-75 mb-1.5">
                           {L.contact.emailLabel}
                         </label>
                         <input
@@ -2435,17 +2522,17 @@ export default function LegalInfoPages({
                           value={contactEmail}
                           onChange={(e) => setContactEmail(e.target.value)}
                           placeholder={L.contact.emailPlaceholder}
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 text-sm word-color focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                          className="w-full px-3.5 py-2.5 rounded-lg bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 text-sm word-color focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider word-color opacity-70 mb-1.5">
+                        <label className="block text-xs font-medium word-color opacity-75 mb-1.5">
                           {L.contact.topicLabel}
                         </label>
                         <select
                           value={contactTopic}
                           onChange={(e) => setContactTopic(e.target.value)}
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 text-sm word-color focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                          className="w-full px-3.5 py-2.5 rounded-lg bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 text-sm word-color focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                         >
                           {L.contact.topics.map((topic) => (
                             <option key={topic} value={topic}>
@@ -2457,7 +2544,7 @@ export default function LegalInfoPages({
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider word-color opacity-70 mb-1.5">
+                      <label className="block text-xs font-medium word-color opacity-75 mb-1.5">
                         {L.contact.messageLabel}
                       </label>
                       <textarea
@@ -2466,14 +2553,14 @@ export default function LegalInfoPages({
                         value={contactMessage}
                         onChange={(e) => setContactMessage(e.target.value)}
                         placeholder={L.contact.messagePlaceholder}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 text-sm word-color focus:outline-none focus:ring-2 focus:ring-indigo-500/40 resize-y"
+                        className="w-full px-3.5 py-2.5 rounded-lg bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 text-sm word-color focus:outline-none focus:ring-2 focus:ring-indigo-500/30 resize-y"
                       />
                     </div>
 
                     <div className="pt-1">
                       <button
                         type="submit"
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold uppercase tracking-wider shadow-sm transition-colors cursor-pointer"
+                        className="official-primary-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-medium transition-colors cursor-pointer"
                         style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
                       >
                         <Send size={14} />
@@ -2484,12 +2571,12 @@ export default function LegalInfoPages({
                 )}
               </div>
 
-              <div className="pt-6 border-t border-black/10 dark:border-white/10 grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-5 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 flex flex-col justify-between space-y-3">
-                  <div className="space-y-1.5">
+              <div className="pt-5 border-t border-black/10 dark:border-white/10 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <div className="legal-subpanel p-4 rounded-xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/10 flex flex-col justify-between space-y-2.5">
+                  <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <Mail size={16} className="text-indigo-500 shrink-0" />
-                      <h2 className="text-sm font-bold word-color">{L.contact.supportEmailTitle}</h2>
+                      <Mail size={15} className="text-indigo-500 dark:text-indigo-400 shrink-0" />
+                      <h2 className="text-sm font-semibold word-color">{L.contact.supportEmailTitle}</h2>
                     </div>
                     <p className="text-xs word-color opacity-75 leading-relaxed">
                       {L.contact.supportEmailDesc}
@@ -2497,17 +2584,17 @@ export default function LegalInfoPages({
                   </div>
                   <a
                     href="mailto:support@geektabs.com"
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-indigo-500 hover:underline w-fit"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-500 dark:text-indigo-400 hover:underline w-fit"
                   >
                     support@geektabs.com
                   </a>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 flex flex-col justify-between space-y-3">
-                  <div className="space-y-1.5">
+                <div className="legal-subpanel p-4 rounded-xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/10 flex flex-col justify-between space-y-2.5">
+                  <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <Clock size={16} className="text-indigo-500 shrink-0" />
-                      <h2 className="text-sm font-bold word-color">{L.contact.responseTimeTitle}</h2>
+                      <Clock size={15} className="text-indigo-500 dark:text-indigo-400 shrink-0" />
+                      <h2 className="text-sm font-semibold word-color">{L.contact.responseTimeTitle}</h2>
                     </div>
                     <p className="text-xs word-color opacity-75 leading-relaxed">
                       {L.contact.responseTimeDesc}

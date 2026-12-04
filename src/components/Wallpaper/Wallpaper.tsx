@@ -187,6 +187,15 @@ export default function Wallpaper({ currentTheme, isDarkMode }: { currentTheme: 
       `,
       minHeight: '100%',
     };
+  } else if (currentTheme === 'studio-light') {
+    backgroundStyle = {
+      backgroundColor: '#f8fafc',
+      backgroundImage: `
+        radial-gradient(ellipse 85% 45% at 50% -8%, rgba(99, 102, 241, 0.08) 0%, rgba(199, 210, 254, 0.06) 45%, transparent 75%),
+        radial-gradient(ellipse 55% 32% at 82% 8%, rgba(129, 140, 248, 0.05) 0%, transparent 70%)
+      `,
+      minHeight: '100%',
+    };
   } else if (currentTheme === 'light-grey' || currentTheme === 'light-slate') {
     backgroundStyle = {
       backgroundColor: '#f8fafc',
@@ -316,6 +325,16 @@ export default function Wallpaper({ currentTheme, isDarkMode }: { currentTheme: 
                 }}
               />
             </div>
+          )}
+          {photoSrc && isDarkMode && (
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full pointer-events-none"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(10, 15, 28, 0.34) 0%, rgba(10, 15, 28, 0.14) 45%, rgba(10, 15, 28, 0.42) 100%)',
+              }}
+            />
           )}
           {currentTheme === 'mix-forest' && (
             <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">

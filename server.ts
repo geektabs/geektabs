@@ -1,6 +1,10 @@
 import express from "express";
 import fs from "fs";
 import path from "path";
+import dns from "node:dns/promises";
+import net from "node:net";
+import helmet from "helmet";
+import rateLimit from "express-rate-limit";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
@@ -10,9 +14,52 @@ dotenv.config();
 async function startServer() {
   const app = express();
   const PORT = 3000;
+  const isProduction =
+    process.env.NODE_ENV === "production" ||
+    process.argv.some((arg) => arg.endsWith("server.cjs"));
 
-  // Set up body parser
-  app.use(express.json());
+  app.disable("x-powered-by");
+  app.set("trust proxy", 1);
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: false,
+      frameguard: false,
+      crossOriginEmbedderPolicy: false,
+      crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+      crossOriginResourcePolicy: { policy: "cross-origin" },
+      referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+      hsts: isProduction ? { maxAge: 31536000, includeSubDomains: true } : false,
+    })
+  );
+
+  app.use((_req, res, next) => {
+    res.setHeader(
+      "Permissions-Policy",
+      "camera=(), microphone=(), geolocation=(self), payment=(), usb=()"
+    );
+    next();
+  });
+
+  // Set up body parser with explicit size cap
+  app.use(express.json({ limit: "256kb" }));
+
+  const createApiLimiter = (windowMs: number, max: number, message: string) =>
+    rateLimit({
+      windowMs,
+      max,
+      standardHeaders: "draft-7",
+      legacyHeaders: false,
+      message: { error: message },
+    });
+
+  const apiGeneralLimiter = createApiLimiter(60_000, 180, "Too many API requests, please slow down.");
+  const inspirationLimiter = createApiLimiter(5 * 60_000, 15, "Too many inspiration requests, please try again shortly.");
+  const forexLimiter = createApiLimiter(60_000, 40, "Too many forex rate requests, please try again shortly.");
+  const shareHealthLimiter = createApiLimiter(60_000, 20, "Too many share check requests, please try again shortly.");
+  const faviconLimiter = createApiLimiter(60_000, 60, "Too many favicon requests, please try again shortly.");
+
+  app.use("/api", apiGeneralLimiter);
 
   // Initialize Gemini if key exists
   const apiKey = process.env.GEMINI_API_KEY;
@@ -22,7 +69,7 @@ async function startServer() {
   }
 
   // API routes FIRST
-  app.get("/api/inspiration", async (req, res) => {
+  app.get("/api/inspiration", inspirationLimiter, async (req, res) => {
     try {
       const activeApiKey = process.env.GEMINI_API_KEY || apiKey;
       if (!activeApiKey) {
@@ -43,12 +90,20 @@ async function startServer() {
         });
       }
 
-      const response = await ai.models.generateContent({
-        model: "gemini-3.8-flash",
-        contents: "Generate a short, powerful, and deeply inspiring quote for a productivity dashboard. Return ONLY JSON with 'quote' and 'author' fields. No other text.",
-        config: {
-          responseMimeType: "application/json",
-        }
+      let timeoutHandle: ReturnType<typeof setTimeout> | null = null;
+      const response = await Promise.race([
+        ai.models.generateContent({
+          model: "gemini-3.8-flash",
+          contents: "Generate a short, powerful, and deeply inspiring quote for a productivity dashboard. Return ONLY JSON with 'quote' and 'author' fields. No other text.",
+          config: {
+            responseMimeType: "application/json",
+          },
+        }),
+        new Promise<never>((_, reject) => {
+          timeoutHandle = setTimeout(() => reject(new Error("Inspiration timeout")), 6000);
+        }),
+      ]).finally(() => {
+        if (timeoutHandle !== null) clearTimeout(timeoutHandle);
       });
 
       const text = response.text || "";
@@ -82,7 +137,7 @@ async function startServer() {
     source: string;
   } | null = null;
 
-  app.get("/api/forex-rates", async (req, res) => {
+  app.get("/api/forex-rates", forexLimiter, async (req, res) => {
     try {
       const forceRefresh = req.query.refresh === "1";
       const from = typeof req.query.from === "string" ? req.query.from.toUpperCase().replace(/[^A-Z]/g, "") : "";
@@ -278,20 +333,249 @@ async function startServer() {
       : "";
   const isPrivateDevOrigin = (url: string) => /ais-dev-/i.test(url);
 
-  app.get("/api/share-health", async (req, res) => {
+  const parseIpv6Groups = (rawIp: string): number[] | null => {
+    const clean = rawIp.toLowerCase().split("%")[0];
+    if (!net.isIPv6(clean)) return null;
+
+    let work = clean;
+    const lastColon = work.lastIndexOf(":");
+    if (lastColon !== -1 && work.slice(lastColon + 1).includes(".")) {
+      const v4Part = work.slice(lastColon + 1);
+      if (!net.isIPv4(v4Part)) return null;
+      const octets = v4Part.split(".").map(Number);
+      const hi = ((octets[0] << 8) | octets[1]).toString(16);
+      const lo = ((octets[2] << 8) | octets[3]).toString(16);
+      work = `${work.slice(0, lastColon)}:${hi}:${lo}`;
+    }
+
+    const doubleColonParts = work.split("::");
+    if (doubleColonParts.length > 2) return null;
+
+    const head = doubleColonParts[0] ? doubleColonParts[0].split(":").filter(Boolean) : [];
+    const tail = doubleColonParts.length === 2 && doubleColonParts[1] ? doubleColonParts[1].split(":").filter(Boolean) : [];
+    const missing = 8 - (head.length + tail.length);
+    if (doubleColonParts.length === 1 && missing !== 0) return null;
+    if (doubleColonParts.length === 2 && missing < 1) return null;
+
+    const fullHex = [...head, ...Array(Math.max(0, missing)).fill("0"), ...tail];
+    if (fullHex.length !== 8) return null;
+
+    const groups = fullHex.map((part) => parseInt(part, 16));
+    if (groups.some((n) => !Number.isFinite(n) || n < 0 || n > 0xffff)) return null;
+    return groups;
+  };
+
+  const isDisallowedIpv4Octets = (a: number, b: number, c: number): boolean => {
+    if (a === 0) return true; // 0.0.0.0/8 "this network"
+    if (a === 10) return true; // 10.0.0.0/8 private
+    if (a === 100 && b >= 64 && b <= 127) return true; // 100.64.0.0/10 CGNAT
+    if (a === 127) return true; // 127.0.0.0/8 loopback
+    if (a === 169 && b === 254) return true; // 169.254.0.0/16 link-local & cloud metadata
+    if (a === 172 && b >= 16 && b <= 31) return true; // 172.16.0.0/12 private
+    if (a === 192 && b === 0 && c === 0) return true; // 192.0.0.0/24 IETF protocol assignments
+    if (a === 192 && b === 0 && c === 2) return true; // 192.0.2.0/24 TEST-NET-1
+    if (a === 192 && b === 168) return true; // 192.168.0.0/16 private
+    if (a === 198 && (b === 18 || b === 19)) return true; // 198.18.0.0/15 benchmarking
+    if (a === 198 && b === 51 && c === 100) return true; // 198.51.100.0/24 TEST-NET-2
+    if (a === 203 && b === 0 && c === 113) return true; // 203.0.113.0/24 TEST-NET-3
+    if (a >= 224) return true; // 224.0.0.0/4 multicast + 240.0.0.0/4 reserved/broadcast
+    return false;
+  };
+
+  const isDisallowedIp = (rawIp: string): boolean => {
+    const clean = rawIp.trim().toLowerCase().split("%")[0];
+    if (net.isIPv4(clean)) {
+      const octets = clean.split(".").map(Number);
+      if (octets.length !== 4 || octets.some((o) => !Number.isInteger(o) || o < 0 || o > 255)) {
+        return true;
+      }
+      return isDisallowedIpv4Octets(octets[0], octets[1], octets[2]);
+    }
+    if (net.isIPv6(clean)) {
+      const groups = parseIpv6Groups(clean);
+      if (!groups) return true;
+      const isAllZero = groups.every((g) => g === 0);
+      if (isAllZero) return true; // ::
+      if (groups.slice(0, 7).every((g) => g === 0) && groups[7] === 1) return true; // ::1
+      // IPv4-mapped (::ffff:a.b.c.d) or IPv4-compatible (::a.b.c.d)
+      if (
+        groups.slice(0, 5).every((g) => g === 0) &&
+        (groups[5] === 0xffff || groups[5] === 0)
+      ) {
+        const a = (groups[6] >> 8) & 0xff;
+        const b = groups[6] & 0xff;
+        const c = (groups[7] >> 8) & 0xff;
+        return isDisallowedIpv4Octets(a, b, c);
+      }
+      if ((groups[0] & 0xfe00) === 0xfc00) return true; // fc00::/7 Unique Local (ULA)
+      if ((groups[0] & 0xffc0) === 0xfe80) return true; // fe80::/10 Link-local
+      if ((groups[0] & 0xffc0) === 0xfec0) return true; // fec0::/10 Site-local (deprecated)
+      if ((groups[0] & 0xff00) === 0xff00) return true; // ff00::/8 Multicast
+      if (groups[0] === 0x0100 && groups[1] === 0 && groups[2] === 0 && groups[3] === 0) return true; // 100::/64 discard
+      if (groups[0] === 0x0064 && groups[1] === 0xff9b) return true; // 64:ff9b:: NAT64
+      if (groups[0] === 0x2001 && groups[1] === 0x0db8) return true; // 2001:db8::/32 docs
+      return false;
+    }
+    return true;
+  };
+
+  const isDisallowedHostname = (hostname: string): boolean => {
+    const h = hostname.toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
+    if (
+      !h ||
+      h === "localhost" ||
+      h.endsWith(".localhost") ||
+      h.endsWith(".local") ||
+      h.endsWith(".internal") ||
+      h.endsWith(".localdomain") ||
+      h.endsWith(".arpa") ||
+      h === "metadata" ||
+      h === "metadata.google.internal"
+    ) {
+      return true;
+    }
+    // Reject single-integer, hex, or octal IP obfuscations
+    if (/^\d+$/.test(h) || /^0x[0-9a-f]+$/i.test(h) || /(?:^|\.)0[0-7]+(?:\.|$)/.test(h)) {
+      return true;
+    }
+    if (net.isIP(h) !== 0) {
+      return isDisallowedIp(h);
+    }
+    return false;
+  };
+
+  const assertSafeExternalUrl = async (rawUrl: string): Promise<URL> => {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      throw new Error("Disallowed protocol");
+    }
+    if (parsed.username || parsed.password) {
+      throw new Error("Embedded credentials are not allowed");
+    }
+    if (parsed.port && parsed.port !== "80" && parsed.port !== "443") {
+      throw new Error("Disallowed port");
+    }
+    if (isDisallowedHostname(parsed.hostname)) {
+      throw new Error("Disallowed hostname or IP");
+    }
+    const cleanHost = parsed.hostname.replace(/^\[|\]$/g, "");
+    if (net.isIP(cleanHost) === 0) {
+      const records = await dns.lookup(cleanHost, { all: true, verbatim: true });
+      if (!records || records.length === 0) {
+        throw new Error("DNS resolution returned no records");
+      }
+      for (const rec of records) {
+        if (isDisallowedIp(rec.address)) {
+          throw new Error("DNS resolved to disallowed internal IP");
+        }
+      }
+    }
+    return parsed;
+  };
+
+  const readResponseWithLimit = async (res: Response, maxBytes: number): Promise<Uint8Array | null> => {
+    const contentLengthHeader = res.headers.get("content-length");
+    if (contentLengthHeader) {
+      const declaredLen = Number(contentLengthHeader);
+      if (Number.isFinite(declaredLen) && declaredLen > maxBytes) {
+        await res.body?.cancel().catch(() => undefined);
+        return null;
+      }
+    }
+    if (!res.body) {
+      return new Uint8Array(0);
+    }
+    const reader = res.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!value) continue;
+        total += value.byteLength;
+        if (total > maxBytes) {
+          await reader.cancel().catch(() => undefined);
+          return null;
+        }
+        chunks.push(value);
+      }
+    } catch {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      out.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return out;
+  };
+
+  const safeExternalFetch = async (
+    initialUrl: string,
+    opts: { headers?: Record<string, string>; timeoutMs: number; maxRedirects?: number }
+  ): Promise<{ response: Response; finalUrl: string } | null> => {
+    const maxRedirects = opts.maxRedirects ?? 3;
+    let currentUrl = initialUrl;
+
+    for (let hop = 0; hop <= maxRedirects; hop++) {
+      let safeUrl: URL;
+      try {
+        safeUrl = await assertSafeExternalUrl(currentUrl);
+      } catch {
+        return null;
+      }
+
+      const res = await fetch(safeUrl.toString(), {
+        method: "GET",
+        redirect: "manual",
+        headers: opts.headers,
+        signal: AbortSignal.timeout(opts.timeoutMs),
+      });
+
+      if (res.status >= 300 && res.status < 400) {
+        const location = res.headers.get("location");
+        await res.body?.cancel().catch(() => undefined);
+        if (!location || hop === maxRedirects) {
+          return null;
+        }
+        try {
+          currentUrl = new URL(location, safeUrl).toString();
+        } catch {
+          return null;
+        }
+        continue;
+      }
+
+      return { response: res, finalUrl: safeUrl.toString() };
+    }
+    return null;
+  };
+
+  app.get("/api/share-health", shareHealthLimiter, async (req, res) => {
     try {
       const requested = typeof req.query.url === "string" ? req.query.url.trim() : "";
       const fallbackShared = configuredAppUrl
         ? configuredAppUrl.replace(/^https?:\/\/ais-dev-/i, "https://ais-pre-")
         : "";
       const targetUrl = requested || fallbackShared;
-      if (!targetUrl || !/^https?:\/\//i.test(targetUrl)) {
+      if (!targetUrl || targetUrl.length > 2048 || !/^https?:\/\//i.test(targetUrl)) {
         return res.json({ crawlable: false, reason: "invalid-url", status: 0 });
       }
       if (isPrivateDevOrigin(targetUrl)) {
         return res.json({ crawlable: false, reason: "private-dev", status: 302 });
       }
-      const probe = await fetch(targetUrl, {
+
+      let safeTarget: URL;
+      try {
+        safeTarget = await assertSafeExternalUrl(targetUrl);
+      } catch {
+        return res.json({ crawlable: false, reason: "invalid-url", status: 0 });
+      }
+
+      const probe = await fetch(safeTarget.toString(), {
         method: "GET",
         redirect: "manual",
         headers: { "User-Agent": "LinkedInBot/1.0" },
@@ -299,15 +583,21 @@ async function startServer() {
       });
       const location = probe.headers.get("location") || "";
       if (probe.status >= 300 && probe.status < 400 && /cookie_check/i.test(location)) {
+        await probe.body?.cancel().catch(() => undefined);
         return res.json({ crawlable: false, reason: "cookie-check", status: probe.status });
       }
-      if (probe.status === 404) {
-        return res.json({ crawlable: false, reason: "not-published", status: 404 });
-      }
       if (!probe.ok) {
+        await probe.body?.cancel().catch(() => undefined);
+        if (probe.status === 404) {
+          return res.json({ crawlable: false, reason: "not-published", status: 404 });
+        }
         return res.json({ crawlable: false, reason: "unreachable", status: probe.status });
       }
-      const html = await probe.text();
+      const bytes = await readResponseWithLimit(probe, 512 * 1024);
+      if (!bytes) {
+        return res.json({ crawlable: false, reason: "response-too-large", status: probe.status });
+      }
+      const html = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
       const hasOgImage = /property=["']og:image["']/i.test(html);
       return res.json({
         crawlable: hasOgImage,
@@ -322,44 +612,35 @@ async function startServer() {
   // Bookmark Favicon Resolver Cache & Endpoint
   const faviconCache = new Map<string, { iconUrl: string | null; timestamp: number }>();
   const FAVICON_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
-
-  const isDisallowedHostname = (hostname: string): boolean => {
-    const h = hostname.toLowerCase().replace(/^\[|\]$/g, "");
-    if (!h || h === "localhost" || h === "0.0.0.0" || h === "::1" || h.endsWith(".local") || h.endsWith(".internal")) {
-      return true;
-    }
-    if (/^127\./.test(h) || /^10\./.test(h) || /^192\.168\./.test(h) || /^169\.254\./.test(h)) {
-      return true;
-    }
-    const m172 = h.match(/^172\.(\d+)\./);
-    if (m172) {
-      const second = Number(m172[1]);
-      if (second >= 16 && second <= 31) return true;
-    }
-    return false;
-  };
+  const MAX_FAVICON_HTML_BYTES = 256 * 1024;
+  const MAX_FAVICON_IMAGE_BYTES = 2 * 1024 * 1024;
 
   const verifyImageCandidate = async (candidateUrl: string): Promise<string | null> => {
     try {
-      const parsed = new URL(candidateUrl);
-      if (!["http:", "https:"].includes(parsed.protocol) || isDisallowedHostname(parsed.hostname)) {
-        return null;
-      }
-      const res = await fetch(candidateUrl, {
-        method: "GET",
-        redirect: "follow",
+      const fetched = await safeExternalFetch(candidateUrl, {
         headers: {
           "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
           Accept: "image/avif,image/webp,image/png,image/svg+xml,image/*;q=0.8,*/*;q=0.5",
         },
-        signal: AbortSignal.timeout(3500),
+        timeoutMs: 3500,
+        maxRedirects: 3,
       });
-      if (!res.ok) return null;
+      if (!fetched) return null;
+      const { response: res, finalUrl } = fetched;
+      if (!res.ok) {
+        await res.body?.cancel().catch(() => undefined);
+        return null;
+      }
       const ct = (res.headers.get("content-type") || "").toLowerCase();
-      if (ct.includes("text/html") || ct.includes("application/json")) return null;
-      if (ct.startsWith("image/") || ct.includes("icon") || /\.(png|svg|ico|webp|jpg|jpeg|gif)(\?|$)/i.test(res.url)) {
-        const buf = await res.arrayBuffer();
-        if (buf.byteLength > 0) return res.url || candidateUrl;
+      if (ct.includes("text/html") || ct.includes("application/json")) {
+        await res.body?.cancel().catch(() => undefined);
+        return null;
+      }
+      if (ct.startsWith("image/") || ct.includes("icon") || /\.(png|svg|ico|webp|jpg|jpeg|gif)(\?|$)/i.test(finalUrl)) {
+        const buf = await readResponseWithLimit(res, MAX_FAVICON_IMAGE_BYTES);
+        if (buf && buf.byteLength > 0) return finalUrl;
+      } else {
+        await res.body?.cancel().catch(() => undefined);
       }
       return null;
     } catch {
@@ -428,19 +709,16 @@ async function startServer() {
     return out;
   };
 
-  app.get("/api/favicon", async (req, res) => {
+  app.get("/api/favicon", faviconLimiter, async (req, res) => {
     try {
       const rawUrl = typeof req.query.url === "string" ? req.query.url.trim() : "";
-      if (!rawUrl) return res.status(400).json({ iconUrl: null });
+      if (!rawUrl || rawUrl.length > 2048) return res.status(400).json({ iconUrl: null });
 
       let parsed: URL;
       try {
-        parsed = new URL(/^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`);
+        const normalized = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+        parsed = await assertSafeExternalUrl(normalized);
       } catch {
-        return res.status(400).json({ iconUrl: null });
-      }
-
-      if (!["http:", "https:"].includes(parsed.protocol) || isDisallowedHostname(parsed.hostname)) {
         return res.status(400).json({ iconUrl: null });
       }
 
@@ -455,26 +733,34 @@ async function startServer() {
 
       // 1. Inspect target page HTML <link rel="icon"> / <link rel="apple-touch-icon">
       try {
-        const pageRes = await fetch(parsed.toString(), {
-          method: "GET",
-          redirect: "follow",
+        const pageFetch = await safeExternalFetch(parsed.toString(), {
           headers: {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
             Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "en-US,en;q=0.9",
           },
-          signal: AbortSignal.timeout(4500),
+          timeoutMs: 4500,
+          maxRedirects: 3,
         });
-        if (pageRes.ok && (pageRes.headers.get("content-type") || "").toLowerCase().includes("text/html")) {
-          const html = (await pageRes.text()).slice(0, 150_000);
-          const candidates = extractHtmlIconCandidates(html, pageRes.url || parsed.toString()).slice(0, 4);
-          for (const candidate of candidates) {
-            const verified = await verifyImageCandidate(candidate);
-            if (verified) {
-              resolvedIcon = verified;
-              break;
+        if (
+          pageFetch &&
+          pageFetch.response.ok &&
+          (pageFetch.response.headers.get("content-type") || "").toLowerCase().includes("text/html")
+        ) {
+          const bytes = await readResponseWithLimit(pageFetch.response, MAX_FAVICON_HTML_BYTES);
+          if (bytes) {
+            const html = new TextDecoder("utf-8", { fatal: false }).decode(bytes).slice(0, 150_000);
+            const candidates = extractHtmlIconCandidates(html, pageFetch.finalUrl).slice(0, 4);
+            for (const candidate of candidates) {
+              const verified = await verifyImageCandidate(candidate);
+              if (verified) {
+                resolvedIcon = verified;
+                break;
+              }
             }
           }
+        } else if (pageFetch) {
+          await pageFetch.response.body?.cancel().catch(() => undefined);
         }
       } catch {
         // Proceed to fallbacks
@@ -569,6 +855,11 @@ async function startServer() {
       description:
         "Get in touch with the GeekTabs team for support, feedback, bug reports, or privacy inquiries.",
     },
+    "/admin": {
+      title: "Admin Reference – GeekTabs",
+      description:
+        "Internal English-only GeekTabs GitBook reference and administration portal.",
+    },
   };
 
   const PUBLIC_SITEMAP_ROUTES = [
@@ -585,14 +876,16 @@ async function startServer() {
   ];
 
   const resolveRequestOrigin = (req: express.Request) => {
-    const forwardedProto =
+    const rawForwardedProto =
       typeof req.headers["x-forwarded-proto"] === "string"
-        ? req.headers["x-forwarded-proto"].split(",")[0].trim()
+        ? req.headers["x-forwarded-proto"].split(",")[0].trim().toLowerCase()
         : req.protocol;
-    const host = req.get("host") || "";
-    const isLocalHost = /^localhost(?::|$)|^127\.0\.0\.1(?::|$)/.test(host);
+    const rawHost = (req.get("host") || "").trim();
+    const safeHost = /^[a-zA-Z0-9.-]+(?::\d{1,5})?$/.test(rawHost) ? rawHost : "";
+    const isLocalHost = /^localhost(?::|$)|^127\.0\.0\.1(?::|$)/.test(safeHost);
+    const forwardedProto = rawForwardedProto === "http" || rawForwardedProto === "https" ? rawForwardedProto : "https";
     const proto = !isLocalHost && forwardedProto === "http" ? "https" : forwardedProto;
-    const requestOrigin = host ? `${proto}://${host}` : "";
+    const requestOrigin = safeHost ? `${proto}://${safeHost}` : "";
     const publicConfiguredUrl =
       configuredAppUrl && !isPrivateDevOrigin(configuredAppUrl) ? configuredAppUrl : "";
     return (
@@ -602,13 +895,16 @@ async function startServer() {
     );
   };
 
+  const escapeHtmlAttr = (val: string) =>
+    val.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
   app.get("/robots.txt", (req, res) => {
     const origin = resolveRequestOrigin(req).replace(/\/+$/, "");
     const sitemapLine = origin ? `Sitemap: ${origin}/sitemap.xml` : "Sitemap: /sitemap.xml";
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.setHeader("Cache-Control", "public, max-age=3600");
     res.send(
-      `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /todo\nDisallow: /notes\nDisallow: /settings\n\n${sitemapLine}\n`
+      `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /todo\nDisallow: /notes\nDisallow: /settings\nDisallow: /admin\n\n${sitemapLine}\n`
     );
   });
 
@@ -616,7 +912,7 @@ async function startServer() {
     const origin = resolveRequestOrigin(req).replace(/\/+$/, "");
     const today = new Date().toISOString().split("T")[0];
     const urls = PUBLIC_SITEMAP_ROUTES.map((routePath) => {
-      const loc = origin ? `${origin}${routePath}` : routePath;
+      const loc = escapeHtmlAttr(origin ? `${origin}${routePath}` : routePath);
       const priority = routePath === "/" ? "1.0" : ["/about", "/privacy", "/terms", "/contact"].includes(routePath) ? "0.6" : "0.8";
       return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
     }).join("\n");
@@ -626,9 +922,6 @@ async function startServer() {
       `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
     );
   });
-
-  const escapeHtmlAttr = (val: string) =>
-    val.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
   const injectShareMetaUrls = (html: string, origin: string, reqPath = "/") => {
     let updated = html;
@@ -643,7 +936,7 @@ async function startServer() {
         );
     }
 
-    const isNoIndexRoute = ["/todo", "/notes", "/settings"].includes(normalizedPath);
+    const isNoIndexRoute = ["/todo", "/notes", "/settings", "/admin"].includes(normalizedPath);
     if (!/name=["']robots["']/i.test(updated)) {
       updated = updated.replace(
         "</head>",
@@ -652,13 +945,13 @@ async function startServer() {
     }
 
     if (origin) {
-      const cleanOrigin = origin.replace(/\/+$/, "");
-      const canonicalUrl = `${cleanOrigin}${normalizedPath}`;
+      const cleanOrigin = escapeHtmlAttr(origin.replace(/\/+$/, ""));
+      const canonicalUrl = escapeHtmlAttr(`${origin.replace(/\/+$/, "")}${normalizedPath}`);
       updated = updated
         .replaceAll('content="/og-share.png"', `content="${cleanOrigin}/og-share.png"`)
         .replaceAll('href="/og-share.png"', `href="${cleanOrigin}/og-share.png"`);
       if (!updated.includes('property="og:url"')) {
-        const secureImageTag = cleanOrigin.startsWith("https://")
+        const secureImageTag = origin.startsWith("https://")
           ? `\n    <meta property="og:image:secure_url" content="${cleanOrigin}/og-share.png" />`
           : "";
         updated = updated.replace(
@@ -670,9 +963,9 @@ async function startServer() {
     return updated;
   };
 
-  const isProduction =
-    process.env.NODE_ENV === "production" ||
-    process.argv.some((arg) => arg.endsWith("server.cjs"));
+  app.use("/api/*", (_req, res) => {
+    res.status(404).json({ error: "API endpoint not found" });
+  });
 
   // Vite middleware for development
   if (!isProduction) {
@@ -720,6 +1013,7 @@ async function startServer() {
   } else {
     const distPath = path.join(process.cwd(), 'dist');
     const distIndexPath = path.join(distPath, 'index.html');
+    const cachedIndexHtml = fs.readFileSync(distIndexPath, 'utf-8');
     app.use(
       express.static(distPath, {
         index: false,
@@ -736,9 +1030,8 @@ async function startServer() {
     );
     app.get('*', (req, res) => {
       const origin = resolveRequestOrigin(req);
-      const rawHtml = fs.readFileSync(distIndexPath, 'utf-8');
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      res.send(injectShareMetaUrls(rawHtml, origin, req.path));
+      res.send(injectShareMetaUrls(cachedIndexHtml, origin, req.path));
     });
   }
 

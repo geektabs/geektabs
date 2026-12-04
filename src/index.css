@@ -266,8 +266,8 @@
 .dark .settings-nav-active-btn * {
   color: #ffffff !important;
   stroke: #ffffff !important;
-  background-color: #6143f7 !important;
-  border-color: #6143f7 !important;
+  background-color: var(--color-indigo-500, #6366f1) !important;
+  border-color: var(--color-indigo-500, #6366f1) !important;
   box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35) !important;
 }
 
@@ -576,7 +576,7 @@
 
 .speedtest-center-circle .text-indigo-400,
 .card-style-white .speedtest-center-circle .text-indigo-400 {
-  color: #6143f7 !important;
+  color: var(--color-indigo-400, #818cf8) !important;
 }
 
 .speedtest-center-circle .text-neutral-400,
@@ -609,8 +609,8 @@
 
 .photo-mode.card-style-white button.border-dashed:hover {
   background-color: #f4f4f5 !important;
-  border-color: #3b82f6 !important;
-  color: #3b82f6 !important;
+  border-color: var(--color-indigo-500, #6366f1) !important;
+  color: var(--color-indigo-500, #6366f1) !important;
 }
 
 .photo-mode.card-style-white button.border-dashed * {
@@ -669,13 +669,13 @@
 
 [data-bg-light="true"]:not(.card-style-dark-glass):not([data-card-bg-mode="dark-glass"]) .todolist-tab-container .todo-sidebar nav button:not(.bg-sky-500\/15):not(.bg-\[\#4f46e5\]\/15),
 .light:not(.card-style-dark-glass):not([data-card-bg-mode="dark-glass"]) .todolist-tab-container .todo-sidebar nav button:not(.bg-sky-500\/15):not(.bg-\[\#4f46e5\]\/15) {
-  color: #6143f7 !important;
+  color: var(--color-indigo-500, #6366f1) !important;
 }
 
 [data-bg-light="true"]:not(.card-style-dark-glass):not([data-card-bg-mode="dark-glass"]) .todolist-tab-container .todo-sidebar nav button:not(.bg-sky-500\/15):not(.bg-\[\#4f46e5\]\/15):hover,
 .light:not(.card-style-dark-glass):not([data-card-bg-mode="dark-glass"]) .todolist-tab-container .todo-sidebar nav button:not(.bg-sky-500\/15):not(.bg-\[\#4f46e5\]\/15):hover {
   background-color: #e2e8f0 !important;
-  color: #4f32e6 !important;
+  color: var(--color-indigo-600, #4f46e5) !important;
 }
 
 /* 3. NOTES: Sections Panel and Pages Panel */
@@ -710,13 +710,13 @@
 
 [data-bg-light="true"] .notes-tab-container .notes-sections-panel [class*="group"]:not(.bg-indigo-500\/15),
 .light .notes-tab-container .notes-sections-panel [class*="group"]:not(.bg-indigo-500\/15) {
-  color: #6143f7 !important;
+  color: var(--color-indigo-500, #6366f1) !important;
 }
 
 [data-bg-light="true"] .notes-tab-container .notes-sections-panel [class*="group"]:not(.bg-indigo-500\/15):hover,
 .light .notes-tab-container .notes-sections-panel [class*="group"]:not(.bg-indigo-500\/15):hover {
   background-color: #e2e8f0 !important;
-  color: #4f32e6 !important;
+  color: var(--color-indigo-600, #4f46e5) !important;
 }
 
 [data-bg-light="true"] .notes-tab-container .notes-pages-panel,
@@ -739,7 +739,7 @@
   background-color: #ffffff !important;
   background: #ffffff !important;
   border: 1px solid #e2e8f0 !important;
-  color: #6143f7 !important;
+  color: var(--color-indigo-500, #6366f1) !important;
 }
 
 
@@ -905,8 +905,8 @@ h4.browser-guide-subheading,
 [data-bg-light="true"] .GeekTabs-card .browser-steps-list *,
 [data-bg-light="true"] .GeekTabs-card .browser-steps-list li,
 [data-bg-light="true"] .GeekTabs-card .browser-steps-list li span {
-  color: #6143f7 !important;
-  -webkit-text-fill-color: #6143f7 !important;
+  color: var(--color-indigo-500, #6366f1) !important;
+  -webkit-text-fill-color: var(--color-indigo-500, #6366f1) !important;
   text-shadow: none !important;
   filter: none !important;
   -webkit-font-smoothing: antialiased !important;
@@ -995,23 +995,51 @@ button.custom-hex-apply-btn svg,
 
 /* HOME PAGE: Welcome greeting & Clock display */
 .welcome-greeting-display,
-.clock-time-display,
-.clock-date-display,
 [data-tab="home"] .welcome-greeting-display,
-[data-tab="home"] .clock-time-display,
-[data-tab="home"] .clock-date-display,
-[data-active-tab="home"] .welcome-greeting-display,
-[data-active-tab="home"] .clock-time-display,
-[data-active-tab="home"] .clock-date-display {
+[data-active-tab="home"] .welcome-greeting-display {
   background: none !important;
   -webkit-background-clip: unset !important;
   background-clip: unset !important;
-  -webkit-text-fill-color: #6143f7 !important;
-  color: #6143f7 !important;
+  -webkit-text-fill-color: var(--color-indigo-500, #6366f1) !important;
+  color: var(--color-indigo-500, #6366f1) !important;
   opacity: 1 !important;
   text-shadow: none !important;
 }
 
+.clock-time-display,
+[data-tab="home"] .clock-time-display,
+[data-active-tab="home"] .clock-time-display {
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  background-clip: unset !important;
+  -webkit-text-fill-color: #0f172a !important;
+  color: #0f172a !important;
+  font-variant-numeric: tabular-nums;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+
+.clock-date-display,
+[data-tab="home"] .clock-date-display,
+[data-active-tab="home"] .clock-date-display {
+  background: none !important;
+  -webkit-background-clip: unset !important;
+  background-clip: unset !important;
+  -webkit-text-fill-color: #475569 !important;
+  color: #475569 !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+
+[data-dark-mode="true"]:not([data-has-custom-text="true"]) .welcome-greeting-display,
+[data-dark-mode="true"]:not([data-has-custom-text="true"]) .clock-time-display,
+[data-dark-mode="true"]:not([data-has-custom-text="true"]) .clock-date-display,
+.dark:not([data-has-custom-text="true"]) .welcome-greeting-display,
+.dark:not([data-has-custom-text="true"]) .clock-time-display,
+.dark:not([data-has-custom-text="true"]) .clock-date-display,
+.photo-mode:not([data-has-custom-text="true"]) .welcome-greeting-display,
+.photo-mode:not([data-has-custom-text="true"]) .clock-time-display,
+.photo-mode:not([data-has-custom-text="true"]) .clock-date-display,
 [data-default-earth-bg="true"]:not([data-has-custom-text="true"]) .welcome-greeting-display,
 [data-default-earth-bg="true"]:not([data-has-custom-text="true"]) .clock-time-display,
 [data-default-earth-bg="true"]:not([data-has-custom-text="true"]) .clock-date-display,
@@ -1020,7 +1048,7 @@ button.custom-hex-apply-btn svg,
 [data-default-earth-bg="true"]:not([data-has-custom-text="true"]) [data-tab="home"] .clock-date-display {
   -webkit-text-fill-color: #ffffff !important;
   color: #ffffff !important;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45) !important;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.48) !important;
 }
 
 [data-has-custom-text="true"] .welcome-greeting-display,
@@ -1076,10 +1104,10 @@ button.custom-hex-apply-btn svg,
   background: none !important;
   -webkit-background-clip: initial !important;
   background-clip: initial !important;
-  color: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
   opacity: 1 !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
   text-shadow: none !important;
 }
 
@@ -1092,8 +1120,8 @@ button.custom-hex-apply-btn svg,
 
 [data-default-white-bg="true"] [data-tab="home"] .footer-copyright-text,
 [data-default-white-bg="true"][data-active-tab="home"] footer p {
-  color: #6143f7 !important;
-  -webkit-text-fill-color: #6143f7 !important;
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
   text-shadow: none !important;
 }
 
@@ -1447,9 +1475,9 @@ button.todolist-cancel-btn span,
 [data-card-bg-mode="white"] .speedtest-tab-card div.GeekTabs-card,
 .card-style-white .bookmark-webcard,
 [data-card-bg-mode="white"] .bookmark-webcard {
-  border: 1.5px solid rgba(0, 0, 0, 0.08) !important;
-  border-color: rgba(0, 0, 0, 0.08) !important;
-  box-shadow: 0 4px 20px -2px rgba(60, 64, 67, 0.08), 0 2px 6px -1px rgba(60, 64, 67, 0.04) !important;
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+  border-color: rgba(15, 23, 42, 0.10) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03) !important;
 }
 
 .card-style-white .weather-subcard,
@@ -1471,37 +1499,37 @@ button.todolist-cancel-btn span,
   border-color: rgba(99, 102, 241, 0.35) !important;
 }
 
-.card-style-white .bookmark-cat-pill:not(.bg-indigo-500),
-[data-card-bg-mode="white"] .bookmark-cat-pill:not(.bg-indigo-500),
+.card-style-white .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]),
+[data-card-bg-mode="white"] .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]),
 .card-style-white .bookmark-add-cat-btn,
 [data-card-bg-mode="white"] .bookmark-add-cat-btn {
   background: #ffffff !important;
   background-color: #ffffff !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid rgba(0, 0, 0, 0.12) !important;
-  color: #000000 !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+  color: #0f172a !important;
   opacity: 1 !important;
 }
 
-.card-style-white .bookmark-cat-pill:not(.bg-indigo-500):hover,
-[data-card-bg-mode="white"] .bookmark-cat-pill:not(.bg-indigo-500):hover,
+.card-style-white .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]):hover,
+[data-card-bg-mode="white"] .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]):hover,
 .card-style-white .bookmark-add-cat-btn:hover,
 [data-card-bg-mode="white"] .bookmark-add-cat-btn:hover {
   background: #f1f5f9 !important;
   background-color: #f1f5f9 !important;
-  border-color: rgba(99, 102, 241, 0.35) !important;
+  border-color: rgba(99, 102, 241, 0.45) !important;
 }
 
-.card-style-white .bookmark-cat-pill:not(.bg-indigo-500) *,
-[data-card-bg-mode="white"] .bookmark-cat-pill:not(.bg-indigo-500) *,
+.card-style-white .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]) *,
+[data-card-bg-mode="white"] .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]) *,
 .card-style-white .bookmark-add-cat-btn *,
 [data-card-bg-mode="white"] .bookmark-add-cat-btn *,
 .card-style-white .bookmark-add-cat-btn svg,
 [data-card-bg-mode="white"] .bookmark-add-cat-btn svg {
-  color: #000000 !important;
-  stroke: #000000 !important;
-  -webkit-text-fill-color: #000000 !important;
+  color: #0f172a !important;
+  stroke: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
 }
 
 /* Light Card Mode: Primary text black (#000000) & zero white card text */
@@ -1565,7 +1593,7 @@ button.todolist-cancel-btn span,
 .card-style-white .calendar-container .opacity-40,
 .card-style-white .calendar-container .opacity-50,
 .card-style-white .calendar-container .opacity-60,
-.card-style-white .calendar-container span:not([class*="bg-"]):not(.cal-today-text):not(.cal-holiday-dot):not([class*="text-[#6143f7]"]),
+.card-style-white .calendar-container span:not([class*="bg-"]):not(.cal-today-text):not(.cal-holiday-dot):not([class*="text-indigo-"]):not([class*="text-[#6143f7]"]),
 [data-card-bg-mode="white"] .calendar-container h2,
 [data-card-bg-mode="white"] .calendar-container h3,
 [data-card-bg-mode="white"] .calendar-container p,
@@ -1576,7 +1604,7 @@ button.todolist-cancel-btn span,
 [data-card-bg-mode="white"] .calendar-container .world-clock-card *,
 [data-card-bg-mode="white"] .calendar-container .world-dates-select,
 [data-card-bg-mode="white"] .calendar-container .world-dates-diff-pill *,
-[data-card-bg-mode="white"] .calendar-container span:not([class*="bg-"]):not(.cal-today-text):not(.cal-holiday-dot):not([class*="text-[#6143f7]"]),
+[data-card-bg-mode="white"] .calendar-container span:not([class*="bg-"]):not(.cal-today-text):not(.cal-holiday-dot):not([class*="text-indigo-"]):not([class*="text-[#6143f7]"]),
 .card-style-white .calculator-tab-card p,
 .card-style-white .calculator-tab-card h3,
 .card-style-white .calculator-tab-card .calculator-display-main,
@@ -1705,7 +1733,7 @@ button.todolist-cancel-btn span,
 
 .card-style-white .calendar-container .calendar-day-btn.cal-selected-tile,
 [data-card-bg-mode="white"] .calendar-container .calendar-day-btn.cal-selected-tile {
-  box-shadow: inset 0 0 0 2px #6143f7 !important;
+  box-shadow: inset 0 0 0 2px var(--color-indigo-500, #6366f1) !important;
 }
 
 .card-style-white .calendar-container .world-clock-card,
@@ -1720,15 +1748,15 @@ button.todolist-cancel-btn span,
 [data-card-bg-mode="white"] .calendar-container .bg-black\/5,
 .card-style-white .calendar-container .bg-black\/\[0\.04\],
 [data-card-bg-mode="white"] .calendar-container .bg-black\/\[0\.04\] {
-  background: #f3f5fa !important;
-  background-color: #f3f5fa !important;
-  border-color: rgba(0, 0, 0, 0.08) !important;
+  background: #f8fafc !important;
+  background-color: #f8fafc !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
 }
 
 .card-style-white .calendar-container .cal-today-circle,
 [data-card-bg-mode="white"] .calendar-container .cal-today-circle {
-  background: #6143f7 !important;
-  background-color: #6143f7 !important;
+  background: var(--color-indigo-500, #6366f1) !important;
+  background-color: var(--color-indigo-500, #6366f1) !important;
   color: #ffffff !important;
 }
 
@@ -1992,36 +2020,36 @@ button.todolist-cancel-btn span,
   border-color: rgba(129, 140, 248, 0.45) !important;
 }
 
-.card-style-dark .bookmark-cat-pill:not(.bg-indigo-500),
-[data-card-bg-mode="dark"] .bookmark-cat-pill:not(.bg-indigo-500),
+.card-style-dark .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]),
+[data-card-bg-mode="dark"] .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]),
 .card-style-dark .bookmark-add-cat-btn,
 [data-card-bg-mode="dark"] .bookmark-add-cat-btn {
-  background: #000000 !important;
-  background-color: #000000 !important;
+  background: #1e212b !important;
+  background-color: #1e212b !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #f8fafc !important;
   opacity: 1 !important;
 }
 
-.card-style-dark .bookmark-cat-pill:not(.bg-indigo-500):hover,
-[data-card-bg-mode="dark"] .bookmark-cat-pill:not(.bg-indigo-500):hover,
+.card-style-dark .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]):hover,
+[data-card-bg-mode="dark"] .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]):hover,
 .card-style-dark .bookmark-add-cat-btn:hover,
 [data-card-bg-mode="dark"] .bookmark-add-cat-btn:hover {
-  background: #18181b !important;
-  border-color: rgba(255, 255, 255, 0.35) !important;
+  background: #252936 !important;
+  border-color: rgba(129, 140, 248, 0.45) !important;
 }
 
-.card-style-dark .bookmark-cat-pill:not(.bg-indigo-500) *,
-[data-card-bg-mode="dark"] .bookmark-cat-pill:not(.bg-indigo-500) *,
+.card-style-dark .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]) *,
+[data-card-bg-mode="dark"] .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]) *,
 .card-style-dark .bookmark-add-cat-btn *,
 [data-card-bg-mode="dark"] .bookmark-add-cat-btn *,
 .card-style-dark .bookmark-add-cat-btn svg,
 [data-card-bg-mode="dark"] .bookmark-add-cat-btn svg {
-  color: #ffffff !important;
-  stroke: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
+  color: #f8fafc !important;
+  stroke: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
 }
 
 .card-style-dark .daily-card-icon-badge,
@@ -2109,7 +2137,7 @@ button.todolist-cancel-btn span,
 .card-style-dark .calendar-container .opacity-40,
 .card-style-dark .calendar-container .opacity-50,
 .card-style-dark .calendar-container .opacity-60,
-.card-style-dark .calendar-container span:not([class*="bg-"]):not(.cal-holiday-dot):not([class*="text-[#6143f7]"]),
+.card-style-dark .calendar-container span:not([class*="bg-"]):not(.cal-holiday-dot):not([class*="text-indigo-"]):not([class*="text-[#6143f7]"]),
 [data-card-bg-mode="dark"] .calendar-container h2,
 [data-card-bg-mode="dark"] .calendar-container h3,
 [data-card-bg-mode="dark"] .calendar-container p,
@@ -2122,7 +2150,7 @@ button.todolist-cancel-btn span,
 [data-card-bg-mode="dark"] .calendar-container .world-dates-diff-pill *,
 [data-card-bg-mode="dark"] .calendar-container .calendar-today-btn,
 [data-card-bg-mode="dark"] .calendar-container .text-black,
-[data-card-bg-mode="dark"] .calendar-container span:not([class*="bg-"]):not(.cal-holiday-dot):not([class*="text-[#6143f7]"]),
+[data-card-bg-mode="dark"] .calendar-container span:not([class*="bg-"]):not(.cal-holiday-dot):not([class*="text-indigo-"]):not([class*="text-[#6143f7]"]),
 .card-style-dark .calculator-tab-card p,
 .card-style-dark .calculator-tab-card h3,
 .card-style-dark .calculator-tab-card .calculator-display-main,
@@ -2235,7 +2263,7 @@ button.todolist-cancel-btn span,
 
 .card-style-dark .calendar-container .calendar-day-btn.cal-selected-tile,
 [data-card-bg-mode="dark"] .calendar-container .calendar-day-btn.cal-selected-tile {
-  box-shadow: inset 0 0 0 2px #6143f7 !important;
+  box-shadow: inset 0 0 0 2px var(--color-indigo-500, #6366f1) !important;
 }
 
 .card-style-dark .calendar-container .world-clock-card,
@@ -2250,15 +2278,15 @@ button.todolist-cancel-btn span,
 [data-card-bg-mode="dark"] .calendar-container .bg-black\/5,
 .card-style-dark .calendar-container .bg-black\/\[0\.04\],
 [data-card-bg-mode="dark"] .calendar-container .bg-black\/\[0\.04\] {
-  background: #141418 !important;
-  background-color: #141418 !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  background: #1e212b !important;
+  background-color: #1e212b !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 .card-style-dark .calendar-container .cal-today-circle,
 [data-card-bg-mode="dark"] .calendar-container .cal-today-circle {
-  background: #6143f7 !important;
-  background-color: #6143f7 !important;
+  background: var(--color-indigo-500, #6366f1) !important;
+  background-color: var(--color-indigo-500, #6366f1) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
@@ -2271,10 +2299,10 @@ button.todolist-cancel-btn span,
 
 .card-style-dark .calendar-container .calendar-nav-arrow,
 [data-card-bg-mode="dark"] .calendar-container .calendar-nav-arrow {
-  background: #141418 !important;
-  background-color: #141418 !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  border-radius: 9999px !important;
+  background: #1e212b !important;
+  background-color: #1e212b !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 0.5rem !important;
   color: #ffffff !important;
   stroke: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
@@ -2282,23 +2310,23 @@ button.todolist-cancel-btn span,
 
 .card-style-dark .calendar-container .calendar-nav-arrow:hover,
 [data-card-bg-mode="dark"] .calendar-container .calendar-nav-arrow:hover {
-  background: #222229 !important;
+  background: #252936 !important;
 }
 
 .card-style-dark .calendar-container .world-clock-card svg,
 .card-style-dark .calendar-container .calendar-header-logo-icon,
 [data-card-bg-mode="dark"] .calendar-container .world-clock-card svg,
 [data-card-bg-mode="dark"] .calendar-container .calendar-header-logo-icon {
-  color: #a5b4fc !important;
-  stroke: #a5b4fc !important;
+  color: var(--color-indigo-400, #818cf8) !important;
+  stroke: var(--color-indigo-400, #818cf8) !important;
 }
 
 .card-style-dark .calendar-container .world-dates-logo,
 .card-style-dark .calendar-container .calendar-empty-icon,
 [data-card-bg-mode="dark"] .calendar-container .world-dates-logo,
 [data-card-bg-mode="dark"] .calendar-container .calendar-empty-icon {
-  color: #6143f7 !important;
-  stroke: #6143f7 !important;
+  color: var(--color-indigo-400, #818cf8) !important;
+  stroke: var(--color-indigo-400, #818cf8) !important;
 }
 
 .card-style-dark .calendar-container .calendar-nav-arrow svg,
@@ -2499,8 +2527,8 @@ button.todolist-cancel-btn span,
 
 [data-glass-bg="dark"].card-style-dark-glass .weather-subcard,
 [data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .weather-subcard,
-[data-glass-bg="dark"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500),
-[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .bookmark-cat-pill:not(.bg-indigo-500),
+[data-glass-bg="dark"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]),
+[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]),
 [data-glass-bg="dark"].card-style-dark-glass .bookmark-add-cat-btn,
 [data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .bookmark-add-cat-btn,
 [data-glass-bg="dark"].card-style-dark-glass .calendar-container .calendar-day-btn,
@@ -2517,14 +2545,28 @@ button.todolist-cancel-btn span,
 [data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .calendar-container .calendar-nav-arrow,
 [data-glass-bg="dark"].card-style-dark-glass .calculator-tab-card .calculator-btn:not(.calculator-equals-btn),
 [data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .calculator-tab-card .calculator-btn:not(.calculator-equals-btn),
-[data-glass-bg="dark"].card-style-dark-glass .ipaddress-tab-card button:not(.bg-indigo-500),
-[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .ipaddress-tab-card button:not(.bg-indigo-500),
+[data-glass-bg="dark"].card-style-dark-glass .ipaddress-tab-card button:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]),
+[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .ipaddress-tab-card button:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]),
 [data-glass-bg="dark"].card-style-dark-glass .ipaddress-tab-card .ipaddress-badge-secured,
 [data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .ipaddress-tab-card .ipaddress-badge-secured,
 [data-glass-bg="dark"].card-style-dark-glass .ipaddress-tab-card .bg-black\/5,
 [data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .ipaddress-tab-card .bg-black\/5,
 [data-glass-bg="dark"].card-style-dark-glass .speedtest-tab-card .bg-black\/5,
-[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .speedtest-tab-card .bg-black\/5 {
+[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .speedtest-tab-card .bg-black\/5,
+[data-glass-bg="dark"].card-style-dark-glass .tool-guide-subpanel,
+[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .tool-guide-subpanel,
+[data-glass-bg="dark"].card-style-dark-glass .ipaddress-tab-card .ipaddress-subpanel,
+[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .ipaddress-tab-card .ipaddress-subpanel,
+[data-glass-bg="dark"].card-style-dark-glass .ipaddress-tab-card .ipaddress-copy-btn,
+[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .ipaddress-tab-card .ipaddress-copy-btn,
+[data-glass-bg="dark"].card-style-dark-glass .ipaddress-tab-card .ipaddress-btn-reidentify,
+[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .ipaddress-tab-card .ipaddress-btn-reidentify,
+[data-glass-bg="dark"].card-style-dark-glass .speedtest-tab-card .speedtest-subpanel,
+[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .speedtest-tab-card .speedtest-subpanel,
+[data-glass-bg="dark"].card-style-dark-glass .speedtest-tab-card .nqs-rate-card,
+[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .speedtest-tab-card .nqs-rate-card,
+[data-glass-bg="dark"].card-style-dark-glass .speedtest-tab-card .nqs-details-card,
+[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .speedtest-tab-card .nqs-details-card {
   background: rgba(255, 255, 255, 0.14) !important;
   background-color: rgba(255, 255, 255, 0.14) !important;
   backdrop-filter: blur(18px) saturate(170%) !important;
@@ -2534,22 +2576,9 @@ button.todolist-cancel-btn span,
   opacity: 1 !important;
 }
 
-[data-glass-bg="dark"].card-style-dark-glass .speedtest-tab-card .nqs-rate-card,
-[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .speedtest-tab-card .nqs-rate-card,
-[data-glass-bg="dark"].card-style-dark-glass .speedtest-tab-card .nqs-details-card,
-[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .speedtest-tab-card .nqs-details-card {
-  background: linear-gradient(145deg, rgba(147, 197, 253, 0.30) 0%, rgba(96, 165, 250, 0.18) 52%, rgba(56, 189, 248, 0.14) 100%) !important;
-  background-color: rgba(125, 190, 255, 0.20) !important;
-  backdrop-filter: blur(22px) saturate(185%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
-  border: 1px solid rgba(186, 230, 253, 0.46) !important;
-  box-shadow: inset 0 1.5px 1px rgba(224, 242, 254, 0.50), 0 8px 24px -6px rgba(14, 165, 233, 0.22) !important;
-  opacity: 1 !important;
-}
-
 [data-glass-bg="dark"].card-style-dark-glass .weather-subcard:hover,
 [data-glass-bg="dark"].card-style-dark-glass .bookmark-webcard:hover,
-[data-glass-bg="dark"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500):hover,
+[data-glass-bg="dark"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]):hover,
 [data-glass-bg="dark"].card-style-dark-glass .bookmark-add-cat-btn:hover,
 [data-glass-bg="dark"].card-style-dark-glass .calendar-container .calendar-day-btn:hover {
   background: rgba(255, 255, 255, 0.24) !important;
@@ -2558,7 +2587,7 @@ button.todolist-cancel-btn span,
 
 [data-glass-bg="dark"].card-style-dark-glass .calendar-container .calendar-day-btn.cal-selected-tile,
 [data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .calendar-container .calendar-day-btn.cal-selected-tile {
-  box-shadow: inset 0 0 0 2px #6143f7 !important;
+  box-shadow: inset 0 0 0 2px var(--color-indigo-500, #6366f1) !important;
 }
 
 .card-style-dark-glass .calendar-container .calendar-day-btn.opacity-55 {
@@ -2596,8 +2625,8 @@ button.todolist-cancel-btn span,
 [data-glass-bg="dark"].card-style-dark-glass .bookmark-webcard .bookmark-link-title,
 [data-glass-bg="dark"].card-style-dark-glass .bookmark-webcard p,
 [data-glass-bg="dark"].card-style-dark-glass .bookmark-webcard span,
-[data-glass-bg="dark"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500),
-[data-glass-bg="dark"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500) *,
+[data-glass-bg="dark"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]),
+[data-glass-bg="dark"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]) *,
 [data-glass-bg="dark"].card-style-dark-glass .bookmark-add-cat-btn,
 [data-glass-bg="dark"].card-style-dark-glass .bookmark-add-cat-btn *,
 [data-glass-bg="dark"].card-style-dark-glass .calendar-container h2,
@@ -2614,7 +2643,7 @@ button.todolist-cancel-btn span,
 [data-glass-bg="dark"].card-style-dark-glass .calendar-container .opacity-40,
 [data-glass-bg="dark"].card-style-dark-glass .calendar-container .opacity-50,
 [data-glass-bg="dark"].card-style-dark-glass .calendar-container .opacity-60,
-[data-glass-bg="dark"].card-style-dark-glass .calendar-container span:not([class*="bg-"]):not(.cal-holiday-dot):not([class*="text-[#6143f7]"]),
+[data-glass-bg="dark"].card-style-dark-glass .calendar-container span:not([class*="bg-"]):not(.cal-holiday-dot):not([class*="text-indigo-"]):not([class*="text-[#6143f7]"]),
 [data-glass-bg="dark"].card-style-dark-glass .calculator-tab-card p,
 [data-glass-bg="dark"].card-style-dark-glass .calculator-tab-card h3,
 [data-glass-bg="dark"].card-style-dark-glass .calculator-tab-card .calculator-display-main,
@@ -2635,7 +2664,7 @@ button.todolist-cancel-btn span,
 [data-glass-bg="dark"].card-style-dark-glass .ipaddress-tab-card .opacity-70,
 [data-glass-bg="dark"].card-style-dark-glass .ipaddress-tab-card .font-mono:not(.text-indigo-500):not(.text-purple-500):not(.text-green-500):not(.text-orange-500):not([class*="bg-"]),
 [data-glass-bg="dark"].card-style-dark-glass .ipaddress-tab-card span:not(.text-indigo-500):not(.text-purple-500):not(.text-green-500):not(.text-emerald-500):not(.text-orange-500):not(.text-blue-500):not([class*="bg-"]),
-[data-glass-bg="dark"].card-style-dark-glass .ipaddress-tab-card button:not(.bg-indigo-500),
+[data-glass-bg="dark"].card-style-dark-glass .ipaddress-tab-card button:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]),
 [data-glass-bg="dark"].card-style-dark-glass .ipaddress-tab-card .ipaddress-badge-secured,
 [data-glass-bg="dark"].card-style-dark-glass .speedtest-tab-card h1,
 [data-glass-bg="dark"].card-style-dark-glass .speedtest-tab-card h3,
@@ -2683,8 +2712,8 @@ button.todolist-cancel-btn span,
 
 [data-glass-bg="dark"].card-style-dark-glass .calendar-container .world-dates-logo,
 [data-glass-bg="dark"].card-style-dark-glass .calendar-container .calendar-empty-icon {
-  color: #6143f7 !important;
-  stroke: #6143f7 !important;
+  color: var(--color-indigo-400, #818cf8) !important;
+  stroke: var(--color-indigo-400, #818cf8) !important;
 }
 
 [data-glass-bg="dark"].card-style-dark-glass .ipaddress-tab-card .border-b,
@@ -2771,8 +2800,8 @@ button.todolist-cancel-btn span,
 
 [data-glass-bg="light"].card-style-dark-glass .weather-subcard,
 [data-glass-bg="light"][data-card-bg-mode="dark-glass"] .weather-subcard,
-[data-glass-bg="light"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500),
-[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .bookmark-cat-pill:not(.bg-indigo-500),
+[data-glass-bg="light"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]),
+[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]),
 [data-glass-bg="light"].card-style-dark-glass .bookmark-add-cat-btn,
 [data-glass-bg="light"][data-card-bg-mode="dark-glass"] .bookmark-add-cat-btn,
 [data-glass-bg="light"].card-style-dark-glass .calendar-container .calendar-day-btn,
@@ -2789,14 +2818,28 @@ button.todolist-cancel-btn span,
 [data-glass-bg="light"][data-card-bg-mode="dark-glass"] .calendar-container .calendar-nav-arrow,
 [data-glass-bg="light"].card-style-dark-glass .calculator-tab-card .calculator-btn:not(.calculator-equals-btn),
 [data-glass-bg="light"][data-card-bg-mode="dark-glass"] .calculator-tab-card .calculator-btn:not(.calculator-equals-btn),
-[data-glass-bg="light"].card-style-dark-glass .ipaddress-tab-card button:not(.bg-indigo-500),
-[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .ipaddress-tab-card button:not(.bg-indigo-500),
+[data-glass-bg="light"].card-style-dark-glass .ipaddress-tab-card button:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]),
+[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .ipaddress-tab-card button:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]),
 [data-glass-bg="light"].card-style-dark-glass .ipaddress-tab-card .ipaddress-badge-secured,
 [data-glass-bg="light"][data-card-bg-mode="dark-glass"] .ipaddress-tab-card .ipaddress-badge-secured,
 [data-glass-bg="light"].card-style-dark-glass .ipaddress-tab-card .bg-black\/5,
 [data-glass-bg="light"][data-card-bg-mode="dark-glass"] .ipaddress-tab-card .bg-black\/5,
 [data-glass-bg="light"].card-style-dark-glass .speedtest-tab-card .bg-black\/5,
-[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .speedtest-tab-card .bg-black\/5 {
+[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .speedtest-tab-card .bg-black\/5,
+[data-glass-bg="light"].card-style-dark-glass .tool-guide-subpanel,
+[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .tool-guide-subpanel,
+[data-glass-bg="light"].card-style-dark-glass .ipaddress-tab-card .ipaddress-subpanel,
+[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .ipaddress-tab-card .ipaddress-subpanel,
+[data-glass-bg="light"].card-style-dark-glass .ipaddress-tab-card .ipaddress-copy-btn,
+[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .ipaddress-tab-card .ipaddress-copy-btn,
+[data-glass-bg="light"].card-style-dark-glass .ipaddress-tab-card .ipaddress-btn-reidentify,
+[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .ipaddress-tab-card .ipaddress-btn-reidentify,
+[data-glass-bg="light"].card-style-dark-glass .speedtest-tab-card .speedtest-subpanel,
+[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .speedtest-tab-card .speedtest-subpanel,
+[data-glass-bg="light"].card-style-dark-glass .speedtest-tab-card .nqs-rate-card,
+[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .speedtest-tab-card .nqs-rate-card,
+[data-glass-bg="light"].card-style-dark-glass .speedtest-tab-card .nqs-details-card,
+[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .speedtest-tab-card .nqs-details-card {
   background: rgba(255, 255, 255, 0.42) !important;
   background-color: rgba(255, 255, 255, 0.42) !important;
   backdrop-filter: blur(18px) saturate(175%) !important;
@@ -2806,32 +2849,19 @@ button.todolist-cancel-btn span,
   opacity: 1 !important;
 }
 
-[data-glass-bg="light"].card-style-dark-glass .speedtest-tab-card .nqs-rate-card,
-[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .speedtest-tab-card .nqs-rate-card,
-[data-glass-bg="light"].card-style-dark-glass .speedtest-tab-card .nqs-details-card,
-[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .speedtest-tab-card .nqs-details-card {
-  background: linear-gradient(145deg, rgba(219, 234, 254, 0.66) 0%, rgba(186, 230, 253, 0.48) 55%, rgba(224, 242, 254, 0.58) 100%) !important;
-  background-color: rgba(191, 219, 254, 0.54) !important;
-  backdrop-filter: blur(22px) saturate(185%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
-  border: 1px solid rgba(147, 197, 253, 0.72) !important;
-  box-shadow: inset 0 1.5px 1.5px rgba(255, 255, 255, 0.88), 0 8px 22px -6px rgba(59, 130, 246, 0.16) !important;
-  opacity: 1 !important;
-}
-
 [data-glass-bg="light"].card-style-dark-glass .weather-subcard:hover,
 [data-glass-bg="light"].card-style-dark-glass .bookmark-webcard:hover,
-[data-glass-bg="light"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500):hover,
+[data-glass-bg="light"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]):hover,
 [data-glass-bg="light"].card-style-dark-glass .bookmark-add-cat-btn:hover,
 [data-glass-bg="light"].card-style-dark-glass .calendar-container .calendar-day-btn:hover {
   background: rgba(255, 255, 255, 0.68) !important;
-  border-color: rgba(99, 102, 241, 0.35) !important;
+  border-color: rgba(99, 102, 241, 0.45) !important;
 }
 
 .card-style-dark-glass .calendar-container .cal-today-circle,
 [data-card-bg-mode="dark-glass"] .calendar-container .cal-today-circle {
-  background: #6143f7 !important;
-  background-color: #6143f7 !important;
+  background: var(--color-indigo-500, #6366f1) !important;
+  background-color: var(--color-indigo-500, #6366f1) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
@@ -2844,7 +2874,7 @@ button.todolist-cancel-btn span,
 
 .card-style-dark-glass .calendar-container .calendar-day-btn.cal-selected-tile,
 [data-card-bg-mode="dark-glass"] .calendar-container .calendar-day-btn.cal-selected-tile {
-  box-shadow: inset 0 0 0 2px #6143f7 !important;
+  box-shadow: inset 0 0 0 2px var(--color-indigo-500, #6366f1) !important;
 }
 
 [data-glass-bg="light"].card-style-dark-glass .daily-card-icon-badge {
@@ -2875,8 +2905,8 @@ button.todolist-cancel-btn span,
 [data-glass-bg="light"].card-style-dark-glass .bookmark-webcard .bookmark-link-title,
 [data-glass-bg="light"].card-style-dark-glass .bookmark-webcard p,
 [data-glass-bg="light"].card-style-dark-glass .bookmark-webcard span,
-[data-glass-bg="light"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500),
-[data-glass-bg="light"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500) *,
+[data-glass-bg="light"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]),
+[data-glass-bg="light"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]) *,
 [data-glass-bg="light"].card-style-dark-glass .bookmark-add-cat-btn,
 [data-glass-bg="light"].card-style-dark-glass .bookmark-add-cat-btn *,
 [data-glass-bg="light"].card-style-dark-glass .calendar-container h2,
@@ -2893,7 +2923,7 @@ button.todolist-cancel-btn span,
 [data-glass-bg="light"].card-style-dark-glass .calendar-container .opacity-40,
 [data-glass-bg="light"].card-style-dark-glass .calendar-container .opacity-50,
 [data-glass-bg="light"].card-style-dark-glass .calendar-container .opacity-60,
-[data-glass-bg="light"].card-style-dark-glass .calendar-container span:not([class*="bg-"]):not(.cal-today-text):not(.cal-holiday-dot):not([class*="text-[#6143f7]"]),
+[data-glass-bg="light"].card-style-dark-glass .calendar-container span:not([class*="bg-"]):not(.cal-today-text):not(.cal-holiday-dot):not([class*="text-indigo-"]):not([class*="text-[#6143f7]"]),
 [data-glass-bg="light"].card-style-dark-glass .calendar-container .calendar-nav-arrow,
 [data-glass-bg="light"].card-style-dark-glass .calculator-tab-card p,
 [data-glass-bg="light"].card-style-dark-glass .calculator-tab-card h3,
@@ -3405,7 +3435,7 @@ button.todolist-cancel-btn span,
 
 .settings-tab-card > div:last-child .settings-dropdown-menu button.settings-option-selected,
 .settings-tab-card > div:last-child .settings-dropdown-menu button.settings-option-selected * {
-  background-color: #6143f7 !important;
+  background-color: var(--color-indigo-500, #6366f1) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
@@ -3497,12 +3527,24 @@ button.todolist-cancel-btn span,
 .settings-tab-card > div:last-child .browser-nav-active-btn *,
 .bookmark-cat-pill.bg-indigo-500,
 .bookmark-cat-pill.bg-indigo-500 *,
+.bookmark-cat-pill.bg-\[\#1a73e8\],
+.bookmark-cat-pill.bg-\[\#1a73e8\] *,
 .calendar-container button.bg-indigo-500,
 .calendar-container button.bg-indigo-500 *,
+.calendar-container button.cal-add-event-btn,
+.calendar-container button.cal-add-event-btn *,
 .GeekTabs-card button.bg-indigo-500,
 .GeekTabs-card button.bg-indigo-500 *,
+.GeekTabs-card button.bg-\[\#1a73e8\],
+.GeekTabs-card button.bg-\[\#1a73e8\] *,
+.GeekTabs-card button.official-primary-btn,
+.GeekTabs-card button.official-primary-btn *,
+.GeekTabs-card button.legal-nav-active,
+.GeekTabs-card button.legal-nav-active *,
 .GeekTabs-card button.bg-red-500,
 .GeekTabs-card button.bg-red-500 *,
+.GeekTabs-card button.bg-red-600,
+.GeekTabs-card button.bg-red-600 *,
 .GeekTabs-card .GeekTabs-btn,
 .GeekTabs-card .GeekTabs-btn *,
 .calendar-container .cal-modal-save-btn,
@@ -3599,20 +3641,27 @@ input[type="number"].no-spinner {
 [data-card-bg-mode="white"] .calculator-tab-card .calculator-equals-btn,
 [data-card-bg-mode="dark"] .calculator-tab-card .calculator-equals-btn,
 [data-card-bg-mode="dark-glass"] .calculator-tab-card .calculator-equals-btn {
-  background: #4f46e5 !important;
-  background-color: #4f46e5 !important;
-  border-color: #4f46e5 !important;
+  background: var(--color-indigo-500, #6366f1) !important;
+  background-color: var(--color-indigo-500, #6366f1) !important;
+  border-color: var(--color-indigo-500, #6366f1) !important;
+}
+
+.calculator-tab-card .calculator-equals-btn:hover {
+  background: var(--color-indigo-600, #4f46e5) !important;
+  background-color: var(--color-indigo-600, #4f46e5) !important;
 }
 
 .ipaddress-tab-card .bg-indigo-500,
-.ipaddress-tab-card .bg-indigo-500 * {
-  background-color: #6366f1 !important;
+.ipaddress-tab-card .bg-indigo-500 *,
+.ipaddress-tab-card .bg-\[\#1a73e8\],
+.ipaddress-tab-card .bg-\[\#1a73e8\] * {
+  background-color: var(--color-indigo-500, #6366f1) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   stroke: #ffffff !important;
 }
 
-/* Speed Test: 'START' / 'BEGIN TEST' & 'Run Benchmark' buttons ALWAYS purple-indigo + #ffffff */
+/* Speed Test: 'START' / 'BEGIN TEST' & 'Run Benchmark' buttons match Settings Save button indigo + #ffffff */
 .speedtest-center-circle,
 .speedtest-action-button,
 [data-card-bg-mode="white"] .speedtest-center-circle,
@@ -3621,9 +3670,15 @@ input[type="number"].no-spinner {
 [data-card-bg-mode="dark"] .speedtest-action-button,
 [data-card-bg-mode="dark-glass"] .speedtest-center-circle,
 [data-card-bg-mode="dark-glass"] .speedtest-action-button {
-  background: linear-gradient(to right, #9333ea, #4f46e5) !important;
+  background: var(--color-indigo-500, #6366f1) !important;
+  background-color: var(--color-indigo-500, #6366f1) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
+}
+
+.speedtest-action-button:hover {
+  background: var(--color-indigo-600, #4f46e5) !important;
+  background-color: var(--color-indigo-600, #4f46e5) !important;
 }
 
 .speedtest-center-circle,
@@ -4174,11 +4229,16 @@ input[type="number"].no-spinner {
 [data-card-bg-mode="dark"] .cal-add-modal .cal-modal-save-btn,
 .card-style-dark-glass .cal-add-modal .cal-modal-save-btn,
 [data-card-bg-mode="dark-glass"] .cal-add-modal .cal-modal-save-btn {
-  background: linear-gradient(to top right, #5438dc, #6d4aff) !important;
-  background-color: #5438dc !important;
+  background: var(--color-indigo-500, #6366f1) !important;
+  background-color: var(--color-indigo-500, #6366f1) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  border: none !important;
+  border: 1px solid var(--color-indigo-500, #6366f1) !important;
+}
+
+.cal-add-modal .cal-modal-save-btn:hover {
+  background: var(--color-indigo-600, #4f46e5) !important;
+  background-color: var(--color-indigo-600, #4f46e5) !important;
 }
 
 .card-style-white .cal-add-modal .cal-modal-type-track,
@@ -4261,12 +4321,12 @@ input[type="number"].no-spinner {
   -webkit-text-fill-color: #475569 !important;
 }
 
-/* Speed Test: Network Quality Score purple learn-more link & star icons protected across card styles */
+/* Speed Test: Network Quality Score indigo learn-more link & star icons protected across card styles */
 .speedtest-tab-card .nqs-learn-more,
 [data-card-bg-mode] .speedtest-tab-card .nqs-learn-more,
 [data-glass-bg] .speedtest-tab-card .nqs-learn-more {
-  color: #7c3aed !important;
-  -webkit-text-fill-color: #7c3aed !important;
+  color: var(--color-indigo-500, #6366f1) !important;
+  -webkit-text-fill-color: var(--color-indigo-500, #6366f1) !important;
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
@@ -4274,8 +4334,8 @@ input[type="number"].no-spinner {
 
 .card-style-dark .speedtest-tab-card .nqs-learn-more,
 [data-glass-bg="dark"].card-style-dark-glass .speedtest-tab-card .nqs-learn-more {
-  color: #a855f7 !important;
-  -webkit-text-fill-color: #a855f7 !important;
+  color: var(--color-indigo-400, #818cf8) !important;
+  -webkit-text-fill-color: var(--color-indigo-400, #818cf8) !important;
 }
 
 .speedtest-tab-card .nqs-star,
@@ -4328,24 +4388,19 @@ input[type="number"].no-spinner {
 }
 
 /* -------------------------------------------------------------------------
-   GLASS CARD STYLE: FLAT JELLY CATEGORY MENUS (Bookmarks & Calculator Tabs)
-   Applies exclusively when Glass card style (.card-style-dark-glass /
-   [data-card-bg-mode="dark-glass"]) is active across light & dark wallpapers.
-   Flat translucent jelly capsules with zero 3D keycap bevels or pop-up lift.
+   OFFICIAL CATEGORY MENUS (Bookmarks & Calculator Tabs — Unified Solid Surface)
    ------------------------------------------------------------------------- */
 
-/* Shared flat jelly capsule shape & soft squish physics */
 .card-style-dark-glass .bookmark-cat-pill,
 [data-card-bg-mode="dark-glass"] .bookmark-cat-pill,
 .card-style-dark-glass .bookmark-add-cat-btn,
 [data-card-bg-mode="dark-glass"] .bookmark-add-cat-btn,
 .card-style-dark-glass .calculator-tab-card .calc-category-tab,
 [data-card-bg-mode="dark-glass"] .calculator-tab-card .calc-category-tab {
-  border-radius: 9999px !important;
-  backdrop-filter: blur(18px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
-  box-shadow: none !important;
-  transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.22s ease, background-color 0.22s ease, border-color 0.22s ease, color 0.2s ease !important;
+  border-radius: 0.5rem !important;
+  backdrop-filter: blur(18px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(175%) !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
 }
 
 .card-style-dark-glass .bookmark-cat-pill:hover,
@@ -4354,7 +4409,7 @@ input[type="number"].no-spinner {
 [data-card-bg-mode="dark-glass"] .bookmark-add-cat-btn:hover,
 .card-style-dark-glass .calculator-tab-card .calc-category-tab:hover,
 [data-card-bg-mode="dark-glass"] .calculator-tab-card .calc-category-tab:hover {
-  transform: scale(1.015) !important;
+  transform: none !important;
 }
 
 .card-style-dark-glass .bookmark-cat-pill:active,
@@ -4363,119 +4418,84 @@ input[type="number"].no-spinner {
 [data-card-bg-mode="dark-glass"] .bookmark-add-cat-btn:active,
 .card-style-dark-glass .calculator-tab-card .calc-category-tab:active,
 [data-card-bg-mode="dark-glass"] .calculator-tab-card .calc-category-tab:active {
-  transform: scale(0.96) !important;
+  transform: none !important;
 }
 
-/* Inactive Flat Jelly Capsules — LIGHT Glass Background */
-[data-glass-bg="light"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500),
-[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .bookmark-cat-pill:not(.bg-indigo-500),
+/* Inactive Category Tabs — LIGHT Glass */
+[data-glass-bg="light"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]),
+[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]),
 [data-glass-bg="light"].card-style-dark-glass .bookmark-add-cat-btn,
 [data-glass-bg="light"][data-card-bg-mode="dark-glass"] .bookmark-add-cat-btn,
 [data-glass-bg="light"].card-style-dark-glass .calculator-tab-card .calc-category-tab:not(.calc-mode-tab-active),
 [data-glass-bg="light"][data-card-bg-mode="dark-glass"] .calculator-tab-card .calc-category-tab:not(.calc-mode-tab-active) {
-  background: rgba(255, 255, 255, 0.44) !important;
-  background-color: rgba(255, 255, 255, 0.44) !important;
-  border: 1px solid rgba(255, 255, 255, 0.72) !important;
-  box-shadow: none !important;
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
+  background: rgba(255, 255, 255, 0.48) !important;
+  background-color: rgba(255, 255, 255, 0.48) !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+  color: #334155 !important;
+  -webkit-text-fill-color: #334155 !important;
   opacity: 1 !important;
 }
 
-[data-glass-bg="light"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500):hover,
-[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .bookmark-cat-pill:not(.bg-indigo-500):hover,
+[data-glass-bg="light"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]):hover,
+[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]):hover,
 [data-glass-bg="light"].card-style-dark-glass .bookmark-add-cat-btn:hover,
 [data-glass-bg="light"][data-card-bg-mode="dark-glass"] .bookmark-add-cat-btn:hover,
 [data-glass-bg="light"].card-style-dark-glass .calculator-tab-card .calc-category-tab:not(.calc-mode-tab-active):hover,
 [data-glass-bg="light"][data-card-bg-mode="dark-glass"] .calculator-tab-card .calc-category-tab:not(.calc-mode-tab-active):hover {
-  background: rgba(255, 255, 255, 0.66) !important;
-  background-color: rgba(255, 255, 255, 0.66) !important;
-  border-color: rgba(165, 180, 252, 0.75) !important;
-  box-shadow: none !important;
-  color: #3730a3 !important;
-  -webkit-text-fill-color: #3730a3 !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+  background-color: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(99, 102, 241, 0.45) !important;
+  color: var(--color-indigo-500, #6366f1) !important;
+  -webkit-text-fill-color: var(--color-indigo-500, #6366f1) !important;
 }
 
-/* Inactive Flat Jelly Capsules — DARK Glass Background */
-[data-glass-bg="dark"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500),
-[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .bookmark-cat-pill:not(.bg-indigo-500),
+/* Inactive Category Tabs — DARK Glass */
+[data-glass-bg="dark"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]),
+[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]),
 [data-glass-bg="dark"].card-style-dark-glass .bookmark-add-cat-btn,
 [data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .bookmark-add-cat-btn,
 [data-glass-bg="dark"].card-style-dark-glass .calculator-tab-card .calc-category-tab:not(.calc-mode-tab-active),
 [data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .calculator-tab-card .calc-category-tab:not(.calc-mode-tab-active) {
   background: rgba(255, 255, 255, 0.14) !important;
   background-color: rgba(255, 255, 255, 0.14) !important;
-  border: 1px solid rgba(255, 255, 255, 0.24) !important;
-  box-shadow: none !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.26) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+  color: #e2e8f0 !important;
+  -webkit-text-fill-color: #e2e8f0 !important;
   opacity: 1 !important;
 }
 
-[data-glass-bg="dark"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500):hover,
-[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .bookmark-cat-pill:not(.bg-indigo-500):hover,
+[data-glass-bg="dark"].card-style-dark-glass .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]):hover,
+[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .bookmark-cat-pill:not(.bg-indigo-500):not(.bg-\[\#1a73e8\]):hover,
 [data-glass-bg="dark"].card-style-dark-glass .bookmark-add-cat-btn:hover,
 [data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .bookmark-add-cat-btn:hover,
 [data-glass-bg="dark"].card-style-dark-glass .calculator-tab-card .calc-category-tab:not(.calc-mode-tab-active):hover,
 [data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .calculator-tab-card .calc-category-tab:not(.calc-mode-tab-active):hover {
   background: rgba(255, 255, 255, 0.24) !important;
   background-color: rgba(255, 255, 255, 0.24) !important;
-  border-color: rgba(255, 255, 255, 0.42) !important;
-  box-shadow: none !important;
+  border-color: rgba(255, 255, 255, 0.44) !important;
 }
 
-/* Active Flat Jelly Pill — Bookmark Category */
+/* Active Tabs — Unified Settings Save Button Indigo */
 .card-style-dark-glass .bookmark-cat-pill.bg-indigo-500,
-[data-card-bg-mode="dark-glass"] .bookmark-cat-pill.bg-indigo-500 {
-  background: rgba(99, 102, 241, 0.80) !important;
-  background-color: rgba(99, 102, 241, 0.80) !important;
-  border: 1px solid rgba(199, 210, 254, 0.55) !important;
+[data-card-bg-mode="dark-glass"] .bookmark-cat-pill.bg-indigo-500,
+.card-style-dark-glass .bookmark-cat-pill.bg-\[\#1a73e8\],
+[data-card-bg-mode="dark-glass"] .bookmark-cat-pill.bg-\[\#1a73e8\],
+.card-style-dark-glass .calculator-tab-card .calc-category-tab.calc-mode-tab-active,
+[data-card-bg-mode="dark-glass"] .calculator-tab-card .calc-category-tab.calc-mode-tab-active {
+  background: var(--color-indigo-500, #6366f1) !important;
+  background-color: var(--color-indigo-500, #6366f1) !important;
+  border: 1px solid var(--color-indigo-500, #6366f1) !important;
   box-shadow: none !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
 
 .card-style-dark-glass .bookmark-cat-pill.bg-indigo-500 *,
-[data-card-bg-mode="dark-glass"] .bookmark-cat-pill.bg-indigo-500 * {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-}
-
-/* Active Flat Jelly Tabs — Calculator Categories (per category color) */
-.card-style-dark-glass .calculator-tab-card .calc-category-tab.calc-mode-tab-active[data-calc-tab="simple"],
-[data-card-bg-mode="dark-glass"] .calculator-tab-card .calc-category-tab.calc-mode-tab-active[data-calc-tab="simple"] {
-  background: rgba(99, 102, 241, 0.82) !important;
-  background-color: rgba(99, 102, 241, 0.82) !important;
-  border: 1px solid rgba(199, 210, 254, 0.55) !important;
-  box-shadow: none !important;
-}
-
-.card-style-dark-glass .calculator-tab-card .calc-category-tab.calc-mode-tab-active[data-calc-tab="tips"],
-[data-card-bg-mode="dark-glass"] .calculator-tab-card .calc-category-tab.calc-mode-tab-active[data-calc-tab="tips"] {
-  background: rgba(245, 158, 11, 0.84) !important;
-  background-color: rgba(245, 158, 11, 0.84) !important;
-  border: 1px solid rgba(254, 243, 199, 0.55) !important;
-  box-shadow: none !important;
-}
-
-.card-style-dark-glass .calculator-tab-card .calc-category-tab.calc-mode-tab-active[data-calc-tab="currency"],
-[data-card-bg-mode="dark-glass"] .calculator-tab-card .calc-category-tab.calc-mode-tab-active[data-calc-tab="currency"] {
-  background: rgba(14, 165, 233, 0.84) !important;
-  background-color: rgba(14, 165, 233, 0.84) !important;
-  border: 1px solid rgba(224, 242, 254, 0.55) !important;
-  box-shadow: none !important;
-}
-
-.card-style-dark-glass .calculator-tab-card .calc-category-tab.calc-mode-tab-active[data-calc-tab="tax"],
-[data-card-bg-mode="dark-glass"] .calculator-tab-card .calc-category-tab.calc-mode-tab-active[data-calc-tab="tax"] {
-  background: rgba(16, 185, 129, 0.84) !important;
-  background-color: rgba(16, 185, 129, 0.84) !important;
-  border: 1px solid rgba(209, 250, 229, 0.55) !important;
-  box-shadow: none !important;
-}
-
-.card-style-dark-glass .calculator-tab-card .calc-category-tab.calc-mode-tab-active,
-[data-card-bg-mode="dark-glass"] .calculator-tab-card .calc-category-tab.calc-mode-tab-active,
+[data-card-bg-mode="dark-glass"] .bookmark-cat-pill.bg-indigo-500 *,
+.card-style-dark-glass .bookmark-cat-pill.bg-\[\#1a73e8\] *,
+[data-card-bg-mode="dark-glass"] .bookmark-cat-pill.bg-\[\#1a73e8\] *,
 .card-style-dark-glass .calculator-tab-card .calc-category-tab.calc-mode-tab-active *,
 [data-card-bg-mode="dark-glass"] .calculator-tab-card .calc-category-tab.calc-mode-tab-active * {
   color: #ffffff !important;
@@ -4524,14 +4544,14 @@ input[type="number"].no-spinner {
 }
 
 /* 1. LIGHT WEBCARDS (card-style-white & Light Glass) — NO WHITE TEXT */
-.card-style-white .GeekTabs-card:not(.settings-tab-card *) :is(h1, h2, h3, h4, h5, h6, p, span, li, code, label, button, .word-color, [class*="text-white"], .dark\:text-slate-200, .dark\:text-slate-300, .dark\:text-slate-400, .text-slate-200, .text-slate-300):not(.preview-vision-box):not(.preview-vision-box *):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-modal-save-btn):not(.cal-modal-save-btn *):not(.cal-modal-type-active):not(.cal-modal-type-active *):not(.cal-modal-type-inactive):not(.wallpaper-card-badge):not(.wallpaper-card-badge *):not(.ip-map-info-popup):not(.ip-map-info-popup *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-emerald-600):not(.bg-emerald-600 *):not(.bg-red-500):not(.bg-red-500 *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not(.bg-\[\#6143f7\]):not(.bg-\[\#6143f7\] *):not(.bg-\[\#4f46e5\]):not(.bg-\[\#4f46e5\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
-[data-card-bg-mode="white"] .GeekTabs-card:not(.settings-tab-card *) :is(h1, h2, h3, h4, h5, h6, p, span, li, code, label, button, .word-color, [class*="text-white"], .dark\:text-slate-200, .dark\:text-slate-300, .dark\:text-slate-400, .text-slate-200, .text-slate-300):not(.preview-vision-box):not(.preview-vision-box *):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-modal-save-btn):not(.cal-modal-save-btn *):not(.cal-modal-type-active):not(.cal-modal-type-active *):not(.cal-modal-type-inactive):not(.wallpaper-card-badge):not(.wallpaper-card-badge *):not(.ip-map-info-popup):not(.ip-map-info-popup *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-emerald-600):not(.bg-emerald-600 *):not(.bg-red-500):not(.bg-red-500 *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not(.bg-\[\#6143f7\]):not(.bg-\[\#6143f7\] *):not(.bg-\[\#4f46e5\]):not(.bg-\[\#4f46e5\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
-[data-glass-bg="light"].card-style-dark-glass .GeekTabs-card:not(.settings-tab-card *) :is(h1, h2, h3, h4, h5, h6, p, span, li, code, label, button, .word-color, [class*="text-white"], .dark\:text-slate-200, .dark\:text-slate-300, .dark\:text-slate-400, .text-slate-200, .text-slate-300):not(.preview-vision-box):not(.preview-vision-box *):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-modal-save-btn):not(.cal-modal-save-btn *):not(.cal-modal-type-active):not(.cal-modal-type-active *):not(.cal-modal-type-inactive):not(.wallpaper-card-badge):not(.wallpaper-card-badge *):not(.ip-map-info-popup):not(.ip-map-info-popup *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-emerald-600):not(.bg-emerald-600 *):not(.bg-red-500):not(.bg-red-500 *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not(.bg-\[\#6143f7\]):not(.bg-\[\#6143f7\] *):not(.bg-\[\#4f46e5\]):not(.bg-\[\#4f46e5\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
-[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .GeekTabs-card:not(.settings-tab-card *) :is(h1, h2, h3, h4, h5, h6, p, span, li, code, label, button, .word-color, [class*="text-white"], .dark\:text-slate-200, .dark\:text-slate-300, .dark\:text-slate-400, .text-slate-200, .text-slate-300):not(.preview-vision-box):not(.preview-vision-box *):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-modal-save-btn):not(.cal-modal-save-btn *):not(.cal-modal-type-active):not(.cal-modal-type-active *):not(.cal-modal-type-inactive):not(.wallpaper-card-badge):not(.wallpaper-card-badge *):not(.ip-map-info-popup):not(.ip-map-info-popup *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-emerald-600):not(.bg-emerald-600 *):not(.bg-red-500):not(.bg-red-500 *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not(.bg-\[\#6143f7\]):not(.bg-\[\#6143f7\] *):not(.bg-\[\#4f46e5\]):not(.bg-\[\#4f46e5\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
-.card-style-white .weather-huawei-style :is(h1, h2, h3, h4, h5, h6, p, span, label, .word-color, [class*="text-white"], .dark\:text-slate-200, .dark\:text-slate-300, .dark\:text-slate-400):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
-[data-card-bg-mode="white"] .weather-huawei-style :is(h1, h2, h3, h4, h5, h6, p, span, label, .word-color, [class*="text-white"], .dark\:text-slate-200, .dark\:text-slate-300, .dark\:text-slate-400):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
-[data-glass-bg="light"].card-style-dark-glass .weather-huawei-style :is(h1, h2, h3, h4, h5, h6, p, span, label, .word-color, [class*="text-white"], .dark\:text-slate-200, .dark\:text-slate-300, .dark\:text-slate-400):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
-[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .weather-huawei-style :is(h1, h2, h3, h4, h5, h6, p, span, label, .word-color, [class*="text-white"], .dark\:text-slate-200, .dark\:text-slate-300, .dark\:text-slate-400):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]) {
+.card-style-white .GeekTabs-card:not(.settings-tab-card *) :is(h1, h2, h3, h4, h5, h6, p, span, li, code, label, button, .word-color, [class*="text-white"], .dark\:text-slate-200, .dark\:text-slate-300, .dark\:text-slate-400, .text-slate-200, .text-slate-300):not(.preview-vision-box):not(.preview-vision-box *):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-modal-save-btn):not(.cal-modal-save-btn *):not(.cal-modal-type-active):not(.cal-modal-type-active *):not(.cal-modal-type-inactive):not(.cal-add-event-btn):not(.cal-add-event-btn *):not(.official-primary-btn):not(.official-primary-btn *):not(.legal-nav-active):not(.legal-nav-active *):not(.wallpaper-card-badge):not(.wallpaper-card-badge *):not(.ip-map-info-popup):not(.ip-map-info-popup *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-emerald-600):not(.bg-emerald-600 *):not(.bg-red-500):not(.bg-red-500 *):not(.bg-red-600):not(.bg-red-600 *):not(.bg-\[\#1a73e8\]):not(.bg-\[\#1a73e8\] *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not(.bg-\[\#6143f7\]):not(.bg-\[\#6143f7\] *):not(.bg-\[\#4f46e5\]):not(.bg-\[\#4f46e5\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
+[data-card-bg-mode="white"] .GeekTabs-card:not(.settings-tab-card *) :is(h1, h2, h3, h4, h5, h6, p, span, li, code, label, button, .word-color, [class*="text-white"], .dark\:text-slate-200, .dark\:text-slate-300, .dark\:text-slate-400, .text-slate-200, .text-slate-300):not(.preview-vision-box):not(.preview-vision-box *):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-modal-save-btn):not(.cal-modal-save-btn *):not(.cal-modal-type-active):not(.cal-modal-type-active *):not(.cal-modal-type-inactive):not(.cal-add-event-btn):not(.cal-add-event-btn *):not(.official-primary-btn):not(.official-primary-btn *):not(.legal-nav-active):not(.legal-nav-active *):not(.wallpaper-card-badge):not(.wallpaper-card-badge *):not(.ip-map-info-popup):not(.ip-map-info-popup *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-emerald-600):not(.bg-emerald-600 *):not(.bg-red-500):not(.bg-red-500 *):not(.bg-red-600):not(.bg-red-600 *):not(.bg-\[\#1a73e8\]):not(.bg-\[\#1a73e8\] *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not(.bg-\[\#6143f7\]):not(.bg-\[\#6143f7\] *):not(.bg-\[\#4f46e5\]):not(.bg-\[\#4f46e5\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
+[data-glass-bg="light"].card-style-dark-glass .GeekTabs-card:not(.settings-tab-card *) :is(h1, h2, h3, h4, h5, h6, p, span, li, code, label, button, .word-color, [class*="text-white"], .dark\:text-slate-200, .dark\:text-slate-300, .dark\:text-slate-400, .text-slate-200, .text-slate-300):not(.preview-vision-box):not(.preview-vision-box *):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-modal-save-btn):not(.cal-modal-save-btn *):not(.cal-modal-type-active):not(.cal-modal-type-active *):not(.cal-modal-type-inactive):not(.cal-add-event-btn):not(.cal-add-event-btn *):not(.official-primary-btn):not(.official-primary-btn *):not(.legal-nav-active):not(.legal-nav-active *):not(.wallpaper-card-badge):not(.wallpaper-card-badge *):not(.ip-map-info-popup):not(.ip-map-info-popup *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-emerald-600):not(.bg-emerald-600 *):not(.bg-red-500):not(.bg-red-500 *):not(.bg-red-600):not(.bg-red-600 *):not(.bg-\[\#1a73e8\]):not(.bg-\[\#1a73e8\] *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not(.bg-\[\#6143f7\]):not(.bg-\[\#6143f7\] *):not(.bg-\[\#4f46e5\]):not(.bg-\[\#4f46e5\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
+[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .GeekTabs-card:not(.settings-tab-card *) :is(h1, h2, h3, h4, h5, h6, p, span, li, code, label, button, .word-color, [class*="text-white"], .dark\:text-slate-200, .dark\:text-slate-300, .dark\:text-slate-400, .text-slate-200, .text-slate-300):not(.preview-vision-box):not(.preview-vision-box *):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-modal-save-btn):not(.cal-modal-save-btn *):not(.cal-modal-type-active):not(.cal-modal-type-active *):not(.cal-modal-type-inactive):not(.cal-add-event-btn):not(.cal-add-event-btn *):not(.official-primary-btn):not(.official-primary-btn *):not(.legal-nav-active):not(.legal-nav-active *):not(.wallpaper-card-badge):not(.wallpaper-card-badge *):not(.ip-map-info-popup):not(.ip-map-info-popup *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-emerald-600):not(.bg-emerald-600 *):not(.bg-red-500):not(.bg-red-500 *):not(.bg-red-600):not(.bg-red-600 *):not(.bg-\[\#1a73e8\]):not(.bg-\[\#1a73e8\] *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not(.bg-\[\#6143f7\]):not(.bg-\[\#6143f7\] *):not(.bg-\[\#4f46e5\]):not(.bg-\[\#4f46e5\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
+.card-style-white .weather-huawei-style :is(h1, h2, h3, h4, h5, h6, p, span, label, .word-color, [class*="text-white"], .dark\:text-slate-200, .dark\:text-slate-300, .dark\:text-slate-400):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-add-event-btn):not(.cal-add-event-btn *):not(.official-primary-btn):not(.official-primary-btn *):not(.legal-nav-active):not(.legal-nav-active *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-\[\#1a73e8\]):not(.bg-\[\#1a73e8\] *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
+[data-card-bg-mode="white"] .weather-huawei-style :is(h1, h2, h3, h4, h5, h6, p, span, label, .word-color, [class*="text-white"], .dark\:text-slate-200, .dark\:text-slate-300, .dark\:text-slate-400):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-add-event-btn):not(.cal-add-event-btn *):not(.official-primary-btn):not(.official-primary-btn *):not(.legal-nav-active):not(.legal-nav-active *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-\[\#1a73e8\]):not(.bg-\[\#1a73e8\] *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
+[data-glass-bg="light"].card-style-dark-glass .weather-huawei-style :is(h1, h2, h3, h4, h5, h6, p, span, label, .word-color, [class*="text-white"], .dark\:text-slate-200, .dark\:text-slate-300, .dark\:text-slate-400):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-add-event-btn):not(.cal-add-event-btn *):not(.official-primary-btn):not(.official-primary-btn *):not(.legal-nav-active):not(.legal-nav-active *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-\[\#1a73e8\]):not(.bg-\[\#1a73e8\] *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
+[data-glass-bg="light"][data-card-bg-mode="dark-glass"] .weather-huawei-style :is(h1, h2, h3, h4, h5, h6, p, span, label, .word-color, [class*="text-white"], .dark\:text-slate-200, .dark\:text-slate-300, .dark\:text-slate-400):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-add-event-btn):not(.cal-add-event-btn *):not(.official-primary-btn):not(.official-primary-btn *):not(.legal-nav-active):not(.legal-nav-active *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-\[\#1a73e8\]):not(.bg-\[\#1a73e8\] *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]) {
   color: #000000 !important;
   -webkit-text-fill-color: #000000 !important;
   opacity: 1 !important;
@@ -4626,14 +4646,14 @@ input[type="number"].no-spinner {
 }
 
 /* 2. DARK WEBCARDS (card-style-dark & Dark Glass) — NO BLACK TEXT */
-.card-style-dark .GeekTabs-card:not(.settings-tab-card *) :is(h1, h2, h3, h4, h5, h6, p, span, li, code, label, button, .word-color, [class*="text-black"], .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400, .text-neutral-900, .text-neutral-800, .text-neutral-700, .text-neutral-600, .text-neutral-500, .text-neutral-400, .text-gray-900, .text-gray-800, .text-gray-700, .text-gray-600):not(.preview-vision-box):not(.preview-vision-box *):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-modal-save-btn):not(.cal-modal-save-btn *):not(.cal-modal-type-active):not(.cal-modal-type-active *):not(.cal-modal-type-inactive):not(.wallpaper-card-badge):not(.wallpaper-card-badge *):not(.ip-map-info-popup):not(.ip-map-info-popup *):not(.ip-map-control-btn):not(.ip-map-control-btn *):not(.ip-map-info-btn):not(.ip-map-info-btn *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-emerald-600):not(.bg-emerald-600 *):not(.bg-red-500):not(.bg-red-500 *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not(.bg-\[\#6143f7\]):not(.bg-\[\#6143f7\] *):not(.bg-\[\#4f46e5\]):not(.bg-\[\#4f46e5\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
-[data-card-bg-mode="dark"] .GeekTabs-card:not(.settings-tab-card *) :is(h1, h2, h3, h4, h5, h6, p, span, li, code, label, button, .word-color, [class*="text-black"], .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400, .text-neutral-900, .text-neutral-800, .text-neutral-700, .text-neutral-600, .text-neutral-500, .text-neutral-400, .text-gray-900, .text-gray-800, .text-gray-700, .text-gray-600):not(.preview-vision-box):not(.preview-vision-box *):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-modal-save-btn):not(.cal-modal-save-btn *):not(.cal-modal-type-active):not(.cal-modal-type-active *):not(.cal-modal-type-inactive):not(.wallpaper-card-badge):not(.wallpaper-card-badge *):not(.ip-map-info-popup):not(.ip-map-info-popup *):not(.ip-map-control-btn):not(.ip-map-control-btn *):not(.ip-map-info-btn):not(.ip-map-info-btn *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-emerald-600):not(.bg-emerald-600 *):not(.bg-red-500):not(.bg-red-500 *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not(.bg-\[\#6143f7\]):not(.bg-\[\#6143f7\] *):not(.bg-\[\#4f46e5\]):not(.bg-\[\#4f46e5\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
-[data-glass-bg="dark"].card-style-dark-glass .GeekTabs-card:not(.settings-tab-card *) :is(h1, h2, h3, h4, h5, h6, p, span, li, code, label, button, .word-color, [class*="text-black"], .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400, .text-neutral-900, .text-neutral-800, .text-neutral-700, .text-neutral-600, .text-neutral-500, .text-neutral-400, .text-gray-900, .text-gray-800, .text-gray-700, .text-gray-600):not(.preview-vision-box):not(.preview-vision-box *):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-modal-save-btn):not(.cal-modal-save-btn *):not(.cal-modal-type-active):not(.cal-modal-type-active *):not(.cal-modal-type-inactive):not(.wallpaper-card-badge):not(.wallpaper-card-badge *):not(.ip-map-info-popup):not(.ip-map-info-popup *):not(.ip-map-control-btn):not(.ip-map-control-btn *):not(.ip-map-info-btn):not(.ip-map-info-btn *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-emerald-600):not(.bg-emerald-600 *):not(.bg-red-500):not(.bg-red-500 *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not(.bg-\[\#6143f7\]):not(.bg-\[\#6143f7\] *):not(.bg-\[\#4f46e5\]):not(.bg-\[\#4f46e5\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
-[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .GeekTabs-card:not(.settings-tab-card *) :is(h1, h2, h3, h4, h5, h6, p, span, li, code, label, button, .word-color, [class*="text-black"], .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400, .text-neutral-900, .text-neutral-800, .text-neutral-700, .text-neutral-600, .text-neutral-500, .text-neutral-400, .text-gray-900, .text-gray-800, .text-gray-700, .text-gray-600):not(.preview-vision-box):not(.preview-vision-box *):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-modal-save-btn):not(.cal-modal-save-btn *):not(.cal-modal-type-active):not(.cal-modal-type-active *):not(.cal-modal-type-inactive):not(.wallpaper-card-badge):not(.wallpaper-card-badge *):not(.ip-map-info-popup):not(.ip-map-info-popup *):not(.ip-map-control-btn):not(.ip-map-control-btn *):not(.ip-map-info-btn):not(.ip-map-info-btn *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-emerald-600):not(.bg-emerald-600 *):not(.bg-red-500):not(.bg-red-500 *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not(.bg-\[\#6143f7\]):not(.bg-\[\#6143f7\] *):not(.bg-\[\#4f46e5\]):not(.bg-\[\#4f46e5\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
-.card-style-dark .weather-huawei-style :is(h1, h2, h3, h4, h5, h6, p, span, label, .word-color, [class*="text-black"], .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
-[data-card-bg-mode="dark"] .weather-huawei-style :is(h1, h2, h3, h4, h5, h6, p, span, label, .word-color, [class*="text-black"], .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
-[data-glass-bg="dark"].card-style-dark-glass .weather-huawei-style :is(h1, h2, h3, h4, h5, h6, p, span, label, .word-color, [class*="text-black"], .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
-[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .weather-huawei-style :is(h1, h2, h3, h4, h5, h6, p, span, label, .word-color, [class*="text-black"], .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]) {
+.card-style-dark .GeekTabs-card:not(.settings-tab-card *) :is(h1, h2, h3, h4, h5, h6, p, span, li, code, label, button, .word-color, [class*="text-black"], .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400, .text-neutral-900, .text-neutral-800, .text-neutral-700, .text-neutral-600, .text-neutral-500, .text-neutral-400, .text-gray-900, .text-gray-800, .text-gray-700, .text-gray-600):not(.preview-vision-box):not(.preview-vision-box *):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-modal-save-btn):not(.cal-modal-save-btn *):not(.cal-modal-type-active):not(.cal-modal-type-active *):not(.cal-modal-type-inactive):not(.cal-add-event-btn):not(.cal-add-event-btn *):not(.official-primary-btn):not(.official-primary-btn *):not(.legal-nav-active):not(.legal-nav-active *):not(.wallpaper-card-badge):not(.wallpaper-card-badge *):not(.ip-map-info-popup):not(.ip-map-info-popup *):not(.ip-map-control-btn):not(.ip-map-control-btn *):not(.ip-map-info-btn):not(.ip-map-info-btn *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-emerald-600):not(.bg-emerald-600 *):not(.bg-red-500):not(.bg-red-500 *):not(.bg-red-600):not(.bg-red-600 *):not(.bg-\[\#1a73e8\]):not(.bg-\[\#1a73e8\] *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not(.bg-\[\#6143f7\]):not(.bg-\[\#6143f7\] *):not(.bg-\[\#4f46e5\]):not(.bg-\[\#4f46e5\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
+[data-card-bg-mode="dark"] .GeekTabs-card:not(.settings-tab-card *) :is(h1, h2, h3, h4, h5, h6, p, span, li, code, label, button, .word-color, [class*="text-black"], .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400, .text-neutral-900, .text-neutral-800, .text-neutral-700, .text-neutral-600, .text-neutral-500, .text-neutral-400, .text-gray-900, .text-gray-800, .text-gray-700, .text-gray-600):not(.preview-vision-box):not(.preview-vision-box *):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-modal-save-btn):not(.cal-modal-save-btn *):not(.cal-modal-type-active):not(.cal-modal-type-active *):not(.cal-modal-type-inactive):not(.cal-add-event-btn):not(.cal-add-event-btn *):not(.official-primary-btn):not(.official-primary-btn *):not(.legal-nav-active):not(.legal-nav-active *):not(.wallpaper-card-badge):not(.wallpaper-card-badge *):not(.ip-map-info-popup):not(.ip-map-info-popup *):not(.ip-map-control-btn):not(.ip-map-control-btn *):not(.ip-map-info-btn):not(.ip-map-info-btn *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-emerald-600):not(.bg-emerald-600 *):not(.bg-red-500):not(.bg-red-500 *):not(.bg-red-600):not(.bg-red-600 *):not(.bg-\[\#1a73e8\]):not(.bg-\[\#1a73e8\] *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not(.bg-\[\#6143f7\]):not(.bg-\[\#6143f7\] *):not(.bg-\[\#4f46e5\]):not(.bg-\[\#4f46e5\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
+[data-glass-bg="dark"].card-style-dark-glass .GeekTabs-card:not(.settings-tab-card *) :is(h1, h2, h3, h4, h5, h6, p, span, li, code, label, button, .word-color, [class*="text-black"], .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400, .text-neutral-900, .text-neutral-800, .text-neutral-700, .text-neutral-600, .text-neutral-500, .text-neutral-400, .text-gray-900, .text-gray-800, .text-gray-700, .text-gray-600):not(.preview-vision-box):not(.preview-vision-box *):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-modal-save-btn):not(.cal-modal-save-btn *):not(.cal-modal-type-active):not(.cal-modal-type-active *):not(.cal-modal-type-inactive):not(.cal-add-event-btn):not(.cal-add-event-btn *):not(.official-primary-btn):not(.official-primary-btn *):not(.legal-nav-active):not(.legal-nav-active *):not(.wallpaper-card-badge):not(.wallpaper-card-badge *):not(.ip-map-info-popup):not(.ip-map-info-popup *):not(.ip-map-control-btn):not(.ip-map-control-btn *):not(.ip-map-info-btn):not(.ip-map-info-btn *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-emerald-600):not(.bg-emerald-600 *):not(.bg-red-500):not(.bg-red-500 *):not(.bg-red-600):not(.bg-red-600 *):not(.bg-\[\#1a73e8\]):not(.bg-\[\#1a73e8\] *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not(.bg-\[\#6143f7\]):not(.bg-\[\#6143f7\] *):not(.bg-\[\#4f46e5\]):not(.bg-\[\#4f46e5\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
+[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .GeekTabs-card:not(.settings-tab-card *) :is(h1, h2, h3, h4, h5, h6, p, span, li, code, label, button, .word-color, [class*="text-black"], .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400, .text-neutral-900, .text-neutral-800, .text-neutral-700, .text-neutral-600, .text-neutral-500, .text-neutral-400, .text-gray-900, .text-gray-800, .text-gray-700, .text-gray-600):not(.preview-vision-box):not(.preview-vision-box *):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-modal-save-btn):not(.cal-modal-save-btn *):not(.cal-modal-type-active):not(.cal-modal-type-active *):not(.cal-modal-type-inactive):not(.cal-add-event-btn):not(.cal-add-event-btn *):not(.official-primary-btn):not(.official-primary-btn *):not(.legal-nav-active):not(.legal-nav-active *):not(.wallpaper-card-badge):not(.wallpaper-card-badge *):not(.ip-map-info-popup):not(.ip-map-info-popup *):not(.ip-map-control-btn):not(.ip-map-control-btn *):not(.ip-map-info-btn):not(.ip-map-info-btn *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-indigo-600):not(.bg-indigo-600 *):not(.bg-emerald-600):not(.bg-emerald-600 *):not(.bg-red-500):not(.bg-red-500 *):not(.bg-red-600):not(.bg-red-600 *):not(.bg-\[\#1a73e8\]):not(.bg-\[\#1a73e8\] *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not(.bg-\[\#6143f7\]):not(.bg-\[\#6143f7\] *):not(.bg-\[\#4f46e5\]):not(.bg-\[\#4f46e5\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
+.card-style-dark .weather-huawei-style :is(h1, h2, h3, h4, h5, h6, p, span, label, .word-color, [class*="text-black"], .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-add-event-btn):not(.cal-add-event-btn *):not(.official-primary-btn):not(.official-primary-btn *):not(.legal-nav-active):not(.legal-nav-active *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-\[\#1a73e8\]):not(.bg-\[\#1a73e8\] *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
+[data-card-bg-mode="dark"] .weather-huawei-style :is(h1, h2, h3, h4, h5, h6, p, span, label, .word-color, [class*="text-black"], .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-add-event-btn):not(.cal-add-event-btn *):not(.official-primary-btn):not(.official-primary-btn *):not(.legal-nav-active):not(.legal-nav-active *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-\[\#1a73e8\]):not(.bg-\[\#1a73e8\] *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
+[data-glass-bg="dark"].card-style-dark-glass .weather-huawei-style :is(h1, h2, h3, h4, h5, h6, p, span, label, .word-color, [class*="text-black"], .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-add-event-btn):not(.cal-add-event-btn *):not(.official-primary-btn):not(.official-primary-btn *):not(.legal-nav-active):not(.legal-nav-active *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-\[\#1a73e8\]):not(.bg-\[\#1a73e8\] *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]),
+[data-glass-bg="dark"][data-card-bg-mode="dark-glass"] .weather-huawei-style :is(h1, h2, h3, h4, h5, h6, p, span, label, .word-color, [class*="text-black"], .text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400):not(.daily-card-title-section):not(.daily-card-title-section *):not(.daily-card-icon-badge):not(.daily-card-icon-badge *):not(.cal-today-circle):not(.cal-today-circle *):not(.cal-holiday-dot):not(.speedtest-center-circle):not(.speedtest-center-circle *):not(.speedtest-start-button):not(.speedtest-start-button *):not(.speedtest-action-button):not(.speedtest-action-button *):not(.calculator-equals-btn):not(.calculator-equals-btn *):not(.calc-mode-tab-active):not(.calc-mode-tab-active *):not(.calc-rate-pill-active):not(.calc-rate-pill-active *):not(.calc-swap-btn):not(.calc-swap-btn *):not(.cal-add-event-btn):not(.cal-add-event-btn *):not(.official-primary-btn):not(.official-primary-btn *):not(.legal-nav-active):not(.legal-nav-active *):not(.bg-indigo-500):not(.bg-indigo-500 *):not(.bg-\[\#1a73e8\]):not(.bg-\[\#1a73e8\] *):not(.bg-\[\#c8102e\]):not(.bg-\[\#c8102e\] *):not([class*="text-indigo-"]):not([class*="text-purple-"]):not([class*="text-emerald-"]):not([class*="text-green-"]):not([class*="text-amber-"]):not([class*="text-sky-"]):not([class*="text-blue-"]):not([class*="text-red-"]):not([class*="text-rose-"]):not([class*="text-yellow-"]):not([class*="text-orange-"]):not([class*="text-[#"]) {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   opacity: 1 !important;
@@ -4726,8 +4746,127 @@ input[type="number"].no-spinner {
 [data-card-bg-mode="dark"] .speedtest-tab-card .nqs-rate-card,
 .card-style-dark .speedtest-tab-card .nqs-details-card,
 [data-card-bg-mode="dark"] .speedtest-tab-card .nqs-details-card {
-  background: #141418 !important;
-  background-color: #141418 !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
+  background: #1e212b !important;
+  background-color: #1e212b !important;
+  border-color: rgba(255, 255, 255, 0.11) !important;
+}
+
+/* =========================================================================
+   TOOL & LEGAL PAGES: CHROME WEB STORE OFFICIAL SOLID SURFACE OVERRIDE
+   Converges Bookmarks, Calendar, Calculator, IP Address, Speed Test,
+   Tool Guides, and Legal/Info pages to solid surfaces + 1px hairline
+   borders + restrained elevation + #1a73e8 official blue across all modes.
+   ========================================================================= */
+
+/* Light Outer Containers & Modals (White mode for Tool pages, Light/Light-Glass for Legal pages) */
+:is(.card-style-white, [data-card-bg-mode="white"]) :is([data-tab="links"], [data-tab="calendar"], [data-tab="calculator"], [data-tab="ip"], [data-tab="speed"]) :is(.GeekTabs-card, .legal-info-card, .tool-guide-card, .cal-add-modal, .bookmark-modal):not(button),
+:is([data-tab="privacy"], [data-tab="terms"], [data-tab="about"], [data-tab="contact"]) :is(.GeekTabs-card, .legal-info-card, .tool-guide-card, .cal-add-modal, .bookmark-modal):not(button) {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(15, 23, 42, 0.11) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03) !important;
+}
+
+/* Light Sub-panels, Tiles, Inputs & Inactive Tabs (White mode for Tool pages, Light/Light-Glass for Legal pages) */
+:is(.card-style-white, [data-card-bg-mode="white"]) :is([data-tab="links"], [data-tab="calendar"], [data-tab="calculator"], [data-tab="ip"], [data-tab="speed"]) :is(.legal-subpanel, .tool-guide-subpanel, .calc-subcard, .calc-mode-tab, .calc-select, .calendar-day-btn, .world-clock-card, .world-dates-select, .world-dates-diff-pill, .calendar-today-btn, .calendar-nav-arrow, .ipaddress-subpanel, .ipaddress-copy-btn, .ipaddress-btn-reidentify, .speedtest-subpanel, .nqs-rate-card, .nqs-details-card, .calculator-btn:not(.calculator-equals-btn), .legal-back-btn, .legal-nav-strip, .bookmark-add-cat-btn, .bookmark-cat-pill:not(.bg-\[\#1a73e8\]):not(.bg-indigo-500)),
+:is([data-tab="privacy"], [data-tab="terms"], [data-tab="about"], [data-tab="contact"]) :is(.legal-subpanel, .tool-guide-subpanel, .calc-subcard, .calc-mode-tab, .calc-select, .calendar-day-btn, .world-clock-card, .world-dates-select, .world-dates-diff-pill, .calendar-today-btn, .calendar-nav-arrow, .ipaddress-subpanel, .ipaddress-copy-btn, .ipaddress-btn-reidentify, .speedtest-subpanel, .nqs-rate-card, .nqs-details-card, .calculator-btn:not(.calculator-equals-btn), .legal-back-btn, .legal-nav-strip, .bookmark-add-cat-btn, .bookmark-cat-pill:not(.bg-\[\#1a73e8\]):not(.bg-indigo-500)) {
+  background: #f8fafc !important;
+  background-color: #f8fafc !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+  box-shadow: none !important;
+}
+
+:is(.card-style-white, [data-card-bg-mode="white"]) [data-tab="links"] .bookmark-webcard,
+:is(.card-style-white, [data-card-bg-mode="white"]) [data-tab="links"] .bookmark-cat-pill:not(.bg-\[\#1a73e8\]):not(.bg-indigo-500),
+:is(.card-style-white, [data-card-bg-mode="white"]) [data-tab="links"] .bookmark-add-cat-btn {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(15, 23, 42, 0.11) !important;
+  box-shadow: none !important;
+}
+
+[data-tab="links"] .bookmark-webcard:hover,
+[data-tab="links"] .bookmark-cat-pill:hover,
+[data-tab="links"] .bookmark-add-cat-btn:hover,
+[data-tab="calculator"] .calc-category-tab:hover {
+  transform: none !important;
+}
+
+:is(.card-style-white, [data-card-bg-mode="white"]) [data-tab="links"] .bookmark-webcard:hover {
+  background: #ffffff !important;
+  border-color: rgba(99, 102, 241, 0.45) !important;
+}
+
+[data-tab="calendar"] .calendar-nav-arrow {
+  border-radius: 0.5rem !important;
+}
+
+[data-tab="links"] .bookmark-cat-pill,
+[data-tab="links"] .bookmark-add-cat-btn,
+[data-tab="calculator"] .calc-category-tab {
+  border-radius: 0.5rem !important;
+}
+
+/* Dark Outer Containers & Modals (Dark mode only for Tool pages; Dark & Dark-Glass for Legal pages) */
+:is(.card-style-dark, [data-card-bg-mode="dark"]) :is([data-tab="links"], [data-tab="calendar"], [data-tab="calculator"], [data-tab="ip"], [data-tab="speed"]) :is(.GeekTabs-card, .legal-info-card, .tool-guide-card, .cal-add-modal, .bookmark-modal):not(button),
+:is(.card-style-dark, [data-card-bg-mode="dark"], [data-glass-bg="dark"].card-style-dark-glass, [data-glass-bg="dark"][data-card-bg-mode="dark-glass"]) :is([data-tab="privacy"], [data-tab="terms"], [data-tab="about"], [data-tab="contact"]) :is(.GeekTabs-card, .legal-info-card, .tool-guide-card, .cal-add-modal, .bookmark-modal):not(button) {
+  background: #16181f !important;
+  background-color: #16181f !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28), 0 4px 12px rgba(0, 0, 0, 0.22) !important;
+}
+
+/* Dark Sub-panels, Tiles, Inputs & Inactive Tabs (Dark mode only for Tool pages; Dark & Dark-Glass for Legal pages) */
+:is(.card-style-dark, [data-card-bg-mode="dark"]) :is([data-tab="links"], [data-tab="calendar"], [data-tab="calculator"], [data-tab="ip"], [data-tab="speed"]) :is(.legal-subpanel, .tool-guide-subpanel, .calc-subcard, .calc-mode-tab, .calc-select, .calendar-day-btn, .world-clock-card, .world-dates-select, .world-dates-diff-pill, .calendar-today-btn, .calendar-nav-arrow, .ipaddress-subpanel, .ipaddress-copy-btn, .ipaddress-btn-reidentify, .speedtest-subpanel, .nqs-rate-card, .nqs-details-card, .calculator-btn:not(.calculator-equals-btn), .legal-back-btn, .legal-nav-strip, .bookmark-webcard, .bookmark-add-cat-btn, .bookmark-cat-pill:not(.bg-\[\#1a73e8\]):not(.bg-indigo-500)),
+:is(.card-style-dark, [data-card-bg-mode="dark"], [data-glass-bg="dark"].card-style-dark-glass, [data-glass-bg="dark"][data-card-bg-mode="dark-glass"]) :is([data-tab="privacy"], [data-tab="terms"], [data-tab="about"], [data-tab="contact"]) :is(.legal-subpanel, .tool-guide-subpanel, .calc-subcard, .calc-mode-tab, .calc-select, .calendar-day-btn, .world-clock-card, .world-dates-select, .world-dates-diff-pill, .calendar-today-btn, .calendar-nav-arrow, .ipaddress-subpanel, .ipaddress-copy-btn, .ipaddress-btn-reidentify, .speedtest-subpanel, .nqs-rate-card, .nqs-details-card, .calculator-btn:not(.calculator-equals-btn), .legal-back-btn, .legal-nav-strip, .bookmark-webcard, .bookmark-add-cat-btn, .bookmark-cat-pill:not(.bg-\[\#1a73e8\]):not(.bg-indigo-500)) {
+  background: #1e212b !important;
+  background-color: #1e212b !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  box-shadow: none !important;
+}
+
+:is(.card-style-dark, [data-card-bg-mode="dark"]) [data-tab="links"] .bookmark-webcard:hover {
+  background: #252936 !important;
+  border-color: rgba(129, 140, 248, 0.45) !important;
+}
+
+/* Unified Settings Save Button Indigo Active Buttons/Tabs/Accents across Tool & Legal pages */
+:is([data-tab="links"], [data-tab="calendar"], [data-tab="calculator"], [data-tab="ip"], [data-tab="speed"], [data-tab="privacy"], [data-tab="terms"], [data-tab="about"], [data-tab="contact"]) :is(.official-primary-btn, .legal-nav-active, .cal-add-event-btn, .cal-modal-save-btn, .cal-today-circle, .calculator-equals-btn, .calc-mode-tab-active, .calc-rate-pill-active, .calc-swap-btn, .speedtest-center-circle, .speedtest-action-button, .bookmark-cat-pill.bg-\[\#1a73e8\], .bookmark-cat-pill.bg-indigo-500) {
+  background: var(--color-indigo-500, #6366f1) !important;
+  background-color: var(--color-indigo-500, #6366f1) !important;
+  border-color: var(--color-indigo-500, #6366f1) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+:is([data-tab="links"], [data-tab="calendar"], [data-tab="calculator"], [data-tab="ip"], [data-tab="speed"], [data-tab="privacy"], [data-tab="terms"], [data-tab="about"], [data-tab="contact"]) :is(.official-primary-btn, .legal-nav-active, .cal-add-event-btn, .cal-modal-save-btn, .cal-today-circle, .calculator-equals-btn, .calc-mode-tab-active, .calc-rate-pill-active, .calc-swap-btn, .speedtest-center-circle, .speedtest-action-button, .bookmark-cat-pill.bg-\[\#1a73e8\], .bookmark-cat-pill.bg-indigo-500) * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+:is([data-tab="links"], [data-tab="calendar"], [data-tab="calculator"], [data-tab="ip"], [data-tab="speed"], [data-tab="privacy"], [data-tab="terms"], [data-tab="about"], [data-tab="contact"]) :is(.official-primary-btn, .cal-add-event-btn, .cal-modal-save-btn, .calculator-equals-btn, .calc-swap-btn, .speedtest-action-button):hover {
+  background: var(--color-indigo-600, #4f46e5) !important;
+  background-color: var(--color-indigo-600, #4f46e5) !important;
+  border-color: var(--color-indigo-600, #4f46e5) !important;
+}
+
+/* Keep IP Map overlay controls crisp white with dark ink */
+[data-tab="ip"] .ipaddress-tab-card .ip-map-control-btn,
+[data-tab="ip"] .ipaddress-tab-card .ip-map-info-btn {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #1e293b !important;
+  -webkit-text-fill-color: #1e293b !important;
 }
 

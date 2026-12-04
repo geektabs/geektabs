@@ -1337,8 +1337,8 @@ function QualityStars({ score, rated, language = 'English' }: { score: number; r
             {fillRatio > 0 && fillRatio < 1 && (
               <defs>
                 <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset={`${fillRatio * 100}%`} stopColor="#9333ea" />
-                  <stop offset={`${fillRatio * 100}%`} stopColor="rgba(147, 51, 234, 0.2)" />
+                  <stop offset={`${fillRatio * 100}%`} stopColor="var(--color-indigo-500, #6366f1)" />
+                  <stop offset={`${fillRatio * 100}%`} stopColor="rgba(99, 102, 241, 0.2)" />
                 </linearGradient>
               </defs>
             )}
@@ -1346,15 +1346,15 @@ function QualityStars({ score, rated, language = 'English' }: { score: number; r
               d="M12 2.4l2.86 5.79 6.39.93-4.62 4.51 1.09 6.36L12 16.98l-5.72 3.01 1.09-6.36L2.75 9.12l6.39-.93L12 2.4z"
               fill={
                 !rated || fillRatio === 0
-                  ? 'rgba(147, 51, 234, 0.16)'
+                  ? 'rgba(99, 102, 241, 0.14)'
                   : fillRatio >= 1
-                  ? '#9333ea'
+                  ? 'var(--color-indigo-500, #6366f1)'
                   : `url(#${gradId})`
               }
               stroke={
                 !rated || fillRatio === 0
-                  ? 'rgba(147, 51, 234, 0.38)'
-                  : '#7e22ce'
+                  ? 'rgba(99, 102, 241, 0.35)'
+                  : 'var(--color-indigo-600, #4f46e5)'
               }
               strokeWidth="1.2"
               strokeLinejoin="round"
@@ -1722,37 +1722,36 @@ export default function SpeedTestTab({ language = 'English' }: SpeedTestTabProps
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto speedtest-tab-card relative z-10 transition-all duration-300 flex flex-col gap-6">
+    <div className="w-full max-w-6xl mx-auto speedtest-tab-card relative z-10 flex flex-col gap-5">
       
       {/* Broadband Speed Diagnostics Webcard Header */}
-      <div className="w-full GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="w-full GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-2xl p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <Gauge size={18} className="text-purple-500 animate-pulse" />
-            <span className="text-xs uppercase font-extrabold tracking-widest text-purple-500">{d.broadband}</span>
+          <div className="flex items-center gap-2 mb-1">
+            <Gauge size={16} className="text-indigo-500 dark:text-indigo-400" />
+            <span className="text-xs font-semibold text-indigo-500 dark:text-indigo-400">{d.broadband}</span>
           </div>
           <h1 
-            className="speedtest-analyzer-title text-2xl sm:text-3xl font-black tracking-tight word-color"
+            className="speedtest-analyzer-title text-xl sm:text-2xl font-semibold tracking-tight word-color"
           >
             {d.analyzer}
           </h1>
-          <p className="text-sm word-color opacity-50 mt-1.5 font-medium">{d.subtitle}</p>
+          <p className="text-sm word-color opacity-65 mt-1">{d.subtitle}</p>
         </div>
         
-        <div className="flex items-center gap-4 text-xs font-mono shrink-0">
-          <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5">
-            <Server size={14} className="text-purple-500" />
-            <span className="opacity-60 word-color">{d.hostServer}:</span>
-            <span className="font-bold word-color">{d.autoOptimized}</span>
+        <div className="flex items-center gap-3 text-xs font-mono shrink-0">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/10">
+            <Server size={13} className="text-indigo-500 dark:text-indigo-400" />
+            <span className="opacity-65 word-color">{d.hostServer}:</span>
+            <span className="font-semibold word-color">{d.autoOptimized}</span>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         
         {/* BIG INTERACTIVE CIRCULAR GAUGE AND STATUS AREA */}
-        <div className="lg:col-span-8 flex flex-col justify-center items-center GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-3xl lg:rounded-[2.5rem] p-5 sm:p-8 min-h-[360px] sm:min-h-[420px] lg:min-h-[480px] relative overflow-hidden">
-          <div className="absolute inset-0 bg-radial-gradient from-purple-500/5 via-transparent to-transparent opacity-60 pointer-events-none" />
+        <div className="lg:col-span-8 flex flex-col justify-center items-center GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-2xl p-5 sm:p-8 min-h-[360px] sm:min-h-[420px] lg:min-h-[460px] relative overflow-hidden">
           
           {/* Circular speeddial wrapper */}
           <div className="relative w-60 h-60 sm:w-68 sm:h-68 lg:w-72 lg:h-72 flex items-center justify-center">
@@ -1763,7 +1762,7 @@ export default function SpeedTestTab({ language = 'English' }: SpeedTestTabProps
                 cx="128"
                 cy="128"
                 r="104"
-                className="stroke-black/5 dark:stroke-white/5 fill-none"
+                className="stroke-black/8 dark:stroke-white/10 fill-none"
                 strokeWidth="10"
                 strokeDasharray="490"
                 strokeDashoffset="160"
@@ -1774,7 +1773,7 @@ export default function SpeedTestTab({ language = 'English' }: SpeedTestTabProps
                 cy="128"
                 r="104"
                 className={`transition-all duration-300 fill-none ${
-                  testPhase === 'download' ? 'stroke-purple-500' : testPhase === 'upload' ? 'stroke-indigo-500' : 'stroke-purple-500/20'
+                  testPhase === 'download' ? 'stroke-indigo-500' : testPhase === 'upload' ? 'stroke-emerald-500' : 'stroke-indigo-500/25'
                 }`}
                 strokeWidth="10"
                 strokeDasharray="491"
@@ -1783,42 +1782,40 @@ export default function SpeedTestTab({ language = 'English' }: SpeedTestTabProps
               />
             </svg>
 
-            {/* Glowing gauge arrow */}
+            {/* Dial pointer */}
             <div 
               className="absolute inset-0 flex items-center justify-center transition-transform duration-100 ease-out pointer-events-none"
               style={{ transform: `rotate(${currentRotation}deg)` }}
             >
-              <div className="w-1.5 h-24 bg-gradient-to-t from-purple-500 to-transparent rounded-full -translate-y-12" />
+              <div className="w-1 h-24 bg-indigo-500/80 rounded-full -translate-y-12" />
             </div>
 
             {/* Center Interactive Button / Live readout */}
-            <div className="speedtest-center-circle absolute inset-8 rounded-full shadow-2xl flex flex-col items-center justify-center text-center p-6 z-10 select-none transition-all duration-300 bg-gradient-to-r from-purple-600 to-indigo-600 border border-purple-500/35 shadow-purple-500/20">
+            <div className="speedtest-center-circle absolute inset-8 rounded-full flex flex-col items-center justify-center text-center p-6 z-10 select-none transition-colors duration-200 bg-indigo-500 border border-indigo-600">
               {testPhase === 'idle' ? (
                 <button
                   onClick={runSpeedTest}
                   style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
-                  className="speedtest-start-button speedtest-start-btn w-full h-full rounded-full flex flex-col items-center justify-center gap-1.5 group/btn cursor-pointer transition-colors !text-white text-white"
+                  className="speedtest-start-button speedtest-start-btn w-full h-full rounded-full flex flex-col items-center justify-center gap-1 cursor-pointer transition-opacity hover:opacity-95 !text-white text-white"
                 >
-                  <span className="speedtest-btn-text speedtest-start-label text-2xl font-black tracking-tight !text-white text-white group-hover/btn:scale-105 transition-transform" style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}>{d.start}</span>
-                  <span className="speedtest-btn-text speedtest-start-sublabel text-[10px] !text-white text-white uppercase tracking-widest font-extrabold group-hover/btn:!text-white transition-colors" style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}>{d.beginTest}</span>
+                  <span className="speedtest-btn-text speedtest-start-label text-2xl font-semibold tracking-tight !text-white text-white" style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}>{d.start}</span>
+                  <span className="speedtest-btn-text speedtest-start-sublabel text-[11px] !text-white/90 text-white font-medium" style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}>{d.beginTest}</span>
                 </button>
               ) : testPhase === 'complete' ? (
                 <div className="flex flex-col items-center justify-center" style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}>
-                  <span className="speedtest-btn-text text-xl sm:text-2xl font-black uppercase tracking-widest !text-white text-white" style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}>
+                  <span className="speedtest-btn-text text-xl sm:text-2xl font-semibold !text-white text-white" style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}>
                     {getPhaseLabel('complete')}
                   </span>
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center" style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}>
-                  <span className={`text-[10px] font-extrabold uppercase tracking-widest ${
-                    testPhase === 'download' ? 'text-purple-400' : testPhase === 'upload' ? 'text-indigo-400' : 'text-neutral-400'
-                  }`}>
+                  <span className="text-[11px] font-medium !text-white/90 text-white">
                     {getPhaseLabel(testPhase)}
                   </span>
-                  <span className="speedtest-btn-text text-5xl font-black font-mono tracking-tighter !text-white text-white leading-none my-1" style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}>
+                  <span className="speedtest-btn-text text-5xl font-semibold font-mono tabular-nums tracking-tight !text-white text-white leading-none my-1" style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}>
                     {liveValue.toFixed(0)}
                   </span>
-                  <span className="speedtest-btn-text text-xs uppercase font-bold !text-white text-white tracking-wider" style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}>Mbps</span>
+                  <span className="speedtest-btn-text text-xs font-medium !text-white/90 text-white" style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}>Mbps</span>
                 </div>
               )}
             </div>
@@ -1826,73 +1823,69 @@ export default function SpeedTestTab({ language = 'English' }: SpeedTestTabProps
           </div>
 
           {/* Diagnostics Live Status Subtitle */}
-          <div className="mt-8 text-center flex flex-col items-center">
+          <div className="mt-7 text-center flex flex-col items-center">
             {isTestingSpeed ? (
-              <div className="flex items-center gap-2 bg-purple-500/10 border border-purple-500/20 text-purple-500 px-4 py-1.5 rounded-full text-xs font-mono font-bold uppercase tracking-widest animate-pulse">
-                <span className="w-2 h-2 bg-purple-500 rounded-full animate-ping" />
+              <div className="flex items-center gap-2 bg-indigo-500/10 border border-indigo-500/25 text-indigo-500 dark:text-indigo-400 px-3.5 py-1.5 rounded-lg text-xs font-mono font-medium">
+                <RefreshCw size={12} className="animate-spin shrink-0" />
                 <span>{d.running} ({getPhaseLabel(testPhase)})</span>
               </div>
             ) : (
-              <span className="text-xs word-color opacity-50 font-medium">{d.clickStart}</span>
+              <span className="text-xs word-color opacity-60 font-medium">{d.clickStart}</span>
             )}
           </div>
 
         </div>
 
         {/* METRICS RESULTS & DETAILED SYSTEM READOUTS */}
-        <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-col gap-4 sm:gap-5 lg:gap-6">
+        <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-col gap-4 sm:gap-5">
           
           {/* Main Download Metric Panel */}
-          <div className="p-5 sm:p-6 GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-3xl relative overflow-hidden flex flex-col justify-between min-h-[124px] lg:min-h-[140px]">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-purple-500/5 blur-[30px]" />
-            <div className="flex justify-between items-center mb-4">
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-purple-500 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
-                <span>{d.downloadSpeed}</span>
+          <div className="p-5 sm:p-6 GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-2xl flex flex-col justify-between min-h-[120px] lg:min-h-[136px]">
+            <div className="flex justify-between items-center mb-3">
+              <span className="text-xs font-semibold text-indigo-500 dark:text-indigo-400">
+                {d.downloadSpeed}
               </span>
-              <span className="text-xs font-mono font-medium word-color opacity-40">{extra.carrierRx}</span>
+              <span className="text-xs font-mono font-medium word-color opacity-55">{extra.carrierRx}</span>
             </div>
             <div className="flex items-baseline gap-1.5">
-              <span className="speedtest-metric-val text-4xl md:text-5xl font-black tracking-tighter font-mono word-color">
+              <span className="speedtest-metric-val text-3xl sm:text-4xl font-semibold tabular-nums tracking-tight font-mono word-color">
                 {speed || '0.00'}
               </span>
-              <span className="speedtest-metric-unit text-sm font-black word-color">Mbps</span>
+              <span className="speedtest-metric-unit text-sm font-medium word-color opacity-75">Mbps</span>
             </div>
           </div>
 
           {/* Upload Metric Panel */}
-          <div className="p-5 sm:p-6 GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-3xl relative overflow-hidden flex flex-col justify-between min-h-[124px] lg:min-h-[140px]">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-500/5 blur-[30px]" />
-            <div className="flex justify-between items-center mb-4">
-              <span className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-500 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
-                <span>{d.uploadSpeed}</span>
+          <div className="p-5 sm:p-6 GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-2xl flex flex-col justify-between min-h-[120px] lg:min-h-[136px]">
+            <div className="flex justify-between items-center mb-3">
+              <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                {d.uploadSpeed}
               </span>
-              <span className="text-xs font-mono font-medium word-color opacity-40">{extra.carrierTx}</span>
+              <span className="text-xs font-mono font-medium word-color opacity-55">{extra.carrierTx}</span>
             </div>
             <div className="flex items-baseline gap-1.5">
-              <span className="speedtest-metric-val text-4xl md:text-5xl font-black tracking-tighter font-mono word-color">
+              <span className="speedtest-metric-val text-3xl sm:text-4xl font-semibold tabular-nums tracking-tight font-mono word-color">
                 {uploadSpeed || '0.00'}
               </span>
-              <span className="speedtest-metric-unit text-sm font-black word-color">Mbps</span>
+              <span className="speedtest-metric-unit text-sm font-medium word-color opacity-75">Mbps</span>
             </div>
           </div>
 
           {/* Jitter & Latency side parameters stats */}
-          <div className="sm:col-span-2 lg:col-span-1 p-5 sm:p-6 GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-3xl">
-            <h3 className="text-[10px] font-extrabold uppercase tracking-widest opacity-40 word-color mb-4">{d.pingParams}</h3>
+          <div className="sm:col-span-2 lg:col-span-1 p-5 sm:p-6 GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-2xl">
+            <h3 className="text-xs font-semibold opacity-65 word-color mb-3.5">{d.pingParams}</h3>
             <div className="grid grid-cols-2 gap-4">
               
               <div className="flex flex-col">
-                <span className="text-[10px] font-mono opacity-50 word-color">{d.latency}</span>
-                <span className="speedtest-metric-val text-2xl font-extrabold tracking-tight font-mono word-color mt-1">
+                <span className="text-xs font-mono opacity-60 word-color">{d.latency}</span>
+                <span className="speedtest-metric-val text-xl sm:text-2xl font-semibold tabular-nums tracking-tight font-mono word-color mt-1">
                   {latency !== null ? `${latency} ms` : '--'}
                 </span>
               </div>
 
               <div className="flex flex-col">
-                <span className="text-[10px] font-mono opacity-50 word-color">{d.jitter}</span>
-                <span className="speedtest-metric-val text-2xl font-extrabold tracking-tight font-mono word-color mt-1">
+                <span className="text-xs font-mono opacity-60 word-color">{d.jitter}</span>
+                <span className="speedtest-metric-val text-xl sm:text-2xl font-semibold tabular-nums tracking-tight font-mono word-color mt-1">
                   {jitter !== null ? `${jitter} ms` : '--'}
                 </span>
               </div>
@@ -1905,14 +1898,14 @@ export default function SpeedTestTab({ language = 'English' }: SpeedTestTabProps
             onClick={runSpeedTest}
             disabled={isTestingSpeed}
             style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
-            className={`speedtest-action-button sm:col-span-2 lg:col-span-1 w-full min-h-[48px] py-4 rounded-2xl font-bold transition-all flex items-center justify-center gap-2 !text-white text-white ${
+            className={`speedtest-action-button sm:col-span-2 lg:col-span-1 w-full min-h-[46px] py-3.5 rounded-xl font-medium text-sm transition-colors flex items-center justify-center gap-2 !text-white text-white ${
               isTestingSpeed
-                ? 'bg-gradient-to-r from-purple-600/80 to-indigo-600/80 cursor-not-allowed shadow-md opacity-90'
-                : 'cursor-pointer bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 shadow-lg shadow-purple-500/10 hover:shadow-purple-500/25'
+                ? 'bg-indigo-500/80 cursor-not-allowed opacity-90'
+                : 'cursor-pointer bg-indigo-500 hover:bg-indigo-600'
             }`}
           >
-            <RefreshCw size={16} className={`!text-white text-white ${isTestingSpeed ? 'animate-spin' : ''}`} style={{ color: '#ffffff', stroke: '#ffffff' }} />
-            <span className="speedtest-btn-text !text-white text-white font-bold" style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}>
+            <RefreshCw size={15} className={`!text-white text-white ${isTestingSpeed ? 'animate-spin' : ''}`} style={{ color: '#ffffff', stroke: '#ffffff' }} />
+            <span className="speedtest-btn-text !text-white text-white font-medium" style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}>
               {isTestingSpeed ? d.diagnosticsRunning : testPhase === 'complete' ? d.retryBenchmark : d.runBenchmark}
             </span>
           </button>
@@ -1922,26 +1915,26 @@ export default function SpeedTestTab({ language = 'English' }: SpeedTestTabProps
       </div>
 
       {/* Network Quality Score Webcard */}
-      <div className="w-full GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-3xl p-6 sm:p-8 flex flex-col gap-4">
+      <div className="w-full GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-2xl p-6 sm:p-7 flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Info size={18} className="text-purple-500 shrink-0" />
-            <h2 className="text-lg sm:text-xl font-bold tracking-tight word-color">
+            <Info size={17} className="text-indigo-500 dark:text-indigo-400 shrink-0" />
+            <h2 className="text-base sm:text-lg font-semibold tracking-tight word-color">
               {nqs.title}
             </h2>
           </div>
           {!hasQualityScore && (
-            <span className="text-xs font-medium word-color opacity-50">
+            <span className="text-xs font-medium word-color opacity-60">
               {nqs.pending}
             </span>
           )}
         </div>
 
-        <div className="nqs-rate-card w-full rounded-2xl border border-black/10 dark:border-white/10 bg-white/75 dark:bg-white/[0.04] px-5 sm:px-8 py-5 sm:py-6 grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-4 items-center">
+        <div className="nqs-rate-card w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.03] dark:bg-white/[0.04] px-5 sm:px-8 py-5 grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-4 items-center">
           {/* Streaming */}
           <div className="flex items-center justify-start sm:justify-center gap-4">
-            <div className="shrink-0 word-color opacity-85" aria-hidden="true">
-              <svg viewBox="0 0 42 36" className="w-10 h-9" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <div className="shrink-0 word-color opacity-80" aria-hidden="true">
+              <svg viewBox="0 0 42 36" className="w-10 h-9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="4" width="36" height="24" rx="3" />
                 <polygon points="18,11 27,16 18,21" />
                 <line x1="14" y1="32" x2="28" y2="32" />
@@ -1949,8 +1942,8 @@ export default function SpeedTestTab({ language = 'English' }: SpeedTestTabProps
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
-                <span className="text-sm sm:text-[15px] font-semibold word-color">{nqs.streaming}</span>
-                <span className="text-xs font-mono font-bold text-purple-500">
+                <span className="text-sm font-semibold word-color">{nqs.streaming}</span>
+                <span className="text-xs font-mono font-semibold tabular-nums text-indigo-500 dark:text-indigo-400">
                   {hasQualityScore ? `${qualityScores.streaming.toFixed(1)} / 5` : '— / 5'}
                 </span>
               </div>
@@ -1960,8 +1953,8 @@ export default function SpeedTestTab({ language = 'English' }: SpeedTestTabProps
 
           {/* Gaming */}
           <div className="flex items-center justify-start sm:justify-center gap-4">
-            <div className="shrink-0 word-color opacity-85" aria-hidden="true">
-              <svg viewBox="0 0 44 34" className="w-11 h-9" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <div className="shrink-0 word-color opacity-80" aria-hidden="true">
+              <svg viewBox="0 0 44 34" className="w-11 h-9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 8h20a7 7 0 0 1 6.7 5l2.1 7.8a4.2 4.2 0 0 1-7.2 3.8L29.5 21H14.5l-4.1 3.6a4.2 4.2 0 0 1-7.2-3.8L5.3 13A7 7 0 0 1 12 8z" />
                 <line x1="12" y1="12.5" x2="12" y2="17.5" />
                 <line x1="9.5" y1="15" x2="14.5" y2="15" />
@@ -1971,8 +1964,8 @@ export default function SpeedTestTab({ language = 'English' }: SpeedTestTabProps
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
-                <span className="text-sm sm:text-[15px] font-semibold word-color">{nqs.gaming}</span>
-                <span className="text-xs font-mono font-bold text-purple-500">
+                <span className="text-sm font-semibold word-color">{nqs.gaming}</span>
+                <span className="text-xs font-mono font-semibold tabular-nums text-indigo-500 dark:text-indigo-400">
                   {hasQualityScore ? `${qualityScores.gaming.toFixed(1)} / 5` : '— / 5'}
                 </span>
               </div>
@@ -1982,16 +1975,16 @@ export default function SpeedTestTab({ language = 'English' }: SpeedTestTabProps
 
           {/* Video Calls */}
           <div className="flex items-center justify-start sm:justify-center gap-4">
-            <div className="shrink-0 word-color opacity-85" aria-hidden="true">
-              <svg viewBox="0 0 42 32" className="w-10 h-8" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <div className="shrink-0 word-color opacity-80" aria-hidden="true">
+              <svg viewBox="0 0 42 32" className="w-10 h-8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="5" width="25" height="22" rx="2.5" />
                 <path d="M28 12.5l10-5.5v18l-10-5.5z" />
               </svg>
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
-                <span className="text-sm sm:text-[15px] font-semibold word-color">{nqs.videoCalls}</span>
-                <span className="text-xs font-mono font-bold text-purple-500">
+                <span className="text-sm font-semibold word-color">{nqs.videoCalls}</span>
+                <span className="text-xs font-mono font-semibold tabular-nums text-indigo-500 dark:text-indigo-400">
                   {hasQualityScore ? `${qualityScores.videoCalls.toFixed(1)} / 5` : '— / 5'}
                 </span>
               </div>
@@ -2000,20 +1993,20 @@ export default function SpeedTestTab({ language = 'English' }: SpeedTestTabProps
           </div>
         </div>
 
-        <div className="nqs-details-card rounded-2xl border border-purple-500/20 bg-purple-500/5 px-5 py-4 text-xs sm:text-sm space-y-3">
+        <div className="nqs-details-card rounded-xl border border-black/8 dark:border-white/10 bg-black/[0.025] dark:bg-white/[0.03] px-5 py-4 text-xs sm:text-sm space-y-3">
           <p className="word-color opacity-80 leading-relaxed">{nqs.desc}</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-3 rounded-xl bg-black/5 dark:bg-white/5">
-              <div className="font-bold text-purple-500 mb-0.5">{nqs.streaming}</div>
-              <p className="text-xs word-color opacity-70">{nqs.streamingHint}</p>
+            <div className="p-3 rounded-lg bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/8">
+              <div className="font-semibold text-indigo-500 dark:text-indigo-400 mb-0.5">{nqs.streaming}</div>
+              <p className="text-xs word-color opacity-75">{nqs.streamingHint}</p>
             </div>
-            <div className="p-3 rounded-xl bg-black/5 dark:bg-white/5">
-              <div className="font-bold text-purple-500 mb-0.5">{nqs.gaming}</div>
-              <p className="text-xs word-color opacity-70">{nqs.gamingHint}</p>
+            <div className="p-3 rounded-lg bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/8">
+              <div className="font-semibold text-indigo-500 dark:text-indigo-400 mb-0.5">{nqs.gaming}</div>
+              <p className="text-xs word-color opacity-75">{nqs.gamingHint}</p>
             </div>
-            <div className="p-3 rounded-xl bg-black/5 dark:bg-white/5">
-              <div className="font-bold text-purple-500 mb-0.5">{nqs.videoCalls}</div>
-              <p className="text-xs word-color opacity-70">{nqs.videoCallsHint}</p>
+            <div className="p-3 rounded-lg bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/8">
+              <div className="font-semibold text-indigo-500 dark:text-indigo-400 mb-0.5">{nqs.videoCalls}</div>
+              <p className="text-xs word-color opacity-75">{nqs.videoCallsHint}</p>
             </div>
           </div>
         </div>

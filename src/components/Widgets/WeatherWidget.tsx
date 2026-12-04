@@ -1824,7 +1824,7 @@ export default function WeatherWidget({ language = 'English' }: { language?: str
   };
 
   return (
-    <div className="weather-huawei-style rounded-[2rem] sm:rounded-[2.25rem] p-5 sm:p-7 lg:p-8 h-full flex flex-col justify-center relative overflow-visible transition-all group">
+    <div className="weather-huawei-style rounded-2xl p-5 sm:p-7 lg:p-8 h-full flex flex-col justify-center relative overflow-visible transition-all group">
       {isEditing ? (
         /* Location Setup View */
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6 lg:gap-10 w-full">
@@ -2064,14 +2064,14 @@ export default function WeatherWidget({ language = 'English' }: { language?: str
             <div
               role="group"
               aria-label={dictionary.forecastSwitchAria}
-              className="inline-flex items-center p-0.5 rounded-xl bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15 shrink-0"
+              className="inline-flex items-center p-0.5 rounded-lg bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15 shrink-0"
             >
               <button
                 type="button"
                 onClick={() => setForecastMode('hr')}
                 aria-pressed={forecastMode === 'hr'}
                 title={dictionary.hourlyForecast}
-                className={`px-2 sm:px-2.5 py-1 rounded-[10px] text-[11px] sm:text-xs font-bold leading-none transition-all cursor-pointer select-none whitespace-nowrap ${
+                className={`px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold leading-none transition-colors cursor-pointer select-none whitespace-nowrap ${
                   forecastMode === 'hr'
                     ? 'bg-indigo-500 text-white shadow-xs'
                     : 'opacity-70 hover:opacity-100 bg-transparent'
@@ -2084,7 +2084,7 @@ export default function WeatherWidget({ language = 'English' }: { language?: str
                 onClick={() => setForecastMode('day')}
                 aria-pressed={forecastMode === 'day'}
                 title={dictionary.dailyForecast}
-                className={`px-2 sm:px-2.5 py-1 rounded-[10px] text-[11px] sm:text-xs font-bold leading-none transition-all cursor-pointer select-none whitespace-nowrap ${
+                className={`px-2 sm:px-2.5 py-1 rounded-md text-[11px] sm:text-xs font-semibold leading-none transition-colors cursor-pointer select-none whitespace-nowrap ${
                   forecastMode === 'day'
                     ? 'bg-indigo-500 text-white shadow-xs'
                     : 'opacity-70 hover:opacity-100 bg-transparent'

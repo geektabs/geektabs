@@ -169,16 +169,16 @@ function sanitizeString(raw: unknown, fallback: string, maxLen: number): string 
 }
 
 function sanitizeCloudTheme(rawTheme: unknown): string {
-  const themeStr = typeof rawTheme === 'string' ? rawTheme : 'default-earth';
+  const themeStr = typeof rawTheme === 'string' ? rawTheme : 'studio-light';
   if (
     themeStr.startsWith('data:') ||
     themeStr.startsWith('blob:') ||
     themeStr.startsWith('idb-wall://') ||
     themeStr.length > 2048
   ) {
-    return 'default-earth';
+    return 'studio-light';
   }
-  return themeStr || 'default-earth';
+  return themeStr || 'studio-light';
 }
 
 export async function buildLocalWorkspacePayload(
@@ -450,7 +450,7 @@ export async function applyCloudBackupToLocal(backup: CloudWorkspaceBackupDoc): 
         (currentTheme.startsWith('idb-wall://') ||
           currentTheme.startsWith('data:') ||
           currentTheme.startsWith('blob:')) &&
-        s.theme === 'default-earth';
+        (s.theme === 'studio-light' || s.theme === 'default-earth');
 
       if (s.theme && !preserveLocalWallpaper) {
         window.localStorage.setItem('GeekTabs-theme', JSON.stringify(s.theme));

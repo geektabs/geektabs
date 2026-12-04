@@ -30,6 +30,7 @@ interface DockProps {
   isDarkMode: boolean;
   language: string;
   setLanguage: (language: string) => void;
+  onAdminLogoTrigger?: () => void;
 }
 
 const NAV_ITEMS = [
@@ -270,7 +271,7 @@ const DOCK_T: Record<string, {
   },
 };
 
-export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, isDarkMode, language, setLanguage }: DockProps) {
+export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, isDarkMode, language, setLanguage, onAdminLogoTrigger }: DockProps) {
   const dt = DOCK_T[language] || DOCK_T.English;
   const at = getAuthStrings(language);
   const { user, openAuthModal } = useAuth();
@@ -281,6 +282,8 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
   const menuRef = useRef<HTMLDivElement>(null);
   const langRef = useRef<HTMLDivElement>(null);
   const shareRef = useRef<HTMLDivElement>(null);
+  const logoClickCountRef = useRef(0);
+  const logoClickTimerRef = useRef<number | null>(null);
 
   const rawOrigin =
     typeof window !== 'undefined' && window.location.origin
@@ -431,25 +434,47 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
     <>
       {/* Universal Top Menu Bar */}
       <header
-        className={`top-menu-bar isolate fixed top-0 left-0 right-0 z-[60] flex flex-row items-center justify-center border-b backdrop-blur-xl shadow-xs transition-colors duration-200 [text-shadow:none] ${
+        className={`top-menu-bar isolate fixed top-0 left-0 right-0 z-[60] flex flex-row items-center justify-center border-b transition-colors duration-200 [text-shadow:none] ${
           isDarkMode
-            ? 'bg-slate-900/90 border-white/10 text-white'
-            : 'bg-white/90 border-black/10 text-slate-900'
+            ? 'bg-[#0f1117]/82 backdrop-blur-xl border-white/12 text-white'
+            : 'bg-white/95 backdrop-blur-md border-slate-200/85 text-slate-900'
         }`}
       >
         <div className="w-full px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between relative">
           {/* Logo / Brand Indicator (left side corner) */}
-          <a
+          <button
+            type="button"
             id="brand-logo-button"
-            href="/"
-            className="flex items-center gap-2 cursor-pointer select-none [text-shadow:none] z-10 shrink-0"
+            className="flex items-center gap-2 cursor-pointer select-none [text-shadow:none] z-20 shrink-0 bg-transparent border-0 p-0 focus:outline-none"
+            onMouseDown={(e) => {
+              if (e.detail > 1) {
+                e.preventDefault();
+              }
+            }}
             onClick={(e) => {
               e.preventDefault();
-              setActiveTab('home');
+              logoClickCountRef.current += 1;
+              if (logoClickTimerRef.current !== null) {
+                window.clearTimeout(logoClickTimerRef.current);
+              }
+              if (logoClickCountRef.current >= 5) {
+                logoClickCountRef.current = 0;
+                logoClickTimerRef.current = null;
+                setIsMenuOpen(false);
+                onAdminLogoTrigger?.();
+                return;
+              }
+              logoClickTimerRef.current = window.setTimeout(() => {
+                logoClickCountRef.current = 0;
+                logoClickTimerRef.current = null;
+              }, 4000);
+              if (activeTab !== 'home') {
+                setActiveTab('home');
+              }
               setIsMenuOpen(false);
             }}
           >
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#5438dc] to-[#6d4aff] flex items-center justify-center shadow-xs shrink-0 [text-shadow:none]">
+            <div className="w-7 h-7 rounded-lg bg-indigo-500 flex items-center justify-center shadow-xs shrink-0 [text-shadow:none]">
               <span
                 className="text-white font-extrabold text-xs antialiased leading-none [text-shadow:none]"
                 style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
@@ -464,7 +489,7 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
             >
               GeekTabs
             </span>
-          </a>
+          </button>
 
           {/* Desktop Nav Items (centered horizontally in navbar on screens >= xl) */}
           <nav
@@ -515,13 +540,13 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
                 setIsShareOpen(false);
                 setIsMenuOpen((prev) => !prev);
               }}
-              className={`flex items-center gap-2 h-9 min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer shadow-xs active:scale-95 select-none ${
+              className={`flex items-center gap-2 h-9 min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-lg border text-xs sm:text-sm font-medium transition-colors duration-200 cursor-pointer select-none ${
                 isMenuOpen
                   ? isDarkMode
-                    ? 'bg-indigo-950/80 border-indigo-500/50 text-indigo-300 ring-2 ring-indigo-500/25'
-                    : 'bg-indigo-50 border-indigo-200 text-indigo-700 ring-2 ring-indigo-500/20'
+                    ? 'bg-indigo-500/20 border-indigo-400/40 text-indigo-400'
+                    : 'bg-indigo-500/10 border-indigo-500/25 text-indigo-500'
                   : isDarkMode
-                  ? 'bg-slate-800/90 hover:bg-slate-700/80 border-slate-700 text-slate-100'
+                  ? 'bg-white/10 hover:bg-white/15 border-white/12 text-slate-100'
                   : 'bg-slate-100/90 hover:bg-slate-200/80 border-slate-200/90 text-slate-800'
               }`}
               aria-expanded={isMenuOpen}
@@ -529,7 +554,7 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
               aria-label={`${t(language, 'menu')} (${currentPageLabel})`}
             >
               <div className="hidden sm:flex items-center gap-1.5">
-                <span className={isDarkMode ? 'text-indigo-400' : 'text-indigo-600'}>
+                <span className={isDarkMode ? 'text-indigo-400' : 'text-indigo-500'}>
                   <CurrentIcon size={16} />
                 </span>
                 <span
@@ -542,7 +567,7 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
               </div>
               <div
                 className={`hidden sm:block w-px h-3.5 mx-0.5 ${
-                  isDarkMode ? 'bg-slate-700' : 'bg-slate-300'
+                  isDarkMode ? 'bg-white/15' : 'bg-slate-300'
                 }`}
               />
               <div
@@ -555,7 +580,7 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
                   size={13}
                   className={`transition-transform duration-200 ${
                     isMenuOpen
-                      ? `rotate-180 ${isDarkMode ? 'text-indigo-400' : 'text-indigo-600'}`
+                      ? `rotate-180 ${isDarkMode ? 'text-indigo-400' : 'text-indigo-500'}`
                       : ''
                   }`}
                 />
@@ -583,9 +608,9 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
                   ? user.displayName || user.email || at.navAccountTitle
                   : at.navSignInTitle
               }
-              className={`flex items-center gap-1.5 h-9 min-h-[36px] px-2.5 sm:px-3 rounded-xl border text-xs font-semibold transition-all duration-200 cursor-pointer shadow-xs active:scale-95 select-none ${
+              className={`flex items-center gap-1.5 h-9 min-h-[36px] px-2.5 sm:px-3 rounded-lg border text-xs font-semibold transition-colors duration-200 cursor-pointer select-none ${
                 isDarkMode
-                  ? 'bg-slate-800/90 hover:bg-slate-700/80 border-slate-700 text-slate-100'
+                  ? 'bg-white/10 hover:bg-white/15 border-white/12 text-slate-100'
                   : 'bg-slate-100/90 hover:bg-slate-200/80 border-slate-200/90 text-slate-800'
               }`}
             >
@@ -597,7 +622,7 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
                   className="w-5 h-5 rounded-full object-cover shrink-0"
                 />
               ) : user ? (
-                <div className="w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+                <div className="w-5 h-5 rounded-full bg-indigo-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0">
                   {(user.displayName || user.email || 'U').charAt(0).toUpperCase()}
                 </div>
               ) : (
@@ -624,19 +649,19 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
                 aria-label={dt.share}
                 aria-expanded={isShareOpen}
                 aria-haspopup="dialog"
-                className={`flex items-center gap-1.5 h-9 min-h-[36px] px-2.5 sm:px-3 rounded-xl border text-xs font-semibold transition-all duration-200 cursor-pointer shadow-xs active:scale-95 select-none ${
+                className={`flex items-center gap-1.5 h-9 min-h-[36px] px-2.5 sm:px-3 rounded-lg border text-xs font-semibold transition-colors duration-200 cursor-pointer select-none ${
                   isShareOpen
                     ? isDarkMode
-                      ? 'bg-indigo-950/80 border-indigo-500/50 text-indigo-300 ring-2 ring-indigo-500/25'
-                      : 'bg-indigo-50 border-indigo-200 text-indigo-700 ring-2 ring-indigo-500/20'
+                      ? 'bg-indigo-500/20 border-indigo-400/40 text-indigo-400'
+                      : 'bg-indigo-500/10 border-indigo-500/25 text-indigo-500'
                     : isDarkMode
-                    ? 'bg-slate-800/90 hover:bg-slate-700/80 border-slate-700 text-slate-100'
+                    ? 'bg-white/10 hover:bg-white/15 border-white/12 text-slate-100'
                     : 'bg-slate-100/90 hover:bg-slate-200/80 border-slate-200/90 text-slate-800'
                 }`}
               >
                 <Share2
                   size={16}
-                  className={isShareOpen ? (isDarkMode ? 'text-indigo-400' : 'text-indigo-600') : ''}
+                  className={isShareOpen ? (isDarkMode ? 'text-indigo-400' : 'text-indigo-500') : ''}
                 />
                 <span className="hidden 2xl:inline">{dt.share}</span>
               </button>
@@ -689,7 +714,7 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
                         }}
                       />
                       <div className="relative z-10 p-3.5 flex items-start gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#5438dc] to-[#6d4aff] flex items-center justify-center shadow-md shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-indigo-500 flex items-center justify-center shadow-md shrink-0">
                           <span
                             className="font-extrabold text-base leading-none"
                             style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
@@ -753,7 +778,7 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
                       <button
                         type="button"
                         onClick={handleCopyShareLink}
-                        className="text-xs sm:text-sm font-bold text-[#0284c7] hover:text-[#0369a1] dark:text-sky-400 dark:hover:text-sky-300 shrink-0 cursor-pointer flex items-center gap-1 transition-colors"
+                        className="text-xs sm:text-sm font-bold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 shrink-0 cursor-pointer flex items-center gap-1 transition-colors"
                       >
                         {copiedShareLink ? (
                           <>
@@ -788,19 +813,19 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
                     aria-label={dt.language}
                     aria-expanded={isLangOpen}
                     aria-haspopup="listbox"
-                    className={`flex items-center gap-1.5 h-9 min-h-[36px] px-2.5 sm:px-3 rounded-xl border text-xs font-semibold transition-all duration-200 cursor-pointer shadow-xs active:scale-95 select-none ${
+                    className={`flex items-center gap-1.5 h-9 min-h-[36px] px-2.5 sm:px-3 rounded-lg border text-xs font-semibold transition-colors duration-200 cursor-pointer select-none ${
                       isLangOpen
                         ? isDarkMode
-                          ? 'bg-indigo-950/80 border-indigo-500/50 text-indigo-300 ring-2 ring-indigo-500/25'
-                          : 'bg-indigo-50 border-indigo-200 text-indigo-700 ring-2 ring-indigo-500/20'
+                          ? 'bg-indigo-500/20 border-indigo-400/40 text-indigo-400'
+                          : 'bg-indigo-500/10 border-indigo-500/25 text-indigo-500'
                         : isDarkMode
-                        ? 'bg-slate-800/90 hover:bg-slate-700/80 border-slate-700 text-slate-100'
+                        ? 'bg-white/10 hover:bg-white/15 border-white/12 text-slate-100'
                         : 'bg-slate-100/90 hover:bg-slate-200/80 border-slate-200/90 text-slate-800'
                     }`}
                   >
                     <Globe
                       size={16}
-                      className={isLangOpen ? (isDarkMode ? 'text-indigo-400' : 'text-indigo-600') : ''}
+                      className={isLangOpen ? (isDarkMode ? 'text-indigo-400' : 'text-indigo-500') : ''}
                     />
                     <span className="hidden 2xl:inline max-w-[130px] truncate">{displayBadge}</span>
                     <ChevronDown
@@ -841,7 +866,7 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
                             setLanguage(opt.value);
                             setIsLangOpen(false);
                           }}
-                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl transition-colors cursor-pointer text-left ${
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition-colors cursor-pointer text-left ${
                             isSelected
                               ? 'bg-indigo-500 text-white'
                               : isDarkMode
@@ -922,7 +947,7 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
                     <div className="flex items-center gap-2 min-w-0">
                       <Menu
                         size={15}
-                        className={`shrink-0 ${isDarkMode ? 'text-indigo-400' : 'text-indigo-600'}`}
+                        className={`shrink-0 ${isDarkMode ? 'text-indigo-400' : 'text-indigo-500'}`}
                       />
                       <span
                         className={`text-xs font-bold uppercase tracking-wider shrink-0 ${
@@ -934,8 +959,8 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold truncate ${
                           isDarkMode
-                            ? 'bg-indigo-950/90 text-indigo-300 border border-indigo-500/30'
-                            : 'bg-indigo-50 text-indigo-700 border border-indigo-200/80'
+                            ? 'bg-indigo-500/20 text-indigo-400 border border-indigo-400/30'
+                            : 'bg-indigo-500/10 text-indigo-500 border border-indigo-500/20'
                         }`}
                       >
                         <CurrentIcon size={11} className="shrink-0" />
@@ -969,11 +994,11 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
                             setActiveTab(item.key);
                             setIsMenuOpen(false);
                           }}
-                          className={`w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-[14.5px] sm:text-sm font-medium transition-all text-left cursor-pointer group select-none ${
+                          className={`w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-[14.5px] sm:text-sm font-medium transition-colors text-left cursor-pointer group select-none ${
                             isActive
                               ? isDarkMode
-                                ? 'bg-indigo-950/80 border border-indigo-500/40 text-indigo-300 font-semibold shadow-xs'
-                                : 'bg-indigo-50 border border-indigo-200/80 text-indigo-700 font-semibold shadow-xs'
+                                ? 'bg-indigo-500/20 border border-indigo-400/35 text-indigo-400 font-semibold'
+                                : 'bg-indigo-500/10 border border-indigo-500/25 text-indigo-500 font-semibold'
                               : isDarkMode
                               ? 'text-slate-300 hover:bg-slate-800/80 hover:text-white active:bg-slate-700/80'
                               : 'text-slate-700 hover:bg-slate-100/90 hover:text-slate-950 active:bg-slate-200/70'
@@ -983,7 +1008,7 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
                             <div
                               className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center transition-colors shrink-0 ${
                                 isActive
-                                  ? 'bg-indigo-600 text-white shadow-xs'
+                                  ? 'bg-indigo-500 text-white'
                                   : isDarkMode
                                   ? 'bg-slate-800 text-slate-400 group-hover:bg-slate-700 group-hover:text-white'
                                   : 'bg-slate-100 text-slate-600 group-hover:bg-slate-200 group-hover:text-slate-900'
@@ -997,8 +1022,8 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
                             <div
                               className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${
                                 isDarkMode
-                                  ? 'bg-indigo-900/80 text-indigo-300'
-                                  : 'bg-indigo-100 text-indigo-600'
+                                  ? 'bg-indigo-500/30 text-indigo-400'
+                                  : 'bg-indigo-500/15 text-indigo-500'
                               }`}
                             >
                               <Check size={12} strokeWidth={3} />
@@ -1023,11 +1048,11 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
                       setActiveTab('settings');
                       setIsMenuOpen(false);
                     }}
-                    className={`w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-[14.5px] sm:text-sm font-medium transition-all text-left cursor-pointer group select-none ${
+                    className={`w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-[14.5px] sm:text-sm font-medium transition-colors text-left cursor-pointer group select-none ${
                       activeTab === 'settings'
                         ? isDarkMode
-                          ? 'bg-indigo-950/80 border border-indigo-500/40 text-indigo-300 font-semibold shadow-xs'
-                          : 'bg-indigo-50 border border-indigo-200/80 text-indigo-700 font-semibold shadow-xs'
+                          ? 'bg-indigo-500/20 border border-indigo-400/35 text-indigo-400 font-semibold'
+                          : 'bg-indigo-500/10 border border-indigo-500/25 text-indigo-500 font-semibold'
                         : isDarkMode
                         ? 'text-slate-300 hover:bg-slate-800/80 hover:text-white active:bg-slate-700/80'
                         : 'text-slate-700 hover:bg-slate-100/90 hover:text-slate-950 active:bg-slate-200/70'
@@ -1037,7 +1062,7 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
                       <div
                         className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center transition-colors shrink-0 ${
                           activeTab === 'settings'
-                            ? 'bg-indigo-600 text-white shadow-xs'
+                            ? 'bg-indigo-500 text-white'
                             : isDarkMode
                             ? 'bg-slate-800 text-slate-400 group-hover:bg-slate-700 group-hover:text-white'
                             : 'bg-slate-100 text-slate-600 group-hover:bg-slate-200 group-hover:text-slate-900'
@@ -1051,8 +1076,8 @@ export default function Dock({ activeTab, setActiveTab, currentTheme, setTheme, 
                       <div
                         className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${
                           isDarkMode
-                            ? 'bg-indigo-900/80 text-indigo-300'
-                            : 'bg-indigo-100 text-indigo-600'
+                            ? 'bg-indigo-500/30 text-indigo-400'
+                            : 'bg-indigo-500/15 text-indigo-500'
                         }`}
                       >
                         <Check size={12} strokeWidth={3} />
@@ -1084,10 +1109,12 @@ function DockItem({
   onClick: () => void;
   isDarkMode?: boolean;
 }) {
-  const activeColorClass = 'text-indigo-600 font-semibold';
+  const activeColorClass = isDarkMode
+    ? 'text-indigo-400 font-semibold'
+    : 'text-indigo-500 font-semibold';
   const inactiveColorClass = isDarkMode
     ? 'text-slate-300 hover:text-white hover:bg-white/10'
-    : 'text-slate-600 hover:text-slate-900 hover:bg-black/5';
+    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80';
 
   return (
     <a
@@ -1097,15 +1124,19 @@ function DockItem({
         onClick();
       }}
       aria-current={active ? 'page' : undefined}
-      className={`relative px-3 py-1.5 rounded-full text-xs transition-colors duration-200 flex items-center gap-1.5 whitespace-nowrap outline-none shrink-0 cursor-pointer ${
+      className={`relative px-3 py-1.5 rounded-lg text-xs transition-colors duration-200 flex items-center gap-1.5 whitespace-nowrap outline-none shrink-0 cursor-pointer ${
         active ? activeColorClass : inactiveColorClass
       }`}
     >
       {active && (
         <motion.div
           layoutId="active-dock-pill"
-          className="absolute inset-0 rounded-full -z-10 bg-indigo-500/15 border border-indigo-500/20"
-          transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+          className={`absolute inset-0 rounded-lg -z-10 ${
+            isDarkMode
+              ? 'bg-indigo-500/20 border border-indigo-400/30'
+              : 'bg-indigo-500/10 border border-indigo-500/20'
+          }`}
+          transition={{ duration: 0.18, ease: 'easeOut' }}
         />
       )}
       <div className="flex items-center justify-center shrink-0">{icon}</div>

@@ -396,7 +396,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
 
   // Desktop browsers without deferred beforeinstallprompt (e.g. Safari/Firefox or before Chromium fires)
   return (
-    <div className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-indigo-50 border border-indigo-200/80 text-[#6143f7] text-xs font-bold shrink-0">
+    <div className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-indigo-50 border border-indigo-200/80 text-indigo-500 text-xs font-bold shrink-0">
       <Download size={14} className="shrink-0" />
       <span>{copy.useAddressBar}</span>
     </div>

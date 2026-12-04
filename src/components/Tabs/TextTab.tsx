@@ -801,6 +801,13 @@ export default function TextTab({
     if (isSolid) {
       return { backgroundColor: SOLIDS_MAP[currentTheme] };
     }
+    if (currentTheme === 'studio-light') {
+      return {
+        backgroundColor: '#f8fafc',
+        backgroundImage:
+          'radial-gradient(ellipse 85% 45% at 50% -8%, rgba(99, 102, 241, 0.08) 0%, rgba(199, 210, 254, 0.06) 45%, transparent 75%)',
+      };
+    }
     if (currentTheme === 'light-grey' || currentTheme === 'light-slate') {
       return { backgroundColor: '#f8fafc' };
     }
@@ -813,10 +820,14 @@ export default function TextTab({
     return { background: wp.overlay };
   };
 
-  const isDefaultLight = currentTheme === 'light-grey' || currentTheme === 'light-slate' || currentTheme === 'white-clean';
+  const isDefaultLight =
+    currentTheme === 'studio-light' ||
+    currentTheme === 'light-grey' ||
+    currentTheme === 'light-slate' ||
+    currentTheme === 'white-clean';
   const isDefaultGradient = textColor === 'default' && (!isDarkMode || isDefaultLight);
   const effectiveTextColor = textColor === 'default'
-    ? (isDarkMode && !isDefaultLight ? '#ffffff' : '#6143f7')
+    ? (isDarkMode && !isDefaultLight ? '#ffffff' : '#0f172a')
     : textColor;
 
   const [currentTime, setCurrentTime] = useState(new Date());

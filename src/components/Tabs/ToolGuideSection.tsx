@@ -1658,37 +1658,37 @@ export default function ToolGuideSection({
   return (
     <section
       aria-label={guide.title}
-      className="w-full mt-12 sm:mt-16 GeekTabs-card rounded-3xl p-6 sm:p-8 shadow-xl space-y-6"
+      className="w-full mt-10 sm:mt-12 GeekTabs-card tool-guide-card rounded-2xl p-6 sm:p-8 space-y-6"
     >
-      <div className="space-y-2 border-b border-black/10 dark:border-white/10 pb-5">
-        <HeadingTag className="text-lg sm:text-xl font-black tracking-tight word-color">
+      <div className="space-y-1.5 border-b border-black/10 dark:border-white/10 pb-4">
+        <HeadingTag className="text-lg sm:text-xl font-semibold tracking-tight word-color">
           {guide.title}
         </HeadingTag>
-        <p className="text-xs sm:text-sm leading-relaxed word-color opacity-80">
+        <p className="text-xs sm:text-sm leading-relaxed word-color opacity-75">
           {guide.overview}
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
         {guide.highlights.map((item) => (
           <div
             key={item.heading}
-            className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 space-y-1.5"
+            className="tool-guide-subpanel p-4 rounded-xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/10 space-y-1"
           >
-            <SubHeadingTag className="text-sm font-bold word-color">{item.heading}</SubHeadingTag>
+            <SubHeadingTag className="text-sm font-semibold word-color">{item.heading}</SubHeadingTag>
             <p className="text-xs sm:text-sm word-color opacity-75 leading-relaxed">{item.body}</p>
           </div>
         ))}
       </div>
 
       <div className="space-y-3 pt-1">
-        <SubHeadingTag className="text-xs font-bold uppercase tracking-widest word-color opacity-65">
+        <SubHeadingTag className="text-xs font-semibold word-color opacity-65">
           {bundle.faqHeading}
         </SubHeadingTag>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {guide.faqs.map((faq) => (
             <div key={faq.q} className="space-y-1">
-              <FaqItemTag className="text-xs sm:text-sm font-bold word-color">{faq.q}</FaqItemTag>
+              <FaqItemTag className="text-xs sm:text-sm font-semibold word-color">{faq.q}</FaqItemTag>
               <p className="text-xs sm:text-sm word-color opacity-75 leading-relaxed">{faq.a}</p>
             </div>
           ))}

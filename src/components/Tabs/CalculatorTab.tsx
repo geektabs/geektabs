@@ -1554,57 +1554,42 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
   }, [ratesUpdatedAt, locale]);
 
   const btnClass =
-    'flex items-center justify-center p-3 h-14 text-xl font-medium rounded-lg transition-all active:scale-[0.98]';
+    'flex items-center justify-center p-3 h-14 text-xl font-medium rounded-lg transition-colors cursor-pointer';
   const numBtnClass = `${btnClass} calculator-btn GeekTabs-card hover:bg-black/5 dark:hover:bg-white/5 word-color`;
   const actionBtnClass = numBtnClass;
-  const equalsBtnClass = `${btnClass} calculator-btn calculator-equals-btn bg-indigo-600 hover:bg-indigo-700 text-white font-bold !text-white`;
+  const equalsBtnClass = `${btnClass} calculator-btn calculator-equals-btn bg-indigo-500 hover:bg-indigo-600 text-white font-semibold !text-white`;
 
   const modeTabs: Array<{
     id: CalcMode;
     label: string;
     icon: React.ReactNode;
-    activeGradient: string;
-    inactiveTint: string;
-    iconColor: string;
   }> = [
     {
       id: 'simple',
       label: dictionary.simple,
       icon: <Calculator size={15} />,
-      activeGradient: 'from-indigo-500 to-violet-600 shadow-indigo-500/30',
-      inactiveTint: 'hover:bg-indigo-500/10 border-indigo-500/20',
-      iconColor: 'text-indigo-500',
     },
     {
       id: 'tips',
       label: dictionary.tips,
       icon: <Coins size={15} />,
-      activeGradient: 'from-amber-500 to-orange-500 shadow-amber-500/30',
-      inactiveTint: 'hover:bg-amber-500/10 border-amber-500/20',
-      iconColor: 'text-amber-500',
     },
     {
       id: 'currency',
       label: dictionary.currency,
       icon: <ArrowLeftRight size={15} />,
-      activeGradient: 'from-sky-500 to-blue-600 shadow-sky-500/30',
-      inactiveTint: 'hover:bg-sky-500/10 border-sky-500/20',
-      iconColor: 'text-sky-500',
     },
     {
       id: 'tax',
       label: dictionary.tax,
       icon: <Receipt size={15} />,
-      activeGradient: 'from-emerald-500 to-teal-600 shadow-emerald-500/30',
-      inactiveTint: 'hover:bg-emerald-500/10 border-emerald-500/20',
-      iconColor: 'text-emerald-500',
     },
   ];
 
   return (
     <div className="flex justify-center w-full max-w-6xl mx-auto">
       <div className="w-full rounded-2xl overflow-hidden GeekTabs-card weather-huawei-style webcard-light-grey-bg calculator-tab-card flex flex-col min-h-[540px] sm:min-h-[590px] md:h-[600px]">
-        {/* Top Colorful Sub-Tabs Bar */}
+        {/* Top Sub-Tabs Bar */}
         <div className="calc-tabs-bar px-3 pt-3 pb-2.5 border-b border-black/10 dark:border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-2 shrink-0">
           {modeTabs.map((tab) => {
             const isActive = activeMode === tab.id;
@@ -1615,13 +1600,13 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                 data-calc-tab={tab.id}
                 onClick={() => setActiveMode(tab.id)}
                 style={isActive ? { color: '#ffffff', WebkitTextFillColor: '#ffffff' } : undefined}
-                className={`calc-category-tab flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-0 py-2.5 px-2.5 sm:px-3 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer select-none border ${
+                className={`calc-category-tab flex items-center justify-center gap-1.5 min-h-[42px] sm:min-h-0 py-2 px-3 rounded-lg font-medium text-xs sm:text-sm transition-colors cursor-pointer select-none border ${
                   isActive
-                    ? `calc-mode-tab-active bg-gradient-to-r ${tab.activeGradient} text-white !text-white border-transparent shadow-md`
-                    : `calc-mode-tab ${tab.inactiveTint} bg-black/5 dark:bg-white/5`
+                    ? 'calc-mode-tab-active bg-indigo-500 text-white !text-white border-indigo-500'
+                    : 'calc-mode-tab bg-black/[0.03] dark:bg-white/[0.04] border-black/10 dark:border-white/10 hover:bg-black/[0.06] dark:hover:bg-white/[0.08]'
                 }`}
               >
-                <span className={`shrink-0 ${isActive ? '!text-white text-white' : tab.iconColor}`}>
+                <span className={`shrink-0 ${isActive ? '!text-white text-white' : 'text-indigo-500 dark:text-indigo-400'}`}>
                   {tab.icon}
                 </span>
                 <span className="truncate">{tab.label}</span>
@@ -1639,23 +1624,23 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                 className="mb-2 mt-4 text-right overflow-hidden whitespace-nowrap relative z-10 px-4"
                 style={{ scrollbarWidth: 'none' }}
               >
-                <div className="calculator-display-history text-sm font-medium opacity-80 word-color mb-1 h-5">
+                <div className="calculator-display-history text-sm font-medium tabular-nums opacity-75 word-color mb-1 h-5">
                   {previousValue && operator ? `${previousValue} ${operator}` : ''}
                 </div>
                 <div
-                  className={`calculator-display-main ${
+                  className={`calculator-display-main tabular-nums ${
                     display.length > 12
                       ? 'text-3xl'
                       : display.length > 9
                       ? 'text-4xl'
                       : 'text-5xl'
-                  } font-semibold tracking-tight word-color transition-all duration-200`}
+                  } font-semibold tracking-tight word-color transition-colors duration-150`}
                 >
                   {display}
                 </div>
               </div>
 
-              <div className="grid grid-cols-4 gap-1 p-2 relative z-10">
+              <div className="grid grid-cols-4 gap-1.5 p-2 relative z-10">
                 <button onClick={handlePercent} className={actionBtnClass}>
                   %
                 </button>
@@ -1756,10 +1741,10 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                       key={i}
                       className="text-right group cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 p-2 rounded-lg transition-colors"
                     >
-                      <div className="calculator-history-equation text-sm word-color opacity-80 mb-1">
+                      <div className="calculator-history-equation text-sm tabular-nums word-color opacity-80 mb-1">
                         {item.equation}
                       </div>
-                      <div className="calculator-history-result text-2xl font-semibold word-color group-hover:text-indigo-400 transition-colors">
+                      <div className="calculator-history-result text-2xl font-semibold tabular-nums word-color group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">
                         {item.result}
                       </div>
                     </div>
@@ -1769,7 +1754,7 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
               {history.length > 0 && (
                 <button
                   onClick={() => setHistory([])}
-                  className="calculator-history-clear mt-4 p-2 text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/5 rounded-lg word-color transition-colors flex items-center justify-end gap-2 self-end"
+                  className="calculator-history-clear mt-4 p-2 text-sm font-medium hover:bg-black/5 dark:hover:bg-white/5 rounded-lg word-color transition-colors flex items-center justify-end gap-2 self-end cursor-pointer"
                 >
                   <Delete size={16} />
                 </button>
@@ -1784,11 +1769,11 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
               {/* Inputs Panel */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-500 dark:text-indigo-400 flex items-center justify-center shrink-0">
                       <Receipt size={17} />
                     </div>
-                    <h3 className="text-base font-black tracking-tight word-color">
+                    <h3 className="text-base font-semibold tracking-tight word-color">
                       {dictionary.tax}
                     </h3>
                   </div>
@@ -1798,7 +1783,7 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                       setShoppingAmount('0.00');
                       setTaxRate('6.25');
                     }}
-                    className="calc-subcard px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer transition-all"
+                    className="calc-subcard px-2.5 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-1 cursor-pointer transition-colors"
                   >
                     <RotateCcw size={12} />
                     <span>{dictionary.reset}</span>
@@ -1806,11 +1791,11 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-bold uppercase tracking-wider opacity-75 word-color">
+                  <label className="block text-xs font-medium opacity-75 word-color">
                     {dictionary.shoppingAmount}
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base font-bold opacity-60 pointer-events-none">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base font-medium opacity-60 pointer-events-none">
                       $
                     </span>
                     <input
@@ -1823,13 +1808,13 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                       }}
                       onBlur={() => setShoppingAmount((prev) => formatTwoDecimals(prev, '0.00'))}
                       placeholder="0.00"
-                      className="w-full pl-8 pr-4 py-3 rounded-xl text-lg font-bold border focus:outline-none focus:ring-2 focus:ring-emerald-500/40 transition-all"
+                      className="w-full pl-8 pr-4 py-2.5 rounded-lg text-base font-semibold tabular-nums border focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition-colors"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider opacity-75 word-color">
+                  <label className="block text-xs font-medium opacity-75 word-color">
                     {dictionary.taxRate}
                   </label>
                   <div className="relative">
@@ -1845,9 +1830,9 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                       }}
                       onBlur={() => setTaxRate((prev) => formatTaxRate(prev, '0.00'))}
                       placeholder="0.00"
-                      className="w-full pl-4 pr-9 py-3 rounded-xl text-lg font-bold border focus:outline-none focus:ring-2 focus:ring-emerald-500/40 transition-all"
+                      className="w-full pl-4 pr-9 py-2.5 rounded-lg text-base font-semibold tabular-nums border focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition-colors"
                     />
-                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-base font-bold opacity-60 pointer-events-none">
+                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-base font-medium opacity-60 pointer-events-none">
                       %
                     </span>
                   </div>
@@ -1868,10 +1853,10 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                               ? { color: '#ffffff', WebkitTextFillColor: '#ffffff' }
                               : undefined
                           }
-                          className={`min-h-[38px] lg:min-h-0 px-3 py-1.5 lg:px-2.5 lg:py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          className={`min-h-[36px] lg:min-h-0 px-3 py-1.5 lg:px-2.5 lg:py-1 rounded-lg text-xs font-medium tabular-nums border transition-colors cursor-pointer ${
                             active
-                              ? 'calc-rate-pill-active bg-gradient-to-r from-emerald-500 to-teal-600 text-white !text-white shadow-sm'
-                              : 'calc-subcard hover:border-emerald-500/40'
+                              ? 'calc-rate-pill-active bg-indigo-500 hover:bg-indigo-600 text-white !text-white border-indigo-500'
+                              : 'calc-subcard hover:border-indigo-500/45'
                           }`}
                         >
                           {preset}%
@@ -1883,30 +1868,30 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
               </div>
 
               {/* Output Summary Panel */}
-              <div className="calc-subcard rounded-2xl p-5 space-y-4 border">
+              <div className="calc-subcard rounded-xl p-5 space-y-4 border">
                 <div className="flex items-center justify-between py-2 border-b border-black/10 dark:border-white/10">
-                  <span className="text-xs font-bold uppercase tracking-wider opacity-70">
+                  <span className="text-xs font-medium opacity-75">
                     {dictionary.subtotal}
                   </span>
-                  <span className="text-lg font-bold font-mono">
+                  <span className="text-base font-semibold font-mono tabular-nums">
                     ${formatMoney(parsedShopping)}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between py-2 border-b border-black/10 dark:border-white/10">
-                  <span className="text-xs font-bold uppercase tracking-wider opacity-70">
+                  <span className="text-xs font-medium opacity-75">
                     {dictionary.totalSalesTax} ({formatTaxRate(parsedTaxRate)}%)
                   </span>
-                  <span className="text-xl font-black font-mono text-emerald-500">
+                  <span className="text-lg font-semibold font-mono tabular-nums text-indigo-500 dark:text-indigo-400">
                     +${formatMoney(salesTaxAmount)}
                   </span>
                 </div>
 
                 <div className="pt-2">
-                  <p className="text-xs font-bold uppercase tracking-wider opacity-70 mb-1">
+                  <p className="text-xs font-medium opacity-75 mb-1">
                     {dictionary.totalToPay}
                   </p>
-                  <div className="text-3xl sm:text-4xl font-black font-mono tracking-tight text-emerald-500">
+                  <div className="text-3xl sm:text-4xl font-semibold font-mono tabular-nums tracking-tight text-indigo-500 dark:text-indigo-400">
                     ${formatMoney(totalWithTax)}
                   </div>
                 </div>
@@ -1921,11 +1906,11 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
               {/* Inputs Panel */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-500 dark:text-indigo-400 flex items-center justify-center shrink-0">
                       <Coins size={17} />
                     </div>
-                    <h3 className="text-base font-black tracking-tight word-color">
+                    <h3 className="text-base font-semibold tracking-tight word-color">
                       {dictionary.tips}
                     </h3>
                   </div>
@@ -1935,7 +1920,7 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                       setSpentAmount('100.00');
                       setTipsRate('5.00');
                     }}
-                    className="calc-subcard px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer transition-all"
+                    className="calc-subcard px-2.5 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-1 cursor-pointer transition-colors"
                   >
                     <RotateCcw size={12} />
                     <span>{dictionary.reset}</span>
@@ -1943,11 +1928,11 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-bold uppercase tracking-wider opacity-75 word-color">
+                  <label className="block text-xs font-medium opacity-75 word-color">
                     {dictionary.spentAmount}
                   </label>
                   <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base font-bold opacity-60 pointer-events-none">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base font-medium opacity-60 pointer-events-none">
                       $
                     </span>
                     <input
@@ -1960,13 +1945,13 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                       }}
                       onBlur={() => setSpentAmount((prev) => formatTwoDecimals(prev, '0.00'))}
                       placeholder="0.00"
-                      className="w-full pl-8 pr-4 py-3 rounded-xl text-lg font-bold border focus:outline-none focus:ring-2 focus:ring-amber-500/40 transition-all"
+                      className="w-full pl-8 pr-4 py-2.5 rounded-lg text-base font-semibold tabular-nums border focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition-colors"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider opacity-75 word-color">
+                  <label className="block text-xs font-medium opacity-75 word-color">
                     {dictionary.tipsRate}
                   </label>
                   <div className="relative">
@@ -1980,9 +1965,9 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                       }}
                       onBlur={() => setTipsRate((prev) => formatTwoDecimals(prev, '0.00'))}
                       placeholder="0.00"
-                      className="w-full pl-4 pr-9 py-3 rounded-xl text-lg font-bold border focus:outline-none focus:ring-2 focus:ring-amber-500/40 transition-all"
+                      className="w-full pl-4 pr-9 py-2.5 rounded-lg text-base font-semibold tabular-nums border focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition-colors"
                     />
-                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-base font-bold opacity-60 pointer-events-none">
+                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-base font-medium opacity-60 pointer-events-none">
                       %
                     </span>
                   </div>
@@ -2001,10 +1986,10 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                               ? { color: '#ffffff', WebkitTextFillColor: '#ffffff' }
                               : undefined
                           }
-                          className={`min-h-[38px] lg:min-h-0 px-3.5 py-1.5 lg:px-3 lg:py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          className={`min-h-[36px] lg:min-h-0 px-3 py-1.5 lg:px-2.5 lg:py-1 rounded-lg text-xs font-medium tabular-nums border transition-colors cursor-pointer ${
                             active
-                              ? 'calc-rate-pill-active bg-gradient-to-r from-amber-500 to-orange-500 text-white !text-white shadow-sm'
-                              : 'calc-subcard hover:border-amber-500/40'
+                              ? 'calc-rate-pill-active bg-indigo-500 hover:bg-indigo-600 text-white !text-white border-indigo-500'
+                              : 'calc-subcard hover:border-indigo-500/45'
                           }`}
                         >
                           {preset}%
@@ -2016,28 +2001,28 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
               </div>
 
               {/* Output Summary Panel */}
-              <div className="calc-subcard rounded-2xl p-5 space-y-4 border">
+              <div className="calc-subcard rounded-xl p-5 space-y-4 border">
                 <div className="flex items-center justify-between py-2 border-b border-black/10 dark:border-white/10">
-                  <span className="text-xs font-bold uppercase tracking-wider opacity-70">
+                  <span className="text-xs font-medium opacity-75">
                     {dictionary.baseSpending}
                   </span>
-                  <span className="text-lg font-bold font-mono">${formatMoney(parsedSpent)}</span>
+                  <span className="text-base font-semibold font-mono tabular-nums">${formatMoney(parsedSpent)}</span>
                 </div>
 
                 <div className="flex items-center justify-between py-2 border-b border-black/10 dark:border-white/10">
-                  <span className="text-xs font-bold uppercase tracking-wider opacity-70">
+                  <span className="text-xs font-medium opacity-75">
                     {dictionary.totalTips} ({parsedTipsRate.toFixed(2)}%)
                   </span>
-                  <span className="text-xl font-black font-mono text-amber-500">
+                  <span className="text-lg font-semibold font-mono tabular-nums text-indigo-500 dark:text-indigo-400">
                     +${formatMoney(tipsAmount)}
                   </span>
                 </div>
 
                 <div className="pt-2">
-                  <p className="text-xs font-bold uppercase tracking-wider opacity-70 mb-1">
+                  <p className="text-xs font-medium opacity-75 mb-1">
                     {dictionary.totalWithTips}
                   </p>
-                  <div className="text-3xl sm:text-4xl font-black font-mono tracking-tight text-amber-500">
+                  <div className="text-3xl sm:text-4xl font-semibold font-mono tabular-nums tracking-tight text-indigo-500 dark:text-indigo-400">
                     ${formatMoney(totalWithTips)}
                   </div>
                 </div>
@@ -2051,11 +2036,11 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
             {/* Header, Refresh/Reset & Manual/Live Buttons */}
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-500 dark:text-indigo-400 flex items-center justify-center shrink-0">
                   <ArrowLeftRight size={17} />
                 </div>
                 <div>
-                  <h3 className="text-base font-black tracking-tight word-color leading-none">
+                  <h3 className="text-base font-semibold tracking-tight word-color leading-none">
                     {dictionary.currency}
                   </h3>
                   {currencyMode === 'live' && (
@@ -2069,7 +2054,7 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                         href="https://www.investing.com/currencies/streaming-forex-rates-majors"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[11px] font-bold text-sky-500 hover:underline flex items-center gap-1 leading-none"
+                        className="text-[11px] font-medium text-indigo-500 dark:text-indigo-400 hover:underline flex items-center gap-1 leading-none"
                       >
                         <span>{dictionary.sourceLabel}</span>
                         <ExternalLink size={10} />
@@ -2085,12 +2070,12 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                     type="button"
                     onClick={() => fetchLiveRates(true)}
                     disabled={loadingRates}
-                    className="calc-subcard px-3 py-1.5 rounded-lg text-xs font-bold border flex items-center gap-1.5 cursor-pointer transition-all hover:border-sky-500/40 disabled:opacity-60"
+                    className="calc-subcard px-3 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-1.5 cursor-pointer transition-colors hover:border-indigo-500/45 disabled:opacity-60"
                   >
                     {refreshSuccess && !loadingRates ? (
-                      <Check size={12} className="text-emerald-500" />
+                      <Check size={12} className="text-emerald-600 dark:text-emerald-400" />
                     ) : (
-                      <RefreshCw size={12} className={`text-sky-500 ${loadingRates ? 'animate-spin' : ''}`} />
+                      <RefreshCw size={12} className={`text-indigo-500 dark:text-indigo-400 ${loadingRates ? 'animate-spin' : ''}`} />
                     )}
                     <span>
                       {refreshSuccess && !loadingRates
@@ -2105,7 +2090,7 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                       setCurrencyAmount('100');
                       setManualRateInput('1.00');
                     }}
-                    className="calc-subcard px-3 py-1.5 rounded-lg text-xs font-bold border flex items-center gap-1.5 cursor-pointer transition-all hover:border-sky-500/40"
+                    className="calc-subcard px-3 py-1.5 rounded-lg text-xs font-medium border flex items-center gap-1.5 cursor-pointer transition-colors hover:border-indigo-500/45"
                   >
                     <RotateCcw size={12} />
                     <span>{dictionary.reset}</span>
@@ -2125,10 +2110,10 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                       ? { color: '#ffffff', WebkitTextFillColor: '#ffffff' }
                       : undefined
                   }
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer select-none ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer select-none ${
                     currencyMode === 'manual'
-                      ? 'calc-mode-tab-active bg-gradient-to-r from-sky-500 to-blue-600 text-white !text-white border-transparent shadow-sm'
-                      : 'calc-mode-tab hover:border-sky-500/40'
+                      ? 'calc-mode-tab-active bg-indigo-500 text-white !text-white border-indigo-500'
+                      : 'calc-mode-tab hover:border-indigo-500/45'
                   }`}
                 >
                   <span className={currencyMode === 'manual' ? 'text-white !text-white' : ''}>
@@ -2144,10 +2129,10 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                       ? { color: '#ffffff', WebkitTextFillColor: '#ffffff' }
                       : undefined
                   }
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer select-none ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer select-none ${
                     currencyMode === 'live'
-                      ? 'calc-mode-tab-active bg-gradient-to-r from-sky-500 to-blue-600 text-white !text-white border-transparent shadow-sm'
-                      : 'calc-mode-tab hover:border-sky-500/40'
+                      ? 'calc-mode-tab-active bg-indigo-500 text-white !text-white border-indigo-500'
+                      : 'calc-mode-tab hover:border-indigo-500/45'
                   }`}
                 >
                   <span className={currencyMode === 'live' ? 'text-white !text-white' : ''}>
@@ -2162,7 +2147,7 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                 {/* Live: Amount + Currency Pair Row */}
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                   <div className="md:col-span-4 space-y-1">
-                    <label className="block text-xs font-bold uppercase tracking-wider opacity-75 word-color">
+                    <label className="block text-xs font-medium opacity-75 word-color">
                       {dictionary.amount}
                     </label>
                     <input
@@ -2172,18 +2157,18 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                       value={currencyAmount}
                       onChange={(e) => setCurrencyAmount(e.target.value)}
                       placeholder="100"
-                      className="w-full px-3.5 py-2.5 rounded-xl text-base font-bold border focus:outline-none focus:ring-2 focus:ring-sky-500/40"
+                      className="w-full px-3.5 py-2.5 rounded-lg text-base font-semibold tabular-nums border focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                     />
                   </div>
 
                   <div className="md:col-span-3 space-y-1">
-                    <label className="block text-xs font-bold uppercase tracking-wider opacity-75 word-color">
+                    <label className="block text-xs font-medium opacity-75 word-color">
                       {dictionary.from}
                     </label>
                     <select
                       value={fromCurrency}
                       onChange={(e) => setFromCurrency(e.target.value)}
-                      className="calc-select w-full px-3 py-2.5 rounded-xl text-sm font-bold border focus:outline-none focus:ring-2 focus:ring-sky-500/40 cursor-pointer"
+                      className="calc-select w-full px-3 py-2.5 rounded-lg text-sm font-medium border focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer"
                     >
                       {CURRENCIES.map((c) => (
                         <option key={c.code} value={c.code}>
@@ -2201,22 +2186,22 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                         setToCurrency(fromCurrency);
                       }}
                       style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
-                      className="calc-swap-btn w-full md:w-11 h-11 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white !text-white flex items-center justify-center shadow-md cursor-pointer active:scale-95 transition-transform"
+                      className="calc-swap-btn w-full md:w-10 h-10 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white !text-white flex items-center justify-center cursor-pointer transition-colors"
                       title={dictionary.swapCurrencies}
                       aria-label={dictionary.swapCurrencies}
                     >
-                      <ArrowLeftRight size={17} />
+                      <ArrowLeftRight size={16} />
                     </button>
                   </div>
 
                   <div className="md:col-span-3 space-y-1">
-                    <label className="block text-xs font-bold uppercase tracking-wider opacity-75 word-color">
+                    <label className="block text-xs font-medium opacity-75 word-color">
                       {dictionary.to}
                     </label>
                     <select
                       value={toCurrency}
                       onChange={(e) => setToCurrency(e.target.value)}
-                      className="calc-select w-full px-3 py-2.5 rounded-xl text-sm font-bold border focus:outline-none focus:ring-2 focus:ring-sky-500/40 cursor-pointer"
+                      className="calc-select w-full px-3 py-2.5 rounded-lg text-sm font-medium border focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer"
                     >
                       {CURRENCIES.map((c) => (
                         <option key={c.code} value={c.code}>
@@ -2232,7 +2217,7 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                 {/* Manual: Amount + Custom Exchange Rate + Optional Currency Labels */}
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                   <div className="md:col-span-6 space-y-1">
-                    <label className="block text-xs font-bold uppercase tracking-wider opacity-75 word-color">
+                    <label className="block text-xs font-medium opacity-75 word-color">
                       {dictionary.amount}
                     </label>
                     <input
@@ -2242,12 +2227,12 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                       value={currencyAmount}
                       onChange={(e) => setCurrencyAmount(e.target.value)}
                       placeholder="100"
-                      className="no-spinner [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none w-full px-3.5 py-2.5 rounded-xl text-base font-bold border focus:outline-none focus:ring-2 focus:ring-sky-500/40"
+                      className="no-spinner [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none w-full px-3.5 py-2.5 rounded-lg text-base font-semibold tabular-nums border focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                     />
                   </div>
 
                   <div className="md:col-span-6 space-y-1">
-                    <label className="block text-xs font-bold uppercase tracking-wider opacity-75 word-color">
+                    <label className="block text-xs font-medium opacity-75 word-color">
                       {dictionary.exchangeRate} (1 {fromCurrency} → {toCurrency})
                     </label>
                     <input
@@ -2257,20 +2242,20 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                       value={manualRateInput}
                       onChange={(e) => setManualRateInput(e.target.value)}
                       placeholder="1.0000"
-                      className="no-spinner [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none w-full px-3.5 py-2.5 rounded-xl text-base font-bold border focus:outline-none focus:ring-2 focus:ring-sky-500/40"
+                      className="no-spinner [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none w-full px-3.5 py-2.5 rounded-lg text-base font-semibold tabular-nums border focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                   <div className="md:col-span-5 space-y-1">
-                    <label className="block text-xs font-bold uppercase tracking-wider opacity-75 word-color">
+                    <label className="block text-xs font-medium opacity-75 word-color">
                       {dictionary.from}
                     </label>
                     <select
                       value={fromCurrency}
                       onChange={(e) => setFromCurrency(e.target.value)}
-                      className="calc-select w-full px-3 py-2.5 rounded-xl text-sm font-bold border focus:outline-none focus:ring-2 focus:ring-sky-500/40 cursor-pointer"
+                      className="calc-select w-full px-3 py-2.5 rounded-lg text-sm font-medium border focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer"
                     >
                       {CURRENCIES.map((c) => (
                         <option key={c.code} value={c.code}>
@@ -2291,22 +2276,22 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                         }
                       }}
                       style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
-                      className="calc-swap-btn w-full md:w-11 h-11 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white !text-white flex items-center justify-center shadow-md cursor-pointer active:scale-95 transition-transform"
+                      className="calc-swap-btn w-full md:w-10 h-10 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white !text-white flex items-center justify-center cursor-pointer transition-colors"
                       title={dictionary.swapCurrencies}
                       aria-label={dictionary.swapCurrencies}
                     >
-                      <ArrowLeftRight size={17} />
+                      <ArrowLeftRight size={16} />
                     </button>
                   </div>
 
                   <div className="md:col-span-5 space-y-1">
-                    <label className="block text-xs font-bold uppercase tracking-wider opacity-75 word-color">
+                    <label className="block text-xs font-medium opacity-75 word-color">
                       {dictionary.to}
                     </label>
                     <select
                       value={toCurrency}
                       onChange={(e) => setToCurrency(e.target.value)}
-                      className="calc-select w-full px-3 py-2.5 rounded-xl text-sm font-bold border focus:outline-none focus:ring-2 focus:ring-sky-500/40 cursor-pointer"
+                      className="calc-select w-full px-3 py-2.5 rounded-lg text-sm font-medium border focus:outline-none focus:ring-2 focus:ring-indigo-500/30 cursor-pointer"
                     >
                       {CURRENCIES.map((c) => (
                         <option key={c.code} value={c.code}>
@@ -2320,17 +2305,17 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
             )}
 
             {/* Conversion Output Box */}
-            <div className="calc-subcard rounded-2xl p-4 sm:p-5 border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="calc-subcard rounded-xl p-4 sm:p-5 border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider opacity-70 mb-1">
+                <p className="text-xs font-medium opacity-75 mb-1">
                   {dictionary.convertedAmount}
                 </p>
                 {currencyMode === 'live' && loadingRates && convertedTotal === null ? (
-                  <p className="text-sm font-semibold opacity-70">{dictionary.loadingRates}</p>
+                  <p className="text-sm font-medium opacity-70">{dictionary.loadingRates}</p>
                 ) : currencyMode === 'live' && ratesError && convertedTotal === null ? (
-                  <p className="text-sm font-semibold text-red-500">{dictionary.rateError}</p>
+                  <p className="text-sm font-medium text-red-600 dark:text-red-400">{dictionary.rateError}</p>
                 ) : (
-                  <div className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-sky-500">
+                  <div className="text-2xl sm:text-3xl font-semibold font-mono tabular-nums tracking-tight text-indigo-500 dark:text-indigo-400">
                     {convertedTotal !== null
                       ? `${formatConverted(convertedTotal, toCurrency)} ${toCurrency}`
                       : '—'}
@@ -2340,13 +2325,13 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
 
               {activeCurrencyRate !== null && activeCurrencyRate > 0 && (
                 <div className="sm:text-right space-y-0.5">
-                  <p className="text-xs font-bold uppercase tracking-wider opacity-65">
+                  <p className="text-xs font-medium opacity-70">
                     {currencyMode === 'manual' ? dictionary.manualRateLabel : dictionary.liveRate}
                   </p>
-                  <p className="text-sm font-bold font-mono">
+                  <p className="text-sm font-semibold font-mono tabular-nums">
                     1 {fromCurrency} = {activeCurrencyRate.toFixed(4)} {toCurrency}
                   </p>
-                  <p className="text-xs font-mono opacity-65">
+                  <p className="text-xs font-mono tabular-nums opacity-65">
                     1 {toCurrency} = {(1 / activeCurrencyRate).toFixed(4)} {fromCurrency}
                   </p>
                 </div>
@@ -2356,7 +2341,7 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
             {/* Live Major Pairs Grid */}
             {currencyMode === 'live' && majors.length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs font-bold uppercase tracking-wider opacity-70">
+                <p className="text-xs font-medium opacity-75">
                   {dictionary.majorPairs}
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
@@ -2371,20 +2356,22 @@ export default function CalculatorTab({ language = 'English' }: CalculatorTabPro
                           setToCurrency(quote);
                         }
                       }}
-                      className="calc-subcard p-2.5 rounded-xl border text-left hover:border-sky-500/45 transition-all cursor-pointer"
+                      className="calc-subcard p-2.5 rounded-xl border text-left hover:border-indigo-500/45 transition-colors cursor-pointer"
                     >
                       <div className="flex items-center justify-between gap-1">
-                        <span className="text-[11px] font-black">{m.pair}</span>
+                        <span className="text-[11px] font-semibold">{m.pair}</span>
                         <span
-                          className={`text-[10px] font-bold ${
-                            m.changePct >= 0 ? 'text-emerald-500' : 'text-red-500'
+                          className={`text-[10px] font-medium tabular-nums ${
+                            m.changePct >= 0
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : 'text-red-600 dark:text-red-400'
                           }`}
                         >
                           {m.changePct >= 0 ? '+' : ''}
                           {m.changePct.toFixed(2)}%
                         </span>
                       </div>
-                      <div className="text-xs font-mono font-bold mt-0.5">
+                      <div className="text-xs font-mono tabular-nums font-medium mt-0.5">
                         {m.price.toFixed(m.pair.includes('JPY') ? 2 : 4)}
                       </div>
                     </button>

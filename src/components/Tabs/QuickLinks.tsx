@@ -3,6 +3,7 @@ import { ExternalLink, Plus, X } from 'lucide-react';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { motion, AnimatePresence } from 'motion/react';
 import Clock from '../Clock/Clock';
+import { sanitizeHttpUrl } from '../../utils/backupSanitizer';
 
 interface Link {
   id: string;
@@ -2681,7 +2682,8 @@ export default function QuickLinks({ language = 'English' }: QuickLinksProps) {
     const trimmedTitle = newTitle.trim();
     const trimmedUrl = newUrl.trim();
     if (!trimmedTitle || !trimmedUrl) return;
-    const normalizedUrl = /^https?:\/\//i.test(trimmedUrl) ? trimmedUrl : `https://${trimmedUrl}`;
+    const normalizedUrl = sanitizeHttpUrl(trimmedUrl, true);
+    if (!normalizedUrl) return;
     const link: Link = {
       id: Date.now().toString(),
       title: trimmedTitle,
@@ -2712,7 +2714,8 @@ export default function QuickLinks({ language = 'English' }: QuickLinksProps) {
     const trimmedTitle = editLinkTitle.trim();
     const trimmedUrl = editLinkUrl.trim();
     if (!editingLinkId || !trimmedTitle || !trimmedUrl) return;
-    const normalizedUrl = /^https?:\/\//i.test(trimmedUrl) ? trimmedUrl : `https://${trimmedUrl}`;
+    const normalizedUrl = sanitizeHttpUrl(trimmedUrl, true);
+    if (!normalizedUrl) return;
 
     void resolveBookmarkFavicon(normalizedUrl);
 
@@ -2790,47 +2793,49 @@ export default function QuickLinks({ language = 'English' }: QuickLinksProps) {
         {categories.map((cat) => (
           <div
             key={`measure-${cat.id}`}
-            className="pl-4 pr-10 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap"
+            className="pl-4 pr-10 py-2.5 rounded-lg text-xs font-medium whitespace-nowrap"
           >
             {getCategoryDisplayName(cat, language)}
           </div>
         ))}
-        <div className="pl-4 pr-10 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider whitespace-nowrap">
+        <div className="pl-4 pr-10 py-2.5 rounded-lg text-xs font-medium whitespace-nowrap">
           Microsoft
         </div>
       </div>
 
       {/* Category Tabs */}
-      <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center sm:items-center gap-2.5 w-full mb-8 sm:mb-10 lg:mb-12">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:justify-center sm:items-center gap-2 w-full mb-8 sm:mb-10 lg:mb-12">
         <AnimatePresence>
           {categories.map((cat) => {
             const catDisplayName = getCategoryDisplayName(cat, language);
+            const isCatActive = activeCategoryId === cat.id;
             return (
               <motion.div
                 key={cat.id}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.14 }}
                 className="relative group/cat w-full sm:w-auto shrink-0"
               >
                 <button
                   onClick={() => setActiveCategoryId(cat.id)}
-                  style={isTabletOrDesktop ? { width: `${standardCategoryWidth}px`, height: '44px' } : undefined}
-                  className={`bookmark-cat-pill w-full min-h-[44px] h-[44px] ${
-                    activeCategoryId === cat.id ? 'pl-3 pr-9 sm:pl-4 sm:pr-9' : 'px-3 sm:px-4'
-                  } rounded-full text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center text-center cursor-pointer select-none ${
-                    activeCategoryId === cat.id
-                      ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/20'
-                      : 'bg-white dark:bg-[#202025] text-neutral-800 dark:text-white/90 border border-neutral-200/80 dark:border-white/10 opacity-70 hover:opacity-100'
+                  style={isTabletOrDesktop ? { width: `${standardCategoryWidth}px`, height: '40px' } : undefined}
+                  className={`bookmark-cat-pill w-full min-h-[40px] h-[40px] ${
+                    isCatActive ? 'pl-3 pr-9 sm:pl-4 sm:pr-9' : 'px-3 sm:px-4'
+                  } rounded-lg text-xs font-medium transition-colors flex items-center justify-center text-center cursor-pointer select-none ${
+                    isCatActive
+                      ? 'bg-indigo-500 hover:bg-indigo-600 text-white !text-white border border-indigo-500'
+                      : 'bg-white dark:bg-[#1e212b] text-slate-700 dark:text-slate-200 border border-black/10 dark:border-white/10 hover:border-indigo-500/45'
                   }`}
                   title={catDisplayName}
                 >
                   <span className="truncate whitespace-nowrap px-1">{catDisplayName}</span>
                 </button>
-                {activeCategoryId === cat.id && (
+                {isCatActive && (
                   <button
                     onClick={(e) => { e.stopPropagation(); openEditCategory(cat); }}
-                    className="bookmark-cat-delete-btn absolute top-1/2 -translate-y-1/2 right-2 w-6 h-6 bg-slate-200/90 hover:bg-slate-300 text-slate-600 hover:text-slate-800 rounded-lg flex items-center justify-center transition-all shadow-xs cursor-pointer z-10"
+                    className="bookmark-cat-delete-btn absolute top-1/2 -translate-y-1/2 right-2 w-6 h-6 bg-white/90 hover:bg-white text-slate-700 hover:text-slate-900 rounded-md flex items-center justify-center transition-colors cursor-pointer z-10"
                     aria-label={`${extraT.editOrDelete} ${catDisplayName}`}
                   >
                     <X size={11} />
@@ -2843,8 +2848,8 @@ export default function QuickLinks({ language = 'English' }: QuickLinksProps) {
             <div className="w-full sm:w-auto flex justify-center shrink-0">
               <button
                 onClick={() => setShowAddCategory(true)}
-                style={isTabletOrDesktop ? { width: `${standardCategoryWidth}px`, height: '44px' } : undefined}
-                className="bookmark-cat-pill bookmark-add-cat-btn w-full min-h-[44px] h-[44px] px-4 rounded-full border border-dashed border-neutral-300 dark:border-white/20 text-neutral-800 dark:text-white/90 opacity-70 hover:opacity-100 hover:border-indigo-500/50 hover:text-indigo-500 transition-all bg-white dark:bg-[#202025] flex items-center justify-center shrink-0 cursor-pointer select-none"
+                style={isTabletOrDesktop ? { width: `${standardCategoryWidth}px`, height: '40px' } : undefined}
+                className="bookmark-cat-pill bookmark-add-cat-btn w-full min-h-[40px] h-[40px] px-4 rounded-lg border border-dashed border-black/20 dark:border-white/20 text-slate-700 dark:text-slate-200 hover:border-indigo-500 hover:text-indigo-500 dark:hover:text-indigo-400 transition-colors bg-white dark:bg-[#1e212b] flex items-center justify-center shrink-0 cursor-pointer select-none"
                 title={extraT.addCategory}
                 aria-label={extraT.addCategory}
               >
@@ -2867,20 +2872,21 @@ export default function QuickLinks({ language = 'English' }: QuickLinksProps) {
             return (
               <motion.div
                 key={link.id}
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.9, opacity: 0 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.14 }}
                 layout
                 className="group relative w-full"
               >
                 <a
-                  href={link.url}
+                  href={sanitizeHttpUrl(link.url, true) || '#'}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setSelectedLinkId(link.id)}
                   onFocus={() => setSelectedLinkId(link.id)}
                   title={link.description || link.title}
-                  className="bookmark-webcard w-full min-h-[68px] lg:h-16 flex items-center gap-2.5 sm:gap-3 lg:gap-3.5 px-3 sm:px-3.5 lg:px-4 py-2 lg:py-0 rounded-xl border border-neutral-200/80 dark:border-white/10 bg-white dark:bg-[#202025] hover:border-indigo-500/40 hover:shadow-md group-hover:scale-[1.02] transition-all duration-300 overflow-hidden"
+                  className="bookmark-webcard w-full min-h-[68px] lg:h-16 flex items-center gap-2.5 sm:gap-3 lg:gap-3.5 px-3 sm:px-3.5 lg:px-4 py-2 lg:py-0 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#1e212b] hover:border-indigo-500/45 transition-colors duration-150 overflow-hidden"
                 >
                   <div className="flex items-center justify-center shrink-0 w-8 h-8 lg:w-9 lg:h-9">
                     {renderBookmarkBrandIcon(link)}
@@ -2893,7 +2899,7 @@ export default function QuickLinks({ language = 'English' }: QuickLinksProps) {
                 </a>
                 <button
                   onClick={(e) => { e.stopPropagation(); e.preventDefault(); openEditLink(link); }}
-                  className={`absolute top-1.5 right-1.5 w-7 h-7 lg:w-5 lg:h-5 bg-black/10 hover:bg-red-500 hover:text-white rounded-lg flex items-center justify-center transition-all dark:text-white/60 z-10 cursor-pointer ${
+                  className={`absolute top-1.5 right-1.5 w-7 h-7 lg:w-5 lg:h-5 bg-black/10 hover:bg-red-600 hover:text-white rounded-md flex items-center justify-center transition-colors dark:text-white/60 z-10 cursor-pointer ${
                     isLinkSelected
                       ? 'opacity-100 pointer-events-auto'
                       : 'opacity-0 pointer-events-none [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto'
@@ -2909,10 +2915,10 @@ export default function QuickLinks({ language = 'English' }: QuickLinksProps) {
           <div className="group relative w-full">
             <motion.button
               onClick={() => setShowAdd(true)}
-              className="bookmark-webcard w-full min-h-[68px] lg:h-16 flex items-center gap-2.5 sm:gap-3 lg:gap-3.5 px-3 sm:px-3.5 lg:px-4 py-2 lg:py-0 rounded-xl border border-neutral-200/80 dark:border-white/10 bg-white dark:bg-[#202025] hover:border-indigo-500/40 hover:shadow-md group-hover:scale-[1.02] transition-all duration-300 overflow-hidden text-left"
+              className="bookmark-webcard w-full min-h-[68px] lg:h-16 flex items-center gap-2.5 sm:gap-3 lg:gap-3.5 px-3 sm:px-3.5 lg:px-4 py-2 lg:py-0 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#1e212b] hover:border-indigo-500/45 transition-colors duration-150 overflow-hidden text-left cursor-pointer"
             >
               <div className="flex items-center justify-center shrink-0 w-8 h-8 lg:w-9 lg:h-9">
-                <Plus size={22} className="text-indigo-500 transition-transform group-hover:rotate-90 duration-300" />
+                <Plus size={20} className="text-indigo-500 dark:text-indigo-400" />
               </div>
               <span 
                 className="bookmark-link-title font-medium text-[13px] sm:text-sm truncate text-left flex-1 select-none"
@@ -2927,21 +2933,22 @@ export default function QuickLinks({ language = 'English' }: QuickLinksProps) {
       {/* Add Link Modal */}
       {showAdd && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
-          <div className="absolute inset-0 bg-black/60" onClick={() => setShowAdd(false)} />
+          <div className="absolute inset-0 bg-black/45" onClick={() => setShowAdd(false)} />
           <motion.div
-            initial={{ scale: 0.9, opacity: 0, y: 20 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            className="relative z-10 p-6 sm:p-8 lg:p-10 rounded-3xl lg:rounded-[3rem] w-full max-w-md shadow-2xl GeekTabs-card"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.14, ease: 'easeOut' }}
+            className="bookmark-modal relative z-10 p-6 sm:p-8 rounded-2xl w-full max-w-md border border-black/10 dark:border-white/10 shadow-lg GeekTabs-card"
           >
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-1">
+            <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-slate-900 dark:text-white mb-1">
               {LINKS_T[language]?.addBookmark || LINKS_T.English.addBookmark}
             </h2>
-            <p className="text-[10px] uppercase font-bold tracking-widest text-slate-500 dark:text-white/30 mb-6 sm:mb-8">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-6">
               {LINKS_T[language]?.saveTo || LINKS_T.English.saveTo} {getCategoryDisplayName(activeCategory, language)}
             </p>
-            <form onSubmit={addLink} className="space-y-5 sm:space-y-6">
+            <form onSubmit={addLink} className="space-y-4">
               <div>
-                <label className="block text-[10px] uppercase tracking-widest text-slate-600 dark:text-white/40 mb-2 sm:mb-3 font-bold">
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                   {LINKS_T[language]?.titleLabel || LINKS_T.English.titleLabel}
                 </label>
                 <input
@@ -2949,33 +2956,34 @@ export default function QuickLinks({ language = 'English' }: QuickLinksProps) {
                   type="text"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 text-base sm:text-sm lg:text-base text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500/50 transition-all"
+                  className="w-full bg-black/[0.03] dark:bg-white/[0.05] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition-colors"
                   placeholder={LINKS_T[language]?.placeholderTitle || LINKS_T.English.placeholderTitle}
                 />
               </div>
               <div>
-                <label className="block text-[10px] uppercase tracking-widest text-slate-600 dark:text-white/40 mb-2 sm:mb-3 font-bold">
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                   {LINKS_T[language]?.urlLabel || LINKS_T.English.urlLabel}
                 </label>
                 <input
                   type="text"
                   value={newUrl}
                   onChange={(e) => setNewUrl(e.target.value)}
-                  className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 text-base sm:text-sm lg:text-base text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500/50 transition-all"
+                  className="w-full bg-black/[0.03] dark:bg-white/[0.05] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition-colors"
                   placeholder={LINKS_T[language]?.placeholderUrl || LINKS_T.English.placeholderUrl}
                 />
               </div>
-              <div className="flex gap-3 sm:gap-4 pt-3 sm:pt-4 text-xs lg:text-[10px] font-bold tracking-widest uppercase">
+              <div className="flex gap-3 pt-2 text-sm font-medium">
                 <button
                   type="button"
                   onClick={() => setShowAdd(false)}
-                  className="flex-1 min-h-[44px] px-4 sm:px-6 lg:px-8 py-3.5 lg:py-4 bg-black/5 dark:bg-white/5 word-color rounded-2xl hover:bg-black/10 dark:hover:bg-white/10 transition-all font-bold"
+                  className="flex-1 min-h-[42px] px-4 py-2.5 bg-black/5 dark:bg-white/5 word-color rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition-colors font-medium cursor-pointer"
                 >
                   {LINKS_T[language]?.cancel || LINKS_T.English.cancel}
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 min-h-[44px] px-4 sm:px-6 lg:px-8 py-3.5 lg:py-4 bg-indigo-500 hover:bg-indigo-600 text-white rounded-2xl font-bold transition-all"
+                  style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
+                  className="official-primary-btn flex-1 min-h-[42px] px-4 py-2.5 bg-indigo-500 hover:bg-indigo-600 text-white !text-white rounded-lg font-medium transition-colors cursor-pointer"
                 >
                   {LINKS_T[language]?.addBookmark || LINKS_T.English.addBookmark}
                 </button>
@@ -2988,21 +2996,22 @@ export default function QuickLinks({ language = 'English' }: QuickLinksProps) {
       {/* Add Category Modal */}
       {showAddCategory && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
-          <div className="absolute inset-0 bg-black/60" onClick={() => setShowAddCategory(false)} />
+          <div className="absolute inset-0 bg-black/45" onClick={() => setShowAddCategory(false)} />
           <motion.div
-            initial={{ scale: 0.9, opacity: 0, y: 20 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            className="relative z-10 p-6 sm:p-8 lg:p-10 rounded-3xl lg:rounded-[3rem] w-full max-w-md shadow-2xl GeekTabs-card"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.14, ease: 'easeOut' }}
+            className="bookmark-modal relative z-10 p-6 sm:p-8 rounded-2xl w-full max-w-md border border-black/10 dark:border-white/10 shadow-lg GeekTabs-card"
           >
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-1">
+            <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-slate-900 dark:text-white mb-1">
               {LINKS_T[language]?.newCategory || LINKS_T.English.newCategory}
             </h2>
-            <p className="text-[10px] uppercase font-bold tracking-widest text-slate-500 dark:text-white/30 mb-6 sm:mb-8">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-6">
               {LINKS_T[language]?.createCategoryDesc || LINKS_T.English.createCategoryDesc}
             </p>
-            <form onSubmit={addCategory} className="space-y-5 sm:space-y-6">
+            <form onSubmit={addCategory} className="space-y-4">
               <div>
-                <label className="block text-[10px] uppercase tracking-widest text-slate-600 dark:text-white/40 mb-2 sm:mb-3 font-bold">
+                <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
                   {LINKS_T[language]?.categoryName || LINKS_T.English.categoryName}
                 </label>
                 <input
@@ -3010,21 +3019,22 @@ export default function QuickLinks({ language = 'English' }: QuickLinksProps) {
                   type="text"
                   value={newCategoryName}
                   onChange={(e) => setNewCategoryName(e.target.value)}
-                  className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 text-base sm:text-sm lg:text-base text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-indigo-500/50 transition-all"
+                  className="w-full bg-black/[0.03] dark:bg-white/[0.05] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition-colors"
                   placeholder={LINKS_T[language]?.placeholderCategory || LINKS_T.English.placeholderCategory}
                 />
               </div>
-              <div className="flex gap-3 sm:gap-4 pt-3 sm:pt-4 text-xs lg:text-[10px] font-bold tracking-widest uppercase">
+              <div className="flex gap-3 pt-2 text-sm font-medium">
                 <button
                   type="button"
                   onClick={() => setShowAddCategory(false)}
-                  className="flex-1 min-h-[44px] px-4 sm:px-6 lg:px-8 py-3.5 lg:py-4 bg-black/5 dark:bg-white/5 word-color rounded-2xl hover:bg-black/10 dark:hover:bg-white/10 transition-all font-bold"
+                  className="flex-1 min-h-[42px] px-4 py-2.5 bg-black/5 dark:bg-white/5 word-color rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition-colors font-medium cursor-pointer"
                 >
                   {LINKS_T[language]?.cancel || LINKS_T.English.cancel}
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 min-h-[44px] px-4 sm:px-6 lg:px-8 py-3.5 lg:py-4 bg-indigo-500 hover:bg-indigo-600 text-white rounded-2xl font-bold transition-all"
+                  style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
+                  className="official-primary-btn flex-1 min-h-[42px] px-4 py-2.5 bg-indigo-500 hover:bg-indigo-600 text-white !text-white rounded-lg font-medium transition-colors cursor-pointer"
                 >
                   {LINKS_T[language]?.create || LINKS_T.English.create}
                 </button>
@@ -3036,21 +3046,22 @@ export default function QuickLinks({ language = 'English' }: QuickLinksProps) {
       {/* Edit / Delete Category Modal */}
       {editingCategoryId && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 sm:p-6">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setEditingCategoryId(null)} />
+          <div className="absolute inset-0 bg-black/45" onClick={() => setEditingCategoryId(null)} />
           <motion.div
-            initial={{ scale: 0.9, opacity: 0, y: 20 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            className="relative z-10 p-6 sm:p-8 lg:p-10 rounded-3xl lg:rounded-[3rem] w-full max-w-md shadow-2xl GeekTabs-card"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.14, ease: 'easeOut' }}
+            className="bookmark-modal relative z-10 p-6 sm:p-8 rounded-2xl w-full max-w-md border border-black/10 dark:border-white/10 shadow-lg GeekTabs-card"
           >
-            <h2 className="text-xl sm:text-2xl font-bold word-color mb-1">
+            <h2 className="text-lg sm:text-xl font-semibold tracking-tight word-color mb-1">
               {LINKS_T[language]?.editCategoryTitle || LINKS_T.English.editCategoryTitle}
             </h2>
-            <p className="text-[10px] uppercase font-bold tracking-widest word-color opacity-50 mb-6 sm:mb-8">
+            <p className="text-xs font-medium word-color opacity-60 mb-6">
               {LINKS_T[language]?.editCategoryDesc || LINKS_T.English.editCategoryDesc}
             </p>
-            <form onSubmit={saveCategoryEdit} className="space-y-5 sm:space-y-6">
+            <form onSubmit={saveCategoryEdit} className="space-y-4">
               <div>
-                <label className="block text-[10px] uppercase tracking-widest word-color opacity-60 mb-2 sm:mb-3 font-bold">
+                <label className="block text-xs font-medium word-color opacity-70 mb-1.5">
                   {LINKS_T[language]?.categoryName || LINKS_T.English.categoryName}
                 </label>
                 <input
@@ -3058,16 +3069,17 @@ export default function QuickLinks({ language = 'English' }: QuickLinksProps) {
                   type="text"
                   value={editCategoryName}
                   onChange={(e) => setEditCategoryName(e.target.value)}
-                  className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 text-base sm:text-sm lg:text-base word-color focus:outline-none focus:ring-1 focus:ring-indigo-500/50 transition-all"
+                  className="w-full bg-black/[0.03] dark:bg-white/[0.05] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3 text-sm word-color focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition-colors"
                   placeholder={LINKS_T[language]?.placeholderCategory || LINKS_T.English.placeholderCategory}
                 />
               </div>
-              <div className={`flex flex-col-reverse sm:grid ${categories.length > 1 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-2.5 sm:gap-3 pt-3 sm:pt-4 text-xs sm:text-[11px] font-bold tracking-wider uppercase`}>
+              <div className={`flex flex-col-reverse sm:grid ${categories.length > 1 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-2.5 pt-2 text-sm font-medium`}>
                 {categories.length > 1 && (
                   <button
                     type="button"
                     onClick={() => removeCategory(editingCategoryId)}
-                    className="w-full h-[46px] min-h-[46px] px-2.5 bg-red-500 hover:bg-red-600 text-white rounded-2xl transition-all font-bold cursor-pointer shadow-lg shadow-red-500/20 flex items-center justify-center text-center whitespace-nowrap truncate"
+                    style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
+                    className="w-full h-[42px] min-h-[42px] px-3 bg-red-600 hover:bg-red-700 text-white !text-white rounded-lg transition-colors font-medium cursor-pointer flex items-center justify-center text-center whitespace-nowrap truncate"
                   >
                     {LINKS_T[language]?.delete || LINKS_T.English.delete}
                   </button>
@@ -3075,14 +3087,15 @@ export default function QuickLinks({ language = 'English' }: QuickLinksProps) {
                 <button
                   type="button"
                   onClick={() => setEditingCategoryId(null)}
-                  className="w-full h-[46px] min-h-[46px] px-2.5 bg-black/5 dark:bg-white/5 word-color rounded-2xl hover:bg-black/10 dark:hover:bg-white/10 transition-all font-bold cursor-pointer flex items-center justify-center text-center whitespace-nowrap truncate"
+                  className="w-full h-[42px] min-h-[42px] px-3 bg-black/5 dark:bg-white/5 word-color rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition-colors font-medium cursor-pointer flex items-center justify-center text-center whitespace-nowrap truncate"
                 >
                   {LINKS_T[language]?.cancel || LINKS_T.English.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={!editCategoryName.trim()}
-                  className="w-full h-[46px] min-h-[46px] px-2.5 bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 text-white rounded-2xl font-bold transition-all cursor-pointer flex items-center justify-center text-center whitespace-nowrap truncate"
+                  style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
+                  className="official-primary-btn w-full h-[42px] min-h-[42px] px-3 bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 text-white !text-white rounded-lg font-medium transition-colors cursor-pointer flex items-center justify-center text-center whitespace-nowrap truncate"
                 >
                   {LINKS_T[language]?.save || LINKS_T.English.save}
                 </button>
@@ -3095,21 +3108,22 @@ export default function QuickLinks({ language = 'English' }: QuickLinksProps) {
       {/* Edit / Delete Bookmark Modal */}
       {editingLinkId && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 sm:p-6">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setEditingLinkId(null)} />
+          <div className="absolute inset-0 bg-black/45" onClick={() => setEditingLinkId(null)} />
           <motion.div
-            initial={{ scale: 0.9, opacity: 0, y: 20 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            className="relative z-10 p-6 sm:p-8 lg:p-10 rounded-3xl lg:rounded-[3rem] w-full max-w-md shadow-2xl GeekTabs-card"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.14, ease: 'easeOut' }}
+            className="bookmark-modal relative z-10 p-6 sm:p-8 rounded-2xl w-full max-w-md border border-black/10 dark:border-white/10 shadow-lg GeekTabs-card"
           >
-            <h2 className="text-xl sm:text-2xl font-bold word-color mb-1">
+            <h2 className="text-lg sm:text-xl font-semibold tracking-tight word-color mb-1">
               {LINKS_T[language]?.editBookmarkTitle || LINKS_T.English.editBookmarkTitle}
             </h2>
-            <p className="text-[10px] uppercase font-bold tracking-widest word-color opacity-50 mb-6 sm:mb-8">
+            <p className="text-xs font-medium word-color opacity-60 mb-6">
               {getCategoryDisplayName(activeCategory, language)}
             </p>
-            <form onSubmit={saveLinkEdit} className="space-y-5 sm:space-y-6">
+            <form onSubmit={saveLinkEdit} className="space-y-4">
               <div>
-                <label className="block text-[10px] uppercase tracking-widest word-color opacity-60 mb-2 sm:mb-3 font-bold">
+                <label className="block text-xs font-medium word-color opacity-70 mb-1.5">
                   {LINKS_T[language]?.titleLabel || LINKS_T.English.titleLabel}
                 </label>
                 <input
@@ -3117,41 +3131,43 @@ export default function QuickLinks({ language = 'English' }: QuickLinksProps) {
                   type="text"
                   value={editLinkTitle}
                   onChange={(e) => setEditLinkTitle(e.target.value)}
-                  className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 text-base sm:text-sm lg:text-base word-color focus:outline-none focus:ring-1 focus:ring-indigo-500/50 transition-all"
+                  className="w-full bg-black/[0.03] dark:bg-white/[0.05] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3 text-sm word-color focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition-colors"
                   placeholder={LINKS_T[language]?.placeholderTitle || LINKS_T.English.placeholderTitle}
                 />
               </div>
               <div>
-                <label className="block text-[10px] uppercase tracking-widest word-color opacity-60 mb-2 sm:mb-3 font-bold">
+                <label className="block text-xs font-medium word-color opacity-70 mb-1.5">
                   {LINKS_T[language]?.urlLabel || LINKS_T.English.urlLabel}
                 </label>
                 <input
                   type="text"
                   value={editLinkUrl}
                   onChange={(e) => setEditLinkUrl(e.target.value)}
-                  className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl px-4 sm:px-5 py-3.5 sm:py-4 text-base sm:text-sm lg:text-base word-color focus:outline-none focus:ring-1 focus:ring-indigo-500/50 transition-all"
+                  className="w-full bg-black/[0.03] dark:bg-white/[0.05] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3 text-sm word-color focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition-colors"
                   placeholder={LINKS_T[language]?.placeholderUrl || LINKS_T.English.placeholderUrl}
                 />
               </div>
-              <div className="flex flex-col-reverse sm:grid sm:grid-cols-3 gap-2.5 sm:gap-3 pt-3 sm:pt-4 text-xs sm:text-[11px] font-bold tracking-wider uppercase">
+              <div className="flex flex-col-reverse sm:grid sm:grid-cols-3 gap-2.5 pt-2 text-sm font-medium">
                 <button
                   type="button"
                   onClick={() => removeLink(editingLinkId)}
-                  className="w-full h-[46px] min-h-[46px] px-2.5 bg-red-500 hover:bg-red-600 text-white rounded-2xl transition-all font-bold cursor-pointer shadow-lg shadow-red-500/20 flex items-center justify-center text-center whitespace-nowrap truncate"
+                  style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
+                  className="w-full h-[42px] min-h-[42px] px-3 bg-red-600 hover:bg-red-700 text-white !text-white rounded-lg transition-colors font-medium cursor-pointer flex items-center justify-center text-center whitespace-nowrap truncate"
                 >
                   {LINKS_T[language]?.delete || LINKS_T.English.delete}
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditingLinkId(null)}
-                  className="w-full h-[46px] min-h-[46px] px-2.5 bg-black/5 dark:bg-white/5 word-color rounded-2xl hover:bg-black/10 dark:hover:bg-white/10 transition-all font-bold cursor-pointer flex items-center justify-center text-center whitespace-nowrap truncate"
+                  className="w-full h-[42px] min-h-[42px] px-3 bg-black/5 dark:bg-white/5 word-color rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition-colors font-medium cursor-pointer flex items-center justify-center text-center whitespace-nowrap truncate"
                 >
                   {LINKS_T[language]?.cancel || LINKS_T.English.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={!editLinkTitle.trim() || !editLinkUrl.trim()}
-                  className="w-full h-[46px] min-h-[46px] px-2.5 bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 text-white rounded-2xl font-bold transition-all cursor-pointer flex items-center justify-center text-center whitespace-nowrap truncate"
+                  style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
+                  className="official-primary-btn w-full h-[42px] min-h-[42px] px-3 bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 text-white !text-white rounded-lg font-medium transition-colors cursor-pointer flex items-center justify-center text-center whitespace-nowrap truncate"
                 >
                   {LINKS_T[language]?.save || LINKS_T.English.save}
                 </button>

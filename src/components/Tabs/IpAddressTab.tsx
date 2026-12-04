@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Globe, Copy, Check, MapPin, Shield, Cpu, RefreshCw, ShieldCheck, Lock, Activity, CheckCircle2, AlertTriangle, Plus, Minus, Info } from 'lucide-react';
 import {
   APIProvider,
@@ -2573,7 +2573,12 @@ async function probeDnsOverHttps(diag: DiagStrings): Promise<{ ok: boolean; stat
   };
 }
 
-async function probeWebRtcLeak(publicV4: string | null, publicV6: string | null, diag: DiagStrings): Promise<{ ok: boolean; status: string; detail: string }> {
+async function probeWebRtcLeak(
+  publicV4: string | null,
+  publicV6: string | null,
+  diag: DiagStrings,
+  signal?: AbortSignal
+): Promise<{ ok: boolean; status: string; detail: string }> {
   if (typeof window === 'undefined' || typeof RTCPeerConnection === 'undefined') {
     return {
       ok: true,
@@ -2581,20 +2586,52 @@ async function probeWebRtcLeak(publicV4: string | null, publicV6: string | null,
       detail: diag.peerConnUnavailable,
     };
   }
+  if (signal?.aborted) {
+    return {
+      ok: true,
+      status: diag.noStunLeaks,
+      detail: diag.zeroExposedHosts,
+    };
+  }
   return new Promise((resolve) => {
     let pc: RTCPeerConnection | null = null;
+    let dc: RTCDataChannel | null = null;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
     let settled = false;
     const foundPublic = new Set<string>();
     const foundMdns = new Set<string>();
     const foundLocal = new Set<string>();
 
+    const onAbort = () => {
+      finish();
+    };
+
     const finish = () => {
       if (settled) return;
       settled = true;
-      try {
-        pc?.close();
-      } catch {
-        // ignore close errors
+      if (timerId !== null) {
+        clearTimeout(timerId);
+        timerId = null;
+      }
+      signal?.removeEventListener('abort', onAbort);
+      if (dc) {
+        try {
+          dc.close();
+        } catch {
+          // ignore channel close errors
+        }
+        dc = null;
+      }
+      if (pc) {
+        pc.onicecandidate = null;
+        pc.onicegatheringstatechange = null;
+        pc.onicecandidateerror = null;
+        try {
+          pc.close();
+        } catch {
+          // ignore close errors
+        }
+        pc = null;
       }
       const externalCandidates = Array.from(foundPublic).filter((ip) => ip !== publicV4 && ip !== publicV6);
       if (externalCandidates.length > 0) {
@@ -2631,9 +2668,11 @@ async function probeWebRtcLeak(publicV4: string | null, publicV6: string | null,
     };
 
     try {
+      signal?.addEventListener('abort', onAbort, { once: true });
       pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
-      pc.createDataChannel('probe');
+      dc = pc.createDataChannel('probe');
       pc.onicecandidate = (event) => {
+        if (settled) return;
         if (!event.candidate) {
           finish();
           return;
@@ -2659,10 +2698,19 @@ async function probeWebRtcLeak(publicV4: string | null, publicV6: string | null,
           }
         }
       };
+      pc.onicegatheringstatechange = () => {
+        if (pc?.iceGatheringState === 'complete') {
+          finish();
+        }
+      };
       pc.createOffer()
-        .then((offer) => pc?.setLocalDescription(offer))
+        .then((offer) => {
+          if (!settled && pc) {
+            return pc.setLocalDescription(offer);
+          }
+        })
         .catch(() => finish());
-      setTimeout(finish, 1800);
+      timerId = setTimeout(finish, 1800);
     } catch {
       finish();
     }
@@ -2898,7 +2946,13 @@ export default function IpAddressTab({ language = 'English' }: IpAddressTabProps
     }
   }, [mapsApiKey]);
 
+  const activeProbeAbortRef = useRef<AbortController | null>(null);
+
   const fetchIp = useCallback(async () => {
+    activeProbeAbortRef.current?.abort();
+    const controller = new AbortController();
+    activeProbeAbortRef.current = controller;
+
     setIsLoadingIp(true);
     setIpv4Address(null);
     setIpv6Address(null);
@@ -3189,6 +3243,7 @@ export default function IpAddressTab({ language = 'English' }: IpAddressTabProps
       };
     }
 
+    if (controller.signal.aborted) return;
     setIpv4Address(resolvedV4);
     setIpv6Address(resolvedV6);
     setIpData(normalized);
@@ -3197,8 +3252,9 @@ export default function IpAddressTab({ language = 'English' }: IpAddressTabProps
     // 3. Real Browser & Network Security Probes (DNS-over-HTTPS + WebRTC ICE + Navigation TLS)
     const [dohProbe, webrtcProbe] = await Promise.all([
       probeDnsOverHttps(diagT),
-      probeWebRtcLeak(resolvedV4, resolvedV6, diagT),
+      probeWebRtcLeak(resolvedV4, resolvedV6, diagT, controller.signal),
     ]);
+    if (controller.signal.aborted) return;
 
     const navEntries = typeof performance !== 'undefined'
       ? (performance.getEntriesByType('navigation') as PerformanceNavigationTiming[])
@@ -3232,6 +3288,9 @@ export default function IpAddressTab({ language = 'English' }: IpAddressTabProps
 
   useEffect(() => {
     fetchIp();
+    return () => {
+      activeProbeAbortRef.current?.abort();
+    };
   }, [fetchIp]);
 
   const copyV4 = () => {
@@ -3275,59 +3334,57 @@ export default function IpAddressTab({ language = 'English' }: IpAddressTabProps
   );
 
   return (
-    <div className="w-full max-w-6xl mx-auto ipaddress-tab-card relative z-10 transition-all duration-300 flex flex-col gap-6">
+    <div className="w-full max-w-6xl mx-auto ipaddress-tab-card relative z-10 flex flex-col gap-5">
       {/* Global IP Identifier Webcard Header */}
-      <div className="w-full GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-3xl p-6 sm:p-8 flex flex-col justify-center text-left">
-        <div className="flex items-center gap-2 mb-1.5">
-          <Globe size={18} className="text-indigo-500 animate-pulse" />
-          <span className="text-xs uppercase font-extrabold tracking-widest text-indigo-500">{d.identifier}</span>
+      <div className="w-full GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-2xl p-5 sm:p-7 flex flex-col justify-center text-left">
+        <div className="flex items-center gap-2 mb-1">
+          <Globe size={16} className="text-indigo-500 dark:text-indigo-400" />
+          <span className="text-xs font-semibold text-indigo-500 dark:text-indigo-400">{d.identifier}</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black tracking-tight word-color ipaddress-page-title">
+        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight word-color ipaddress-page-title">
           {d.title}
         </h1>
-        <p className="text-sm word-color opacity-50 mt-1.5 font-medium ipaddress-page-subtitle">{d.subtitle}</p>
+        <p className="text-sm word-color opacity-65 mt-1 ipaddress-page-subtitle">{d.subtitle}</p>
       </div>
 
       {isLoadingIp ? (
-        <div className="flex flex-col items-center justify-center min-h-[350px] GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-3xl p-8">
-          <div className="w-12 h-12 border-4 border-t-indigo-500 border-black/10 dark:border-white/10 rounded-full animate-spin mb-4" />
-          <p className="word-color font-mono text-sm uppercase tracking-widest opacity-60">{d.resolving}</p>
+        <div className="flex flex-col items-center justify-center min-h-[320px] GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-2xl p-8">
+          <div className="w-10 h-10 border-3 border-t-indigo-500 border-black/10 dark:border-white/10 rounded-full animate-spin mb-4" />
+          <p className="word-color font-mono text-xs font-medium opacity-65">{d.resolving}</p>
         </div>
       ) : (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-5">
           
           {/* Main Dual IP Address Segment - IPv4 & IPv6 structured separately in single-line rows */}
-          <div className="w-full flex flex-col gap-6">
+          <div className="w-full flex flex-col gap-5">
             
             {/* IPv4 Display Panel */}
-            <div className="w-full GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-3xl p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between">
-              <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-500/10 blur-[100px] rounded-full pointer-events-none -mt-32 -mr-32" />
-              
-              <div className="relative z-10 flex flex-col gap-4">
+            <div className="w-full GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-2xl p-5 sm:p-7 relative overflow-hidden flex flex-col justify-between">
+              <div className="relative z-10 flex flex-col gap-3.5">
                 {/* Row 1: Label and copy status info */}
-                <div className="flex items-center justify-between border-b border-black/5 dark:border-white/5 pb-2">
-                  <span className="text-[11px] uppercase font-black tracking-widest text-indigo-500">{d.ipv4}</span>
-                  <span className="text-[10px] font-mono opacity-50 word-color">{d.typeUnicast}</span>
+                <div className="flex items-center justify-between border-b border-black/8 dark:border-white/10 pb-2.5">
+                  <span className="text-xs font-semibold text-indigo-500 dark:text-indigo-400">{d.ipv4}</span>
+                  <span className="text-xs font-mono opacity-60 word-color">{d.typeUnicast}</span>
                 </div>
 
                 {/* Row 2: IP address on its own line - sized and wrapped properly */}
-                <div className="py-2">
-                  <span className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black tracking-tighter word-color select-all font-mono leading-none break-all block">
+                <div className="py-1.5">
+                  <span className="text-xl sm:text-2xl md:text-3xl font-semibold tabular-nums tracking-tight word-color select-all font-mono leading-tight break-all block">
                     {ipv4Address || d.notDetected}
                   </span>
                 </div>
 
                 {/* Row 3: Action Controls and details on another line */}
-                <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-1">
+                <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-0.5">
                   {ipv4Address && ipv4Address !== 'Unavailable' && ipv4Address !== diagT.unavailable && ipv4Address !== d.notDetected && (
                     <button
                       onClick={copyV4}
-                      className="flex items-center gap-2 min-h-[42px] lg:min-h-0 px-4 py-2.5 lg:py-2 bg-white dark:bg-white/10 shadow-sm dark:shadow-none hover:bg-black/5 dark:hover:bg-white/20 rounded-xl transition-all cursor-pointer text-xs font-bold word-color"
+                      className="ipaddress-copy-btn flex items-center gap-2 min-h-[38px] lg:min-h-0 px-3.5 py-2 bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15 hover:bg-black/10 dark:hover:bg-white/15 rounded-lg transition-colors cursor-pointer text-xs font-medium word-color"
                     >
                       {copiedV4 ? (
                         <>
-                          <Check size={14} className="text-green-500 animate-bounce" />
-                          <span className="text-green-500">{d.copied}</span>
+                          <Check size={14} className="text-emerald-600 dark:text-emerald-400" />
+                          <span className="text-emerald-600 dark:text-emerald-400">{d.copied}</span>
                         </>
                       ) : (
                         <>
@@ -3338,7 +3395,7 @@ export default function IpAddressTab({ language = 'English' }: IpAddressTabProps
                     </button>
                   )}
                   {ipData?.org && (
-                    <div className="text-xs word-color opacity-60 break-words min-w-0">
+                    <div className="text-xs word-color opacity-70 break-words min-w-0">
                       {diagT.ispLabel}: <span className="font-semibold">{ipData.org}</span>
                     </div>
                   )}
@@ -3347,36 +3404,34 @@ export default function IpAddressTab({ language = 'English' }: IpAddressTabProps
             </div>
 
             {/* IPv6 Display Panel */}
-            <div className="w-full GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-3xl p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between">
-              <div className="absolute top-0 right-0 w-80 h-80 bg-purple-500/10 blur-[100px] rounded-full pointer-events-none -mt-32 -mr-32" />
-              
-              <div className="relative z-10 flex flex-col gap-4">
+            <div className="w-full GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-2xl p-5 sm:p-7 relative overflow-hidden flex flex-col justify-between">
+              <div className="relative z-10 flex flex-col gap-3.5">
                 {/* Row 1: Label and copy status info */}
-                <div className="flex items-center justify-between border-b border-black/5 dark:border-white/5 pb-2">
-                  <span className="text-[11px] uppercase font-black tracking-widest text-purple-500">{d.ipv6}</span>
-                  <span className={`text-[10px] font-mono px-2 py-0.5 rounded-md ${ipv6Address ? 'bg-green-500/10 text-green-500' : 'bg-orange-500/15 text-orange-500'}`}>
+                <div className="flex items-center justify-between border-b border-black/8 dark:border-white/10 pb-2.5">
+                  <span className="text-xs font-semibold text-indigo-500 dark:text-indigo-400">{d.ipv6}</span>
+                  <span className={`text-xs font-mono font-medium px-2 py-0.5 rounded-md border ${ipv6Address ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400' : 'bg-amber-500/10 border-amber-500/20 text-amber-600 dark:text-amber-400'}`}>
                     {ipv6Address ? d.supported : d.notSupported}
                   </span>
                 </div>
 
                 {/* Row 2: IP address on its own line - sized and wrapped properly */}
-                <div className="py-2">
-                  <span className="text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl font-black tracking-tighter word-color select-all font-mono leading-none break-all block">
+                <div className="py-1.5">
+                  <span className="text-sm sm:text-base md:text-lg lg:text-xl font-semibold tabular-nums tracking-tight word-color select-all font-mono leading-snug break-all block">
                     {ipv6Address || d.noIpv6}
                   </span>
                 </div>
 
                 {/* Row 3: Action Controls and details on another line */}
-                <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-1">
+                <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-0.5">
                   {ipv6Address && (
                     <button
                       onClick={copyV6}
-                      className="flex items-center gap-2 min-h-[42px] lg:min-h-0 px-4 py-2.5 lg:py-2 bg-white dark:bg-white/10 shadow-sm dark:shadow-none hover:bg-black/5 dark:hover:bg-white/20 rounded-xl transition-all cursor-pointer text-xs font-bold word-color"
+                      className="ipaddress-copy-btn flex items-center gap-2 min-h-[38px] lg:min-h-0 px-3.5 py-2 bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/15 hover:bg-black/10 dark:hover:bg-white/15 rounded-lg transition-colors cursor-pointer text-xs font-medium word-color"
                     >
                       {copiedV6 ? (
                         <>
-                          <Check size={14} className="text-green-500 animate-bounce" />
-                          <span className="text-green-500">{d.copied}</span>
+                          <Check size={14} className="text-emerald-600 dark:text-emerald-400" />
+                          <span className="text-emerald-600 dark:text-emerald-400">{d.copied}</span>
                         </>
                       ) : (
                         <>
@@ -3386,7 +3441,7 @@ export default function IpAddressTab({ language = 'English' }: IpAddressTabProps
                       )}
                     </button>
                   )}
-                  <span className="text-xs word-color opacity-50">
+                  <span className="text-xs word-color opacity-60">
                     {ipv6Address ? d.nextGen : d.legacyRails}
                   </span>
                 </div>
@@ -3396,69 +3451,69 @@ export default function IpAddressTab({ language = 'English' }: IpAddressTabProps
           </div>
 
           {/* 2. Detail Rows Grid containing Geolocation, Networks, and Live Map sidebar */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
             
             {/* Geolocation Details Card */}
-            <div className="p-6 GeekTabs-card webcard-light-grey-bg rounded-3xl flex flex-col justify-between">
+            <div className="p-5 sm:p-6 GeekTabs-card webcard-light-grey-bg rounded-2xl flex flex-col justify-between">
               <div>
-                <h3 className="text-xs uppercase font-extrabold tracking-widest text-indigo-500 mb-5 flex items-center gap-2">
+                <h3 className="text-xs font-semibold text-indigo-500 dark:text-indigo-400 mb-4 flex items-center gap-2">
                   <MapPin size={14} />
                   <span>{d.geoLoc}</span>
                 </h3>
-                <div className="flex flex-col gap-4 font-mono text-xs">
-                  <div className="flex justify-between items-center gap-3 border-b border-black/5 dark:border-white/5 pb-2.5">
-                    <span className="opacity-50 word-color shrink-0">{d.country}</span>
-                    <span className="font-bold word-color text-right break-words">
+                <div className="flex flex-col gap-3.5 font-mono text-xs">
+                  <div className="flex justify-between items-center gap-3 border-b border-black/8 dark:border-white/10 pb-2.5">
+                    <span className="opacity-60 word-color shrink-0">{d.country}</span>
+                    <span className="font-semibold word-color text-right break-words">
                       {ipData?.country_name || diagT.na}
                       {ipData?.country_code ? ` (${ipData.country_code})` : ''}
                     </span>
                   </div>
-                  <div className="flex justify-between items-center gap-3 border-b border-black/5 dark:border-white/5 pb-2.5">
-                    <span className="opacity-50 word-color shrink-0">{d.region}</span>
-                    <span className="font-bold word-color text-right break-words">{ipData?.region || diagT.na}</span>
+                  <div className="flex justify-between items-center gap-3 border-b border-black/8 dark:border-white/10 pb-2.5">
+                    <span className="opacity-60 word-color shrink-0">{d.region}</span>
+                    <span className="font-semibold word-color text-right break-words">{ipData?.region || diagT.na}</span>
                   </div>
-                  <div className="flex justify-between items-center gap-3 border-b border-black/5 dark:border-white/5 pb-2.5">
-                    <span className="opacity-50 word-color shrink-0">{d.city}</span>
-                    <span className="font-bold word-color text-right break-words">{ipData?.city || diagT.na}</span>
+                  <div className="flex justify-between items-center gap-3 border-b border-black/8 dark:border-white/10 pb-2.5">
+                    <span className="opacity-60 word-color shrink-0">{d.city}</span>
+                    <span className="font-semibold word-color text-right break-words">{ipData?.city || diagT.na}</span>
                   </div>
                   <div className="flex justify-between items-center gap-3 pb-1">
-                    <span className="opacity-50 word-color shrink-0">{d.postal}</span>
-                    <span className="font-bold word-color text-right break-words">{ipData?.postal || diagT.na}</span>
+                    <span className="opacity-60 word-color shrink-0">{d.postal}</span>
+                    <span className="font-semibold tabular-nums word-color text-right break-words">{ipData?.postal || diagT.na}</span>
                   </div>
                 </div>
               </div>
               
-              <div className="ipaddress-badge-secured mt-6 flex items-center gap-1.5 px-3 py-1 bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 rounded-lg pointer-events-none self-start">
-                <Shield size={12} className="text-indigo-500" />
-                <span className="text-[10px] lg:text-[9px] font-mono uppercase font-bold tracking-wider word-color opacity-70">{d.secured}</span>
+              <div className="ipaddress-badge-secured mt-5 inline-flex items-center gap-1.5 text-xs font-medium word-color opacity-70 self-start">
+                <Shield size={13} className="text-indigo-500 dark:text-indigo-400" />
+                <span>{d.secured}</span>
               </div>
             </div>
 
             {/* Network Parameters Card */}
-            <div className="p-6 GeekTabs-card webcard-light-grey-bg rounded-3xl flex flex-col justify-between">
+            <div className="p-5 sm:p-6 GeekTabs-card webcard-light-grey-bg rounded-2xl flex flex-col justify-between">
               <div>
-                <h3 className="text-xs uppercase font-extrabold tracking-widest text-purple-500 mb-5 flex items-center gap-2">
+                <h3 className="text-xs font-semibold text-indigo-500 dark:text-indigo-400 mb-4 flex items-center gap-2">
                   <Cpu size={14} />
                   <span>{d.networkParams}</span>
                 </h3>
-                <div className="flex flex-col gap-4 font-mono text-xs">
-                  <div className="flex justify-between items-center gap-3 border-b border-black/5 dark:border-white/5 pb-2.5">
-                    <span className="opacity-50 word-color shrink-0">{d.asn}</span>
-                    <span className="font-bold word-color text-right break-words">{ipData?.asn || diagT.na}</span>
+                <div className="flex flex-col gap-3.5 font-mono text-xs">
+                  <div className="flex justify-between items-center gap-3 border-b border-black/8 dark:border-white/10 pb-2.5">
+                    <span className="opacity-60 word-color shrink-0">{d.asn}</span>
+                    <span className="font-semibold tabular-nums word-color text-right break-words">{ipData?.asn || diagT.na}</span>
                   </div>
-                  <div className="flex justify-between items-center gap-3 border-b border-black/5 dark:border-white/5 pb-2.5">
-                    <span className="opacity-50 word-color shrink-0">{d.iana}</span>
-                    <span className="font-bold word-color text-right break-words">
+                  <div className="flex justify-between items-center gap-3 border-b border-black/8 dark:border-white/10 pb-2.5">
+                    <span className="opacity-60 word-color shrink-0">{d.iana}</span>
+                    <span className="font-semibold word-color text-right break-words">
                       {classifyIanaRange(ipv4Address, ipv6Address, ipData?.network, diagT)}
                     </span>
                   </div>
-                  <div className="flex justify-between items-center gap-3 border-b border-black/5 dark:border-white/5 pb-2.5">
-                    <span className="opacity-50 word-color shrink-0">{d.timezone}</span>
-                    <span className="font-bold word-color text-right break-words">{ipData?.timezone || diagT.na}</span>
+                  <div className="flex justify-between items-center gap-3 border-b border-black/8 dark:border-white/10 pb-2.5">
+                    <span className="opacity-60 word-color shrink-0">{d.timezone}</span>
+                    <span className="font-semibold word-color text-right break-words">{ipData?.timezone || diagT.na}</span>
                   </div>
                   <div className="flex justify-between items-center gap-3 pb-1">
-                    <span className="opacity-50 word-color shrink-0">{d.utc}</span>
-                    <span className="font-bold word-color text-right break-words">{ipData?.utc_offset || diagT.na}</span>
+                    <span className="opacity-60 word-color shrink-0">{d.utc}</span>
+                    <span className="font-semibold tabular-nums word-color text-right break-words">{ipData?.utc_offset || diagT.na}</span>
                   </div>
                 </div>
               </div>
@@ -3466,24 +3521,24 @@ export default function IpAddressTab({ language = 'English' }: IpAddressTabProps
               <button
                 type="button"
                 onClick={fetchIp}
-                className="ipaddress-btn-reidentify mt-6 flex items-center gap-1.5 min-h-[42px] lg:min-h-0 px-4 py-2.5 lg:px-3 lg:py-1 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 border border-black/5 dark:border-white/10 rounded-lg word-color font-mono uppercase font-bold text-xs lg:text-[9px] tracking-wider transition-colors self-start cursor-pointer active:scale-95"
+                className="ipaddress-btn-reidentify mt-5 flex items-center gap-1.5 min-h-[38px] lg:min-h-0 px-3.5 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 border border-black/10 dark:border-white/15 rounded-lg word-color font-medium text-xs transition-colors self-start cursor-pointer"
               >
-                <RefreshCw size={12} className={`text-purple-500 ${isLoadingIp ? "animate-spin" : ""}`} />
+                <RefreshCw size={12} className={`text-indigo-500 dark:text-indigo-400 ${isLoadingIp ? "animate-spin" : ""}`} />
                 <span>{d.reidentify}</span>
               </button>
             </div>
 
             {/* Live Network Route Map Card */}
-            <div className="p-6 GeekTabs-card webcard-light-grey-bg rounded-3xl flex flex-col justify-between items-center text-center md:col-span-2 lg:col-span-1">
-              <div className="w-full flex items-center gap-1.5 mb-4">
-                <MapPin size={14} className="text-indigo-500 shrink-0" />
-                <span className="text-xs uppercase font-extrabold tracking-wider word-color opacity-70 truncate">
+            <div className="p-5 sm:p-6 GeekTabs-card webcard-light-grey-bg rounded-2xl flex flex-col justify-between items-center text-center md:col-span-2 lg:col-span-1">
+              <div className="w-full flex items-center gap-1.5 mb-3.5">
+                <MapPin size={14} className="text-indigo-500 dark:text-indigo-400 shrink-0" />
+                <span className="text-xs font-semibold word-color opacity-80 truncate">
                   {mT.liveMap}
                 </span>
               </div>
 
               {/* Interactive Google Map Visual */}
-              <div className="w-full h-[230px] sm:h-[250px] rounded-2xl overflow-hidden relative border border-black/10 dark:border-white/10 mb-4 bg-slate-100 dark:bg-slate-900/40">
+              <div className="w-full h-[230px] sm:h-[250px] rounded-xl overflow-hidden relative border border-black/10 dark:border-white/15 mb-4 bg-slate-100 dark:bg-slate-900/40">
                 {userPos && mapsApiKey ? (
                   <APIProvider apiKey={mapsApiKey}>
                     <IpRouteMapInner userPos={userPos} edgeNode={edgeNode} mapLabels={mT} diagLabels={diagT} />
@@ -3496,14 +3551,14 @@ export default function IpAddressTab({ language = 'English' }: IpAddressTabProps
               </div>
 
               {/* Live Coordinates */}
-              <div className="w-full grid grid-cols-2 gap-2 text-center font-mono text-[11px] border-t border-black/5 dark:border-white/5 pt-3">
+              <div className="w-full grid grid-cols-2 gap-2 text-center font-mono text-xs border-t border-black/8 dark:border-white/10 pt-3">
                 <div>
-                  <span className="opacity-40 word-color block">{d.lat}</span>
-                  <span className="font-bold word-color">{formatCoord(ipData?.latitude, 'N', 'S', diagT.na)}</span>
+                  <span className="opacity-55 word-color block text-[11px]">{d.lat}</span>
+                  <span className="font-semibold tabular-nums word-color">{formatCoord(ipData?.latitude, 'N', 'S', diagT.na)}</span>
                 </div>
                 <div>
-                  <span className="opacity-40 word-color block">{d.lon}</span>
-                  <span className="font-bold word-color">{formatCoord(ipData?.longitude, 'E', 'W', diagT.na)}</span>
+                  <span className="opacity-55 word-color block text-[11px]">{d.lon}</span>
+                  <span className="font-semibold tabular-nums word-color">{formatCoord(ipData?.longitude, 'E', 'W', diagT.na)}</span>
                 </div>
               </div>
             </div>
@@ -3511,86 +3566,86 @@ export default function IpAddressTab({ language = 'English' }: IpAddressTabProps
           </div>
 
           {/* Network Protocol & Security Diagnostics Webcard */}
-          <div className="p-6 GeekTabs-card webcard-light-grey-bg rounded-3xl">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-black/5 dark:border-white/5">
+          <div className="p-5 sm:p-6 GeekTabs-card webcard-light-grey-bg rounded-2xl">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-black/8 dark:border-white/10">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-2xl bg-purple-500/10 text-purple-500 shrink-0">
-                  <ShieldCheck size={20} />
+                <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-500 dark:text-indigo-400 shrink-0">
+                  <ShieldCheck size={18} />
                 </div>
                 <div>
-                  <h3 className="text-sm md:text-base font-extrabold tracking-tight word-color">{d.secDiagnostics}</h3>
-                  <p className="text-xs opacity-50 word-color mt-0.5">{d.secSubtitle}</p>
+                  <h3 className="text-sm sm:text-base font-semibold tracking-tight word-color">{d.secDiagnostics}</h3>
+                  <p className="text-xs opacity-65 word-color mt-0.5">{d.secSubtitle}</p>
                 </div>
               </div>
               {!secDiag ? (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-500 text-xs font-bold self-start sm:self-auto shrink-0">
-                  <Activity size={13} className="animate-pulse" />
+                <div className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-500 dark:text-indigo-400 self-start sm:self-auto shrink-0">
+                  <Activity size={14} />
                   <span>{diagT.probing}</span>
                 </div>
               ) : allSecOk ? (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-500 text-xs font-bold self-start sm:self-auto shrink-0">
-                  <CheckCircle2 size={13} />
+                <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 self-start sm:self-auto shrink-0">
+                  <CheckCircle2 size={14} />
                   <span>{d.allSystemsSecure}</span>
                 </div>
               ) : (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 text-amber-500 text-xs font-bold self-start sm:self-auto shrink-0">
-                  <AlertTriangle size={13} />
+                <div className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-600 dark:text-amber-400 self-start sm:self-auto shrink-0">
+                  <AlertTriangle size={14} />
                   <span>{mT.attention}</span>
                 </div>
               )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               {/* Item 1: DNS Privacy */}
-              <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5 flex flex-col justify-between">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider opacity-60 word-color">{d.dnsPrivacy}</span>
-                  <Shield size={14} className="text-blue-500" />
+              <div className="p-4 rounded-xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/10 flex flex-col justify-between">
+                <div className="flex items-center justify-between mb-2.5">
+                  <span className="text-xs font-medium opacity-70 word-color">{d.dnsPrivacy}</span>
+                  <Shield size={14} className="text-indigo-500 dark:text-indigo-400" />
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className={`inline-block w-2 h-2 rounded-full shrink-0 ${secDiag ? (secDiag.dnsOk ? 'bg-emerald-500' : 'bg-amber-500') : 'bg-indigo-400 animate-pulse'}`} />
-                  <span className="text-sm font-bold word-color">{secDiag ? secDiag.dnsStatus : diagT.probing}</span>
+                  <span className={`inline-block w-2 h-2 rounded-full shrink-0 ${secDiag ? (secDiag.dnsOk ? 'bg-emerald-500' : 'bg-amber-500') : 'bg-slate-400'}`} />
+                  <span className="text-sm font-semibold word-color">{secDiag ? secDiag.dnsStatus : diagT.probing}</span>
                 </div>
-                <span className="text-[10px] font-mono opacity-40 word-color mt-2">{secDiag ? secDiag.dnsDetail : '--'}</span>
+                <span className="text-[11px] font-mono opacity-60 word-color mt-2">{secDiag ? secDiag.dnsDetail : '--'}</span>
               </div>
 
               {/* Item 2: WebRTC Privacy */}
-              <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5 flex flex-col justify-between">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider opacity-60 word-color">{d.webrtcPrivacy}</span>
-                  <Lock size={14} className="text-emerald-500" />
+              <div className="p-4 rounded-xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/10 flex flex-col justify-between">
+                <div className="flex items-center justify-between mb-2.5">
+                  <span className="text-xs font-medium opacity-70 word-color">{d.webrtcPrivacy}</span>
+                  <Lock size={14} className="text-emerald-600 dark:text-emerald-400" />
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className={`inline-block w-2 h-2 rounded-full shrink-0 ${secDiag ? (secDiag.webrtcOk ? 'bg-emerald-500' : 'bg-amber-500') : 'bg-indigo-400 animate-pulse'}`} />
-                  <span className="text-sm font-bold word-color">{secDiag ? secDiag.webrtcStatus : diagT.probing}</span>
+                  <span className={`inline-block w-2 h-2 rounded-full shrink-0 ${secDiag ? (secDiag.webrtcOk ? 'bg-emerald-500' : 'bg-amber-500') : 'bg-slate-400'}`} />
+                  <span className="text-sm font-semibold word-color">{secDiag ? secDiag.webrtcStatus : diagT.probing}</span>
                 </div>
-                <span className="text-[10px] font-mono opacity-40 word-color mt-2">{secDiag ? secDiag.webrtcDetail : '--'}</span>
+                <span className="text-[11px] font-mono opacity-60 word-color mt-2">{secDiag ? secDiag.webrtcDetail : '--'}</span>
               </div>
 
               {/* Item 3: Transport Security */}
-              <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5 flex flex-col justify-between">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider opacity-60 word-color">{d.transportSecurity}</span>
-                  <Activity size={14} className="text-purple-500" />
+              <div className="p-4 rounded-xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/10 flex flex-col justify-between">
+                <div className="flex items-center justify-between mb-2.5">
+                  <span className="text-xs font-medium opacity-70 word-color">{d.transportSecurity}</span>
+                  <Activity size={14} className="text-indigo-500 dark:text-indigo-400" />
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className={`inline-block w-2 h-2 rounded-full shrink-0 ${secDiag ? (secDiag.transportOk ? 'bg-emerald-500' : 'bg-amber-500') : 'bg-indigo-400 animate-pulse'}`} />
-                  <span className="text-sm font-bold word-color">{secDiag ? secDiag.transportStatus : diagT.probing}</span>
+                  <span className={`inline-block w-2 h-2 rounded-full shrink-0 ${secDiag ? (secDiag.transportOk ? 'bg-emerald-500' : 'bg-amber-500') : 'bg-slate-400'}`} />
+                  <span className="text-sm font-semibold word-color">{secDiag ? secDiag.transportStatus : diagT.probing}</span>
                 </div>
-                <span className="text-[10px] font-mono opacity-40 word-color mt-2">{secDiag ? secDiag.transportDetail : '--'}</span>
+                <span className="text-[11px] font-mono opacity-60 word-color mt-2">{secDiag ? secDiag.transportDetail : '--'}</span>
               </div>
 
               {/* Item 4: IP Reputation */}
-              <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/5 flex flex-col justify-between">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider opacity-60 word-color">{d.ipReputation}</span>
-                  <Globe size={14} className="text-indigo-500" />
+              <div className="p-4 rounded-xl bg-black/5 dark:bg-white/5 border border-black/8 dark:border-white/10 flex flex-col justify-between">
+                <div className="flex items-center justify-between mb-2.5">
+                  <span className="text-xs font-medium opacity-70 word-color">{d.ipReputation}</span>
+                  <Globe size={14} className="text-indigo-500 dark:text-indigo-400" />
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className={`inline-block w-2 h-2 rounded-full shrink-0 ${secDiag ? (secDiag.reputationOk ? 'bg-emerald-500' : 'bg-amber-500') : 'bg-indigo-400 animate-pulse'}`} />
-                  <span className="text-sm font-bold word-color">{secDiag ? secDiag.reputationStatus : diagT.probing}</span>
+                  <span className={`inline-block w-2 h-2 rounded-full shrink-0 ${secDiag ? (secDiag.reputationOk ? 'bg-emerald-500' : 'bg-amber-500') : 'bg-slate-400'}`} />
+                  <span className="text-sm font-semibold word-color">{secDiag ? secDiag.reputationStatus : diagT.probing}</span>
                 </div>
-                <span className="text-[10px] font-mono opacity-40 word-color mt-2 break-words">
+                <span className="text-[11px] font-mono opacity-60 word-color mt-2 break-words">
                   {secDiag ? secDiag.reputationDetail : '--'}
                 </span>
               </div>

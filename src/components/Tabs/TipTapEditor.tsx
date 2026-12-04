@@ -699,6 +699,9 @@ const MenuBar = ({ editor, statusActions, language = 'English' }: { editor: any;
     e.preventDefault();
     let url = linkUrlInput.trim();
     if (!url) return;
+    if (/^(?:javascript|vbscript|file):/i.test(url) || (/^data:/i.test(url) && !/^data:image\//i.test(url))) {
+      return;
+    }
     if (!/^https?:\/\//i.test(url) && !/^mailto:/i.test(url) && !/^data:image\//i.test(url)) {
       url = `https://${url}`;
     }

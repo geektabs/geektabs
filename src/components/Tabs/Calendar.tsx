@@ -2317,7 +2317,7 @@ const CAL_EXTRA_T: Record<string, {
             </span>
           </div>
           {countryId === country1 && country1Mode === 'auto' && (
-            <span className="text-[10px] font-semibold text-[#6143f7] shrink-0">
+            <span className="text-[10px] font-semibold text-indigo-500 dark:text-indigo-400 shrink-0">
               {calText.ipLocation}
             </span>
           )}
@@ -2337,9 +2337,9 @@ const CAL_EXTRA_T: Record<string, {
   };
 
   return (
-    <div className="calendar-container flex flex-col lg:flex-row gap-5 sm:gap-6 lg:gap-7 mx-auto w-full max-w-6xl">
+    <div className="calendar-container flex flex-col lg:flex-row gap-5 sm:gap-6 mx-auto w-full max-w-6xl">
       {/* Main Calendar Card */}
-      <div className="w-full lg:flex-[1.75] xl:flex-[2.05] GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-3xl overflow-hidden flex flex-col">
+      <div className="w-full lg:flex-[1.75] xl:flex-[2.05] GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-2xl overflow-hidden flex flex-col">
         {/* Top Date Header Strip + Today Button */}
         <div className="px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-3.5 sm:pb-4 border-b border-black/8 dark:border-white/10 flex items-center justify-between gap-3 sm:gap-4">
           <div className="min-w-0">
@@ -2362,7 +2362,7 @@ const CAL_EXTRA_T: Record<string, {
               setCurrentDate(new Date(t.getFullYear(), t.getMonth(), 1));
               setSelectedDate(t);
             }}
-            className="calendar-today-btn min-h-[40px] lg:min-h-0 px-3.5 py-2 lg:py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-black/[0.04] hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/15 border border-black/10 dark:border-white/15 text-black dark:text-white transition-all cursor-pointer shrink-0"
+            className="calendar-today-btn min-h-[38px] lg:min-h-0 px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap bg-black/[0.04] hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/15 border border-black/10 dark:border-white/15 text-black dark:text-white transition-colors cursor-pointer shrink-0"
           >
             {calText.today}
           </button>
@@ -2370,47 +2370,47 @@ const CAL_EXTRA_T: Record<string, {
 
         {/* Body */}
         <div className="px-3 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-5 sm:pb-7 flex-1 flex flex-col">
-          {/* Month + Huge Bold Year & Left/Right Arrows */}
+          {/* Month + Year & Left/Right Arrows */}
           <div className="flex items-center justify-between mb-4 gap-3">
             <div className="flex items-baseline gap-2.5 min-w-0">
-              <h2 className="text-xl sm:text-2xl font-bold text-black dark:text-white tracking-tight truncate">
+              <h2 className="text-xl sm:text-2xl font-semibold text-black dark:text-white tracking-tight truncate">
                 {monthName}
               </h2>
-              <span className="calendar-year-display text-4xl sm:text-5xl font-black text-black dark:text-white tracking-tight leading-none tabular-nums">
+              <span className="calendar-year-display text-3xl sm:text-4xl font-semibold text-black dark:text-white tracking-tight leading-none tabular-nums">
                 {year}
               </span>
             </div>
 
             {/* Preserved Left / Right Month Navigation Arrows */}
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1))}
-                className="calendar-nav-arrow w-10 h-10 bg-black/[0.04] hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/20 active:scale-95 rounded-full transition-all border border-black/10 dark:border-white/15 flex items-center justify-center cursor-pointer"
+                className="calendar-nav-arrow w-9 h-9 bg-black/[0.04] hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/15 rounded-lg transition-colors border border-black/10 dark:border-white/15 flex items-center justify-center cursor-pointer"
                 title={calExtra.prevMonth}
                 aria-label={calExtra.prevMonth}
               >
-                <ChevronLeft size={18} />
+                <ChevronLeft size={17} />
               </button>
               <button
                 type="button"
                 onClick={() => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1))}
-                className="calendar-nav-arrow w-10 h-10 bg-black/[0.04] hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/20 active:scale-95 rounded-full transition-all border border-black/10 dark:border-white/15 flex items-center justify-center cursor-pointer"
+                className="calendar-nav-arrow w-9 h-9 bg-black/[0.04] hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/15 rounded-lg transition-colors border border-black/10 dark:border-white/15 flex items-center justify-center cursor-pointer"
                 title={calExtra.nextMonth}
                 aria-label={calExtra.nextMonth}
               >
-                <ChevronRight size={18} />
+                <ChevronRight size={17} />
               </button>
             </div>
           </div>
 
-          {/* Top-right Calendar Country Selector (Global Official Calendar by default; shows dual calendar when a distinct traditional calendar country like China or Korea is selected) */}
+          {/* Top-right Calendar Country Selector */}
           <div className="flex items-center justify-end pb-4 mb-4 border-b border-black/8 dark:border-white/10">
             <select
               value={calendarCountry}
               onChange={(e) => setCalendarCountry(e.target.value)}
               aria-label={calExtra.countrySelector}
-              className="world-dates-select min-h-[40px] lg:min-h-0 bg-black/[0.04] dark:bg-white/10 border border-black/10 dark:border-white/15 rounded-xl px-3.5 py-2 lg:py-1.5 text-xs font-bold text-black dark:text-white outline-none cursor-pointer"
+              className="world-dates-select min-h-[38px] lg:min-h-0 bg-black/[0.04] dark:bg-white/10 border border-black/10 dark:border-white/15 rounded-lg px-3 py-1.5 text-xs font-medium text-black dark:text-white outline-none cursor-pointer"
             >
               <option value="GLOBAL" className="bg-white dark:bg-[#1e2029] text-black dark:text-white">
                 {calText.globalDefault}
@@ -2424,7 +2424,7 @@ const CAL_EXTRA_T: Record<string, {
           </div>
 
           {/* Weekday Headers */}
-          <div className="grid grid-cols-7 gap-1 sm:gap-2 lg:gap-2.5 mb-1.5 sm:mb-2">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-1.5 sm:mb-2">
             {(WEEKDAYS[language] || WEEKDAYS['English']).map((day) => (
               <div
                 key={day}
@@ -2436,7 +2436,7 @@ const CAL_EXTRA_T: Record<string, {
           </div>
 
           {/* 6x7 Rounded Tile Calendar Matrix */}
-          <div className="grid grid-cols-7 gap-1 sm:gap-2 lg:gap-2.5">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2">
             {calendarCells.map(({ date, inCurrentMonth }) => {
               const cellY = date.getFullYear();
               const cellM = date.getMonth() + 1;
@@ -2467,29 +2467,28 @@ const CAL_EXTRA_T: Record<string, {
                     }
                   }}
                   title={isHoliday ? dayHolidays.join(' · ') : dateKey}
-                  className={`calendar-day-btn relative flex items-center justify-center rounded-xl sm:rounded-2xl min-h-[52px] sm:min-h-[68px] lg:min-h-[72px] transition-all cursor-pointer select-none ${
+                  className={`calendar-day-btn relative flex items-center justify-center rounded-xl min-h-[52px] sm:min-h-[66px] lg:min-h-[70px] transition-colors cursor-pointer select-none ${
                     isSelectedCell && !isTodayCell
-                      ? 'cal-selected-tile ring-2 ring-[#6143f7]'
+                      ? 'cal-selected-tile ring-2 ring-indigo-500'
                       : ''
                   } ${
                     inCurrentMonth
-                      ? 'bg-[#f3f5fa] hover:bg-[#e8ecf6] dark:bg-white/10 dark:hover:bg-white/15'
-                      : 'bg-[#f6f7fb] opacity-55 hover:opacity-85 dark:bg-white/[0.05] dark:hover:bg-white/10'
+                      ? 'bg-[#f4f6f9] hover:bg-[#eaeef4] dark:bg-white/10 dark:hover:bg-white/15'
+                      : 'bg-[#f8f9fb] opacity-55 hover:opacity-85 dark:bg-white/[0.04] dark:hover:bg-white/10'
                   }`}
                 >
-                  {/* Today highlighted in the same #6143f7 color as the World Dates logo */}
                   <div
-                    className={`flex items-center justify-center rounded-full transition-all ${
+                    className={`flex items-center justify-center rounded-full transition-colors ${
                       isTodayCell
-                        ? 'cal-today-circle w-8 h-8 sm:w-9 sm:h-9 lg:w-10 lg:h-10 bg-[#6143f7] text-white shadow-sm'
-                        : 'w-8 h-8 sm:w-9 sm:h-9 lg:w-10 lg:h-10'
+                        ? 'cal-today-circle w-8 h-8 sm:w-9 sm:h-9 bg-indigo-500 text-white'
+                        : 'w-8 h-8 sm:w-9 sm:h-9'
                     }`}
                   >
                     <span
                       className={`text-sm sm:text-base leading-none tabular-nums ${
                         isTodayCell
-                          ? 'cal-today-text text-white font-bold'
-                          : 'text-black dark:text-white font-semibold'
+                          ? 'cal-today-text text-white font-semibold'
+                          : 'text-black dark:text-white font-medium'
                       }`}
                     >
                       {cellD}
@@ -2523,7 +2522,7 @@ const CAL_EXTRA_T: Record<string, {
                   {/* Subtle corner dot indicator for user-added events */}
                   {hasEvt && (
                     <span
-                      className="absolute top-1.5 right-2 w-1.5 h-1.5 rounded-full bg-[#6143f7]"
+                      className="absolute top-1.5 right-2 w-1.5 h-1.5 rounded-full bg-indigo-500"
                     />
                   )}
                 </button>
@@ -2534,12 +2533,12 @@ const CAL_EXTRA_T: Record<string, {
       </div>
 
       {/* World Dates & Events Sidebar Column */}
-      <div className="w-full lg:w-80 xl:w-96 flex flex-col md:grid md:grid-cols-2 lg:flex lg:flex-col gap-6 items-stretch shrink-0">
+      <div className="w-full lg:w-80 xl:w-96 flex flex-col md:grid md:grid-cols-2 lg:flex lg:flex-col gap-5 items-stretch shrink-0">
         {/* World Dates Widget */}
-        <div className="GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-3xl p-5 sm:p-6 flex flex-col gap-4">
-          <div className="flex items-center gap-2 mb-0.5">
-            <Globe size={18} className="world-dates-logo text-[#6143f7] shrink-0" strokeWidth={2} />
-            <h3 className="world-dates-title text-sm font-bold uppercase tracking-widest text-[#6143f7]">
+        <div className="GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-2xl p-5 sm:p-6 flex flex-col gap-4">
+          <div className="flex items-center gap-2">
+            <Globe size={16} className="world-dates-logo text-indigo-500 dark:text-indigo-400 shrink-0" strokeWidth={2} />
+            <h3 className="world-dates-title text-xs font-semibold text-indigo-500 dark:text-indigo-400">
               {calText.worldDates}
             </h3>
           </div>
@@ -2548,7 +2547,7 @@ const CAL_EXTRA_T: Record<string, {
             <select
               value={country1}
               onChange={(e) => handleSelectCountry1(e.target.value)}
-              className="world-dates-select min-h-[42px] lg:min-h-0 bg-black/[0.04] dark:bg-white/10 border border-black/10 dark:border-white/15 rounded-xl p-2.5 text-xs font-bold text-black dark:text-white outline-none cursor-pointer"
+              className="world-dates-select min-h-[38px] lg:min-h-0 bg-black/[0.04] dark:bg-white/10 border border-black/10 dark:border-white/15 rounded-lg p-2 text-xs font-medium text-black dark:text-white outline-none cursor-pointer"
             >
               {COUNTRIES.map((c) => (
                 <option key={c.id} value={c.id} className="bg-white dark:bg-[#1e2029] text-black dark:text-white">
@@ -2559,7 +2558,7 @@ const CAL_EXTRA_T: Record<string, {
             <select
               value={resolvedCountry2}
               onChange={(e) => setCountry2(e.target.value)}
-              className="world-dates-select min-h-[42px] lg:min-h-0 bg-black/[0.04] dark:bg-white/10 border border-black/10 dark:border-white/15 rounded-xl p-2.5 text-xs font-bold text-black dark:text-white outline-none cursor-pointer"
+              className="world-dates-select min-h-[38px] lg:min-h-0 bg-black/[0.04] dark:bg-white/10 border border-black/10 dark:border-white/15 rounded-lg p-2 text-xs font-medium text-black dark:text-white outline-none cursor-pointer"
             >
               {COUNTRIES.filter((c) => c.id !== country1).map((c) => (
                 <option key={c.id} value={c.id} className="bg-white dark:bg-[#1e2029] text-black dark:text-white">
@@ -2575,8 +2574,8 @@ const CAL_EXTRA_T: Record<string, {
               <WorldClock countryId={resolvedCountry2} />
             </div>
 
-            <div className="world-dates-diff-pill flex items-center justify-center p-3 bg-black/[0.03] dark:bg-white/10 rounded-2xl border border-black/10 dark:border-white/10 mt-auto">
-              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-black dark:text-white text-center leading-relaxed">
+            <div className="world-dates-diff-pill flex items-center justify-center p-2.5 bg-black/[0.03] dark:bg-white/10 rounded-xl border border-black/10 dark:border-white/10 mt-auto">
+              <span className="text-xs font-medium text-black dark:text-white text-center leading-relaxed tabular-nums">
                 {(() => {
                   const c1 = COUNTRIES.find((c) => c.id === country1);
                   const c2 = COUNTRIES.find((c) => c.id === resolvedCountry2);
@@ -2610,24 +2609,25 @@ const CAL_EXTRA_T: Record<string, {
         </div>
 
         {/* Selected Date Events, Reminders & Holidays */}
-        <div className="flex-1 GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-3xl p-5 sm:p-6 flex flex-col min-h-[300px]">
-          <div className="flex items-center justify-between mb-5">
+        <div className="flex-1 GeekTabs-card weather-huawei-style webcard-light-grey-bg rounded-2xl p-5 sm:p-6 flex flex-col min-h-[290px]">
+          <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-[#6143f7]/15 border border-[#6143f7]/25 rounded-xl flex items-center justify-center shrink-0">
-                <span className="text-black dark:text-white font-bold text-base tabular-nums">
+              <div className="w-9 h-9 bg-indigo-500/10 border border-indigo-500/25 rounded-lg flex items-center justify-center shrink-0">
+                <span className="text-black dark:text-white font-semibold text-sm tabular-nums">
                   {selectedDate.getDate()}
                 </span>
               </div>
               <div className="min-w-0">
-                <h3 className="text-sm font-bold text-black dark:text-white truncate">{calText.events}</h3>
-                <p className="text-[10px] uppercase font-bold tracking-widest text-black dark:text-white opacity-70 truncate">
+                <h3 className="text-sm font-semibold text-black dark:text-white truncate">{calText.events}</h3>
+                <p className="text-xs text-black dark:text-white opacity-65 truncate">
                   {selectedDate.toLocaleString(locale, { weekday: 'long' })}
                 </p>
               </div>
             </div>
             <button
               onClick={() => setShowAddModal(true)}
-              className="w-10 h-10 lg:w-8 lg:h-8 rounded-full bg-[#6143f7] hover:opacity-90 text-white flex items-center justify-center hover:scale-105 transition-all shrink-0 cursor-pointer shadow-sm"
+              className="cal-add-event-btn w-9 h-9 lg:w-8 lg:h-8 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+              style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
               title={calExtra.addEventBtn}
               aria-label={calExtra.addEventBtn}
             >
@@ -2635,26 +2635,26 @@ const CAL_EXTRA_T: Record<string, {
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto space-y-3 max-h-[340px]">
+          <div className="flex-1 overflow-y-auto space-y-2.5 max-h-[340px]">
             {/* Holidays for selected date */}
             {selectedDayHolidays.map((h, i) => (
               <div
                 key={`hol-${i}`}
-                className="flex items-center gap-3 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-black dark:text-white"
+                className="flex items-center gap-2.5 p-3 rounded-xl bg-rose-500/8 border border-rose-500/20 text-black dark:text-white"
               >
-                <MapPin size={16} className="text-rose-500 shrink-0" />
-                <span className="text-xs font-bold text-black dark:text-white">{h}</span>
+                <MapPin size={15} className="text-rose-500 shrink-0" />
+                <span className="text-xs font-semibold text-black dark:text-white">{h}</span>
               </div>
             ))}
 
             {selectedEvents.length === 0 && selectedDayHolidays.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-32 opacity-70">
+              <div className="flex flex-col items-center justify-center h-32 opacity-65">
                 <CalendarClock
-                  size={40}
-                  className="calendar-empty-icon text-[#6143f7] stroke-[#6143f7] fill-[#6143f7]/10 mb-2.5"
-                  strokeWidth={1}
+                  size={34}
+                  className="calendar-empty-icon text-indigo-500 stroke-indigo-500 fill-indigo-500/10 mb-2"
+                  strokeWidth={1.25}
                 />
-                <p className="text-[10px] uppercase tracking-widest font-bold text-black dark:text-white text-center">
+                <p className="text-xs font-medium text-black dark:text-white text-center">
                   {calText.noEvents}
                 </p>
               </div>
@@ -2662,27 +2662,27 @@ const CAL_EXTRA_T: Record<string, {
               selectedEvents.map((evt) => (
                 <div
                   key={evt.id}
-                  className="flex items-center gap-3 p-3 rounded-2xl bg-black/[0.04] dark:bg-white/10 border border-black/10 dark:border-white/15 group"
+                  className="flex items-center gap-3 p-3 rounded-xl bg-black/[0.04] dark:bg-white/10 border border-black/10 dark:border-white/15 group"
                 >
                   {evt.type === 'event' ? (
-                    <CalendarIcon size={16} className="text-rose-500 shrink-0" />
+                    <CalendarIcon size={15} className="text-rose-500 shrink-0" />
                   ) : (
-                    <Bell size={16} className="text-amber-500 animate-pulse shrink-0" />
+                    <Bell size={15} className="text-amber-500 shrink-0" />
                   )}
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-black dark:text-white truncate">{evt.title}</p>
+                    <p className="text-sm font-medium text-black dark:text-white truncate">{evt.title}</p>
                     {evt.time && (
-                      <p className="text-[10px] text-black dark:text-white opacity-75 font-bold mt-0.5">
+                      <p className="text-xs text-black dark:text-white opacity-70 font-mono tabular-nums mt-0.5">
                         {evt.time}
                       </p>
                     )}
                   </div>
                   <button
                     onClick={() => setConfirmDeleteEvent(evt.id)}
-                    className="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 text-black dark:text-white hover:text-rose-500 transition-all p-2 lg:p-1 cursor-pointer"
+                    className="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 text-black dark:text-white hover:text-rose-500 transition-opacity p-1.5 cursor-pointer"
                     aria-label={`${calExtra.deleteEventPrefix} ${evt.title}`}
                   >
-                    <Plus size={16} className="rotate-45" />
+                    <Plus size={15} className="rotate-45" />
                   </button>
                 </div>
               ))
@@ -2690,8 +2690,8 @@ const CAL_EXTRA_T: Record<string, {
 
             {/* Monthly holidays for active country/countries */}
             {viewedMonthHolidays.length > 0 && (
-              <div className="pt-2 border-t border-black/10 dark:border-white/15 space-y-2">
-                <p className="text-[10px] uppercase font-bold tracking-widest text-black/65 dark:text-white/70 px-1">
+              <div className="pt-2.5 border-t border-black/10 dark:border-white/15 space-y-2">
+                <p className="text-xs font-medium text-black/65 dark:text-white/70 px-1">
                   {calText.holidaysMonth} · {activeHolidayCountries.map((cId) => COUNTRY_NAMES[language]?.[cId] || cId).join(' / ')}
                 </p>
                 <div className="space-y-1.5">
@@ -2702,17 +2702,17 @@ const CAL_EXTRA_T: Record<string, {
                       onClick={() =>
                         setSelectedDate(new Date(currentDate.getFullYear(), currentDate.getMonth(), h.day))
                       }
-                      className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-black/[0.04] hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/15 border border-black/5 dark:border-white/10 text-left transition-all cursor-pointer"
+                      className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-black/[0.04] hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/15 border border-black/8 dark:border-white/10 text-left transition-colors cursor-pointer"
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="text-[10px] font-bold text-black/60 dark:text-white/65 shrink-0">
+                        <span className="text-[11px] font-semibold text-black/60 dark:text-white/65 shrink-0">
                           {h.countryId}
                         </span>
-                        <span className="text-xs font-semibold text-black dark:text-white truncate">
+                        <span className="text-xs font-medium text-black dark:text-white truncate">
                           {h.name}
                         </span>
                       </div>
-                      <span className="text-[11px] font-bold font-mono tabular-nums text-black/65 dark:text-white/70 shrink-0">
+                      <span className="text-xs font-medium font-mono tabular-nums text-black/65 dark:text-white/70 shrink-0">
                         {String(currentDate.getMonth() + 1).padStart(2, '0')}/{String(h.day).padStart(2, '0')}
                       </span>
                     </button>
@@ -2728,24 +2728,25 @@ const CAL_EXTRA_T: Record<string, {
       <AnimatePresence>
         {showAddModal && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
-            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowAddModal(false)} />
+            <div className="absolute inset-0 bg-black/50" onClick={() => setShowAddModal(false)} />
             <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative z-10 GeekTabs-card cal-add-modal p-8 rounded-[3rem] w-full max-w-sm shadow-2xl"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.14 }}
+              className="relative z-10 GeekTabs-card cal-add-modal p-6 sm:p-7 rounded-2xl w-full max-w-sm"
             >
-              <h2 className="text-2xl font-bold word-color mb-1">{(CAL_T[language] || CAL_T['English']).addEvent}</h2>
-              <p className="text-[10px] uppercase font-bold tracking-widest word-color opacity-40 mb-6">{selectedDateStr}</p>
+              <h2 className="text-lg font-semibold word-color mb-0.5">{(CAL_T[language] || CAL_T['English']).addEvent}</h2>
+              <p className="text-xs font-mono tabular-nums word-color opacity-60 mb-5">{selectedDateStr}</p>
               
               <form onSubmit={handleAddEvent} className="space-y-4">
-                <div className="cal-modal-type-track flex gap-2 p-1 bg-black/5 dark:bg-white/5 rounded-2xl">
+                <div className="cal-modal-type-track flex gap-1.5 p-1 bg-black/5 dark:bg-white/5 rounded-xl">
                   <button
                     type="button"
                     onClick={() => setNewEvent({...newEvent, type: 'event'})}
-                    className={`cal-modal-type-btn flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+                    className={`cal-modal-type-btn flex-1 py-2 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
                       newEvent.type === 'event'
-                        ? 'cal-modal-type-active bg-white dark:bg-zinc-800 text-slate-900 dark:text-white shadow-sm'
+                        ? 'cal-modal-type-active bg-white dark:bg-zinc-800 text-slate-900 dark:text-white shadow-xs'
                         : 'cal-modal-type-inactive text-slate-600 dark:text-white/60 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
@@ -2754,9 +2755,9 @@ const CAL_EXTRA_T: Record<string, {
                   <button
                     type="button"
                     onClick={() => setNewEvent({...newEvent, type: 'reminder'})}
-                    className={`cal-modal-type-btn flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+                    className={`cal-modal-type-btn flex-1 py-2 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
                       newEvent.type === 'reminder'
-                        ? 'cal-modal-type-active bg-white dark:bg-zinc-800 text-slate-900 dark:text-white shadow-sm'
+                        ? 'cal-modal-type-active bg-white dark:bg-zinc-800 text-slate-900 dark:text-white shadow-xs'
                         : 'cal-modal-type-inactive text-slate-600 dark:text-white/60 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
@@ -2764,14 +2765,14 @@ const CAL_EXTRA_T: Record<string, {
                   </button>
                 </div>
 
-                 <div>
+                <div>
                   <input
                     autoFocus
                     type="text"
                     value={newEvent.title}
                     onChange={(e) => setNewEvent({...newEvent, title: e.target.value})}
                     placeholder={(CAL_T[language] || CAL_T['English']).title}
-                    className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl px-5 py-4 text-sm word-color focus:outline-none focus:ring-1 focus:ring-indigo-500/50"
+                    className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 rounded-xl px-4 py-3 text-sm word-color focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                   />
                 </div>
                 
@@ -2780,13 +2781,13 @@ const CAL_EXTRA_T: Record<string, {
                     type="time"
                     value={newEvent.time}
                     onChange={(e) => setNewEvent({...newEvent, time: e.target.value})}
-                    className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl px-5 py-4 text-sm word-color focus:outline-none focus:ring-1 focus:ring-indigo-500/50"
+                    className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/15 rounded-xl px-4 py-3 text-sm word-color focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                   />
                 </div>
 
-                <div className="flex gap-3 pt-4">
-                  <button type="button" onClick={() => setShowAddModal(false)} className="flex-1 py-4 bg-black/5 dark:bg-white/5 word-color font-bold text-xs uppercase tracking-widest rounded-2xl hover:bg-black/10 dark:hover:bg-white/10 transition-colors cursor-pointer">{(CAL_T[language] || CAL_T['English']).cancel}</button>
-                  <button type="submit" className="cal-modal-save-btn flex-1 py-4 bg-gradient-to-tr from-[#5438dc] to-[#6d4aff] hover:opacity-95 text-white font-bold text-xs uppercase tracking-widest rounded-2xl shadow-md shadow-[#5438dc]/25 transition-all cursor-pointer">{(CAL_T[language] || CAL_T['English']).save}</button>
+                <div className="flex gap-2.5 pt-2">
+                  <button type="button" onClick={() => setShowAddModal(false)} className="flex-1 py-2.5 bg-black/5 dark:bg-white/5 word-color font-medium text-xs rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition-colors cursor-pointer">{(CAL_T[language] || CAL_T['English']).cancel}</button>
+                  <button type="submit" className="cal-modal-save-btn flex-1 py-2.5 bg-indigo-500 hover:bg-indigo-600 text-white font-medium text-xs rounded-lg transition-colors cursor-pointer">{(CAL_T[language] || CAL_T['English']).save}</button>
                 </div>
               </form>
             </motion.div>

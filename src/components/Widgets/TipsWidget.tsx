@@ -185,14 +185,14 @@ export default function TipsWidget({ language = 'English' }: TipsWidgetProps) {
   }[language] || { refresh: 'Refresh tip', next: 'Click to get new tip' };
 
   return (
-    <div className="weather-huawei-style daily-webcard rounded-[2rem] h-full flex flex-col justify-between relative overflow-hidden transition-colors group">
+    <div className="weather-huawei-style daily-webcard rounded-2xl h-full flex flex-col justify-between relative overflow-hidden transition-colors group">
       {/* Top Header: Squircle icon + Title + Refresh Button with Regular Green Background */}
       <div className="daily-title-green daily-card-title-section w-full px-4 sm:px-5 py-3 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-2.5">
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
-          <div className="daily-card-icon-badge w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white text-[#c8102e] flex items-center justify-center shrink-0 shadow-xs transition-transform group-hover:scale-105">
+          <div className="daily-card-icon-badge w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white text-[#c8102e] flex items-center justify-center shrink-0 shadow-xs">
             <Lightbulb className="w-4.5 h-4.5 sm:w-5 sm:h-5" strokeWidth={2.2} />
           </div>
-          <h2 className="text-sm sm:text-base font-black text-white tracking-tight leading-snug break-words">
+          <h2 className="text-sm sm:text-base font-semibold text-white tracking-tight leading-snug break-words">
             {widgetTitle}
           </h2>
         </div>
@@ -202,10 +202,10 @@ export default function TipsWidget({ language = 'English' }: TipsWidgetProps) {
             e.stopPropagation();
             fetchTip();
           }}
-          className="p-2.5 lg:p-2 min-w-[40px] min-h-[40px] lg:min-w-0 lg:min-h-0 flex items-center justify-center rounded-xl text-slate-500 hover:text-[#c8102e] dark:text-slate-300 dark:hover:text-red-400 hover:bg-black/5 dark:hover:bg-white/10 transition-all shrink-0 cursor-pointer"
+          className="p-2.5 lg:p-2 min-w-[40px] min-h-[40px] lg:min-w-0 lg:min-h-0 flex items-center justify-center rounded-lg text-slate-500 hover:text-[#c8102e] dark:text-slate-300 dark:hover:text-red-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
           title={tipTooltips.refresh}
         >
-          <RefreshCw size={14} className={loading ? 'animate-spin' : 'transition-transform group-hover:rotate-45'} />
+          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
         </button>
       </div>
 

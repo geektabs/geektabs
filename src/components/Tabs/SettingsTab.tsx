@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Settings as SettingsIcon, Palette, Image as ImageIcon, Layout, Check, Trash2, Globe, Compass, Download, RotateCcw, Type, ChevronDown, CloudSun, Cloud, UploadCloud, DownloadCloud, User as UserIcon, X, Info, PanelLeft, PanelLeftClose } from 'lucide-react';
+import { Settings as SettingsIcon, Palette, Image as ImageIcon, Layout, Check, Trash2, Globe, Compass, Download, RotateCcw, Type, ChevronDown, CloudSun, Cloud, UploadCloud, DownloadCloud, User as UserIcon, X, Info, PanelLeft, PanelLeftClose, ShieldCheck } from 'lucide-react';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { useAuth } from '../../contexts/AuthContext';
 import { getAuthStrings, formatAuthError } from '../../data/authTranslations';
@@ -24,6 +24,7 @@ import {
   saveWorkspaceBatch,
   WorkspaceStorageKey,
 } from '../../services/workspaceStorage';
+import { sanitizeBackupImportPayload } from '../../utils/backupSanitizer';
 
 export interface SettingsTabProps {
   currentTheme: string;
@@ -940,6 +941,8 @@ const SETTINGS_EXTRA_T: Record<string, {
   removeName: string;
   exportSuccess: string;
   exportFailed: string;
+  aboutPrivacyTitle: string;
+  aboutPrivacyBody: string;
 }> = {
   English: {
     preferences: 'Preferences',
@@ -950,6 +953,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: 'Remove Name',
     exportSuccess: 'Backup created (Bookmarks, Calendar Events & Reminders, To-Do, Notes, Settings & Wallpapers).',
     exportFailed: 'Failed to export backup file.',
+    aboutPrivacyTitle: 'Zero Data Collection & Local-First Privacy',
+    aboutPrivacyBody: 'GeekTabs does not collect, track, profile, or sell your browsing activity, searches, notes, tasks, bookmarks, calendar events, or personal settings. All workspace data stays strictly on your device in your browser unless you optionally sign in for private Cloud Backup.',
   },
   Chinese: {
     preferences: '偏好设置',
@@ -960,6 +965,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: '清除名称',
     exportSuccess: '备份已创建（书签、日历日程与提醒、待办事项、笔记、设置及壁纸）。',
     exportFailed: '导出备份文件失败。',
+    aboutPrivacyTitle: '不收集个人数据 · 本地隐私优先',
+    aboutPrivacyBody: 'GeekTabs 不会收集、追踪或出售您的浏览记录、搜索内容、笔记、待办事项、书签、日历日程或个人设置。除非您主动选择登录以启用私人云备份，否则所有工作区数据仅保存在您的本地浏览器中。',
   },
   'Chinese Traditional': {
     preferences: '偏好設定',
@@ -970,6 +977,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: '清除名稱',
     exportSuccess: '備份已建立（書籤、行事曆行程與提醒、待辦事項、筆記、設定與桌布）。',
     exportFailed: '匯出備份檔案失敗。',
+    aboutPrivacyTitle: '不蒐集個人資料 · 本機隱私優先',
+    aboutPrivacyBody: 'GeekTabs 不會蒐集、追蹤或販售您的瀏覽紀錄、搜尋內容、筆記、待辦事項、書籤、行事曆或個人設定。除非您主動選擇登入以啟用私人雲端備份，否則所有工作區資料皆僅儲存於您的本機瀏覽器中。',
   },
   Spanish: {
     preferences: 'Preferencias',
@@ -980,6 +989,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: 'Eliminar nombre',
     exportSuccess: 'Copia creada (Marcadores, Eventos y Recordatorios de Calendario, Tareas, Notas, Ajustes y Fondos).',
     exportFailed: 'Error al exportar el archivo de copia de seguridad.',
+    aboutPrivacyTitle: 'Cero recopilación de datos y privacidad local',
+    aboutPrivacyBody: 'GeekTabs no recopila, rastrea ni vende tu historial de navegación, búsquedas, notas, tareas, marcadores, eventos ni ajustes personales. Todo permanece localmente en tu navegador salvo que inicies sesión opcionalmente para usar la copia privada en la nube.',
   },
   French: {
     preferences: 'Préférences',
@@ -990,6 +1001,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: 'Supprimer le nom',
     exportSuccess: 'Sauvegarde créée (Signets, Événements et Rappels du Calendrier, Tâches, Notes, Paramètres et Fonds d’écran).',
     exportFailed: 'Échec de l’exportation du fichier de sauvegarde.',
+    aboutPrivacyTitle: 'Aucune collecte de données & confidentialité locale',
+    aboutPrivacyBody: 'GeekTabs ne collecte, ne suit et ne vend jamais votre navigation, vos recherches, notes, tâches, signets, événements ou préférences. Toutes vos données restent localement dans votre navigateur, sauf si vous activez volontairement la sauvegarde cloud privée.',
   },
   German: {
     preferences: 'Einstellungen',
@@ -1000,6 +1013,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: 'Namen entfernen',
     exportSuccess: 'Sicherung erstellt (Lesezeichen, Kalendertermine & Erinnerungen, Aufgaben, Notizen, Einstellungen & Hintergründe).',
     exportFailed: 'Sicherung konnte nicht exportiert werden.',
+    aboutPrivacyTitle: 'Keine Datenerfassung & Lokale Privatsphäre',
+    aboutPrivacyBody: 'GeekTabs sammelt, verfolgt oder verkauft weder Ihren Browserverlauf noch Ihre Suchen, Notizen, Aufgaben, Lesezeichen, Termine oder Einstellungen. Alle Arbeitsbereichsdaten verbleiben lokal in Ihrem Browser, sofern Sie nicht optional das private Cloud-Backup nutzen.',
   },
   Japanese: {
     preferences: '環境設定',
@@ -1010,6 +1025,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: '名前を削除',
     exportSuccess: 'バックアップを作成しました（ブックマーク、カレンダー予定・リマインダー、To-Do、メモ、設定、壁紙）。',
     exportFailed: 'バックアップファイルのエクスポートに失敗しました。',
+    aboutPrivacyTitle: 'データ収集なし・ローカル優先のプライバシー',
+    aboutPrivacyBody: 'GeekTabs は閲覧履歴、検索内容、メモ、タスク、ブックマーク、カレンダー予定、設定などの個人データを収集・追跡・販売しません。任意でプライベートクラウドバックアップにログインしない限り、すべてのデータはブラウザ内にのみ保存されます。',
   },
   Korean: {
     preferences: '환경설정',
@@ -1020,6 +1037,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: '이름 지우기',
     exportSuccess: '백업이 생성되었습니다(북마크, 캘린더 일정 및 알림, 할 일, 노트, 설정 및 배경화면).',
     exportFailed: '백업 파일 내보내기에 실패했습니다.',
+    aboutPrivacyTitle: '데이터 수집 없음 및 로컬 우선 개인정보 보호',
+    aboutPrivacyBody: 'GeekTabs는 검색 기록, 메모, 할 일, 북마크, 일정 및 설정 등 사용자의 개인 활동 데이터를 수집·추적·판매하지 않습니다. 선택적 비공개 클라우드 백업을 위해 로그인하지 않는 한 모든 데이터는 브라우저 내부에만 보관됩니다.',
   },
   Italian: {
     preferences: 'Preferenze',
@@ -1030,6 +1049,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: 'Rimuovi nome',
     exportSuccess: 'Backup creato (Segnalibri, Eventi e Promemoria del Calendario, Cose da fare, Note, Impostazioni e Sfondi).',
     exportFailed: 'Esportazione del file di backup non riuscita.',
+    aboutPrivacyTitle: 'Nessuna raccolta dati e privacy locale',
+    aboutPrivacyBody: 'GeekTabs non raccoglie, traccia né vende attività di navigazione, ricerche, note, attività, segnalibri, eventi o preferenze. I dati restano localmente nel browser a meno che tu non scelga di attivare il backup cloud privato.',
   },
   Russian: {
     preferences: 'Параметры',
@@ -1040,6 +1061,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: 'Удалить имя',
     exportSuccess: 'Резервная копия создана (Закладки, События и Напоминания, Задачи, Заметки, Настройки и Обои).',
     exportFailed: 'Не удалось экспортировать файл резервной копии.',
+    aboutPrivacyTitle: 'Без сбора данных и локальная приватность',
+    aboutPrivacyBody: 'GeekTabs не собирает, не отслеживает и не продаёт ваши запросы, заметки, задачи, закладки, события или настройки. Все данные остаются локально в браузере, если вы сами не включите личное облачное резервирование.',
   },
   Luxembourgish: {
     preferences: 'Preferenzen',
@@ -1050,6 +1073,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: 'Numm läschen',
     exportSuccess: 'Backup erstallt (Lesezeechen, Kalenner-Eventer & Erënnerungen, Aufgaben, Notizen, Astellungen & Hannergrënn).',
     exportFailed: 'De Backup konnt net exportéiert ginn.',
+    aboutPrivacyTitle: 'Keng Datesammlung & Lokal Privatsphär',
+    aboutPrivacyBody: 'GeekTabs sammelt, verfollegt a verkeeft keng Surfactivitéiten, Notizen, Aufgaben, Lieszeechen, Kalennerevenementer oder Astellungen. Alles bleift lokal an Ärem Browser, ausser Dir mellt Iech optional fir de private Cloud-Backup un.',
   },
   Dutch: {
     preferences: 'Voorkeuren',
@@ -1060,6 +1085,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: 'Naam verwijderen',
     exportSuccess: 'Back-up gemaakt (Bladwijzers, Agenda-afspraken & Herinneringen, Taken, Notities, Instellingen & Achtergronden).',
     exportFailed: 'Exporteren van back-upbestand mislukt.',
+    aboutPrivacyTitle: 'Geen gegevensverzameling & lokale privacy',
+    aboutPrivacyBody: 'GeekTabs verzamelt, volgt of verkoopt uw surfgedrag, zoekopdrachten, notities, taken, bladwijzers, agenda-items of instellingen niet. Alles blijft lokaal in uw browser tenzij u optioneel inlogt voor privé cloudback-up.',
   },
   Swedish: {
     preferences: 'Inställningar',
@@ -1070,6 +1097,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: 'Ta bort namn',
     exportSuccess: 'Säkerhetskopia skapad (Bokmärken, Kalenderhändelser & Påminnelser, Att göra, Anteckningar, Inställningar & Bakgrunder).',
     exportFailed: 'Misslyckades med att exportera säkerhetskopian.',
+    aboutPrivacyTitle: 'Ingen datainsamling & lokal integritet',
+    aboutPrivacyBody: 'GeekTabs samlar inte in, spårar eller säljer din surfaktivitet, dina sökningar, anteckningar, uppgifter, bokmärken, kalenderhändelser eller inställningar. Allt stannar lokalt i webbläsaren om du inte frivilligt loggar in för privat molnbackup.',
   },
   Finnish: {
     preferences: 'Asetukset',
@@ -1080,6 +1109,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: 'Poista nimi',
     exportSuccess: 'Varmuuskopio luotu (Kirjanmerkit, Kalenteritapahtumat ja Muistutukset, Tehtävät, Muistiinpanot, Asetukset ja Taustakuvat).',
     exportFailed: 'Varmuuskopiotiedoston vienti epäonnistui.',
+    aboutPrivacyTitle: 'Ei tiedonkeruuta & paikallinen tietosuoja',
+    aboutPrivacyBody: 'GeekTabs ei kerää, seuraa tai myy selaushistoriaasi, hakujasi, muistiinpanojasi, tehtäviäsi, kirjanmerkkejäsi, kalenterimerkintöjäsi tai asetuksiasi. Kaikki tiedot pysyvät paikallisesti selaimessasi, ellet erikseen kirjaudu yksityistä pilvivarmuuskopiota varten.',
   },
   Hindi: {
     preferences: 'प्राथमिकताएँ',
@@ -1090,6 +1121,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: 'नाम हटाएं',
     exportSuccess: 'बैकअप बन गया (बुकमार्क, कैलेंडर ईवेंट और रिमाइंडर, कार्य, नोट्स, सेटिंग्स और वॉलपेपर)।',
     exportFailed: 'बैकअप फ़ाइल निर्यात करने में विफल।',
+    aboutPrivacyTitle: 'शून्य डेटा संग्रह और स्थानीय गोपनीयता',
+    aboutPrivacyBody: 'GeekTabs आपकी ब्राउज़िंग गतिविधि, खोज, नोट्स, कार्य, बुकमार्क, कैलेंडर ईवेंट या व्यक्तिगत सेटिंग्स को एकत्र, ट्रैक या बेचता नहीं है। जब तक आप वैकल्पिक निजी क्लाउड बैकअप के लिए साइन इन नहीं करते, सभी डेटा आपके ब्राउज़र में स्थानीय रहता है।',
   },
   Norwegian: {
     preferences: 'Innstillinger',
@@ -1100,6 +1133,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: 'Fjern navn',
     exportSuccess: 'Sikkerhetskopi opprettet (Bokmerker, Kalenderhendelser & Påminnelser, Gjøremål, Notater, Innstillinger & Bakgrunner).',
     exportFailed: 'Kunne ikke eksportere sikkerhetskopifil.',
+    aboutPrivacyTitle: 'Ingen datainnsamling og lokalt personvern',
+    aboutPrivacyBody: 'GeekTabs samler ikke inn, sporer eller selger nettleseraktivitet, søk, notater, gjøremål, bokmerker, kalenderhendelser eller innstillinger. Alt forblir lokalt i nettleseren med mindre du velger å logge inn for privat skysikkerhetskopi.',
   },
   Thai: {
     preferences: 'การตั้งค่า',
@@ -1110,6 +1145,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: 'ลบชื่อ',
     exportSuccess: 'สร้างไฟล์สำรองข้อมูลแล้ว (บุ๊กมาร์ก, กิจกรรมและเตือนความจำปฏิทิน, สิ่งที่ต้องทำ, โน้ต, การตั้งค่า และวอลเปเปอร์)',
     exportFailed: 'ส่งออกไฟล์สำรองข้อมูลไม่สำเร็จ',
+    aboutPrivacyTitle: 'ไม่เก็บข้อมูลผู้ใช้และเน้นความเป็นส่วนตัวบนเครื่อง',
+    aboutPrivacyBody: 'GeekTabs ไม่เก็บ ติดตาม หรือขายข้อมูลการท่องเว็บ การค้นหา โน้ต รายการงาน บุ๊กมาร์ก ปฏิทิน หรือการตั้งค่าของคุณ ข้อมูลทั้งหมดอยู่บนเบราว์เซอร์ของคุณ เว้นแต่คุณจะเลือกเข้าสู่ระบบเพื่อสำรองข้อมูลบนคลาวด์ส่วนตัว',
   },
   Portuguese: {
     preferences: 'Preferências',
@@ -1120,6 +1157,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: 'Remover Nome',
     exportSuccess: 'Cópia de segurança criada (Marcadores, Eventos e Lembretes de Calendário, Tarefas, Notas, Definições e Fundos).',
     exportFailed: 'Falha ao exportar o ficheiro de cópia de segurança.',
+    aboutPrivacyTitle: 'Sem recolha de dados e privacidade local',
+    aboutPrivacyBody: 'O GeekTabs não recolhe, rastreia nem vende a sua navegação, pesquisas, notas, tarefas, marcadores, eventos ou definições pessoais. Todos os dados permanecem localmente no navegador, a menos que opte por iniciar sessão para cópia privada na nuvem.',
   },
   Vietnamese: {
     preferences: 'Tùy chọn',
@@ -1130,6 +1169,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: 'Xóa tên',
     exportSuccess: 'Đã tạo bản sao lưu (Dấu trang, Sự kiện & Nhắc nhở Lịch, Việc cần làm, Ghi chú, Cài đặt & Hình nền).',
     exportFailed: 'Xuất tệp sao lưu thất bại.',
+    aboutPrivacyTitle: 'Không thu thập dữ liệu & Quyền riêng tư cục bộ',
+    aboutPrivacyBody: 'GeekTabs không thu thập, theo dõi hay bán lịch sử duyệt web, tìm kiếm, ghi chú, công việc, dấu trang, lịch hoặc cài đặt cá nhân của bạn. Mọi dữ liệu luôn nằm cục bộ trong trình duyệt trừ khi bạn chủ động đăng nhập để sao lưu đám mây riêng tư.',
   },
   Polish: {
     preferences: 'Preferencje',
@@ -1140,6 +1181,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: 'Usuń nazwę',
     exportSuccess: 'Utworzono kopię zapasową (Zakładki, Wydarzenia i Przypomnienia Kalendarza, Zadania, Notatki, Ustawienia i Tapety).',
     exportFailed: 'Nie udało się wyeksportować pliku kopii zapasowej.',
+    aboutPrivacyTitle: 'Brak zbierania danych i lokalna prywatność',
+    aboutPrivacyBody: 'GeekTabs nie zbiera, nie śledzi ani nie sprzedaje Twojej aktywności, wyszukiwań, notatek, zadań, zakładek, wydarzeń ani ustawień. Wszystkie dane pozostają lokalnie w przeglądarce, chyba że opcjonalnie włączysz prywatną kopię w chmurze.',
   },
   Danish: {
     preferences: 'Præferencer',
@@ -1150,6 +1193,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: 'Fjern navn',
     exportSuccess: 'Sikkerhedskopi oprettet (Bogmærker, Kalenderbegivenheder & Påmindelser, Opgaver, Noter, Indstillinger & Baggrunde).',
     exportFailed: 'Kunne ikke eksportere sikkerhedskopifil.',
+    aboutPrivacyTitle: 'Ingen dataindsamling & lokalt privatliv',
+    aboutPrivacyBody: 'GeekTabs indsamler, sporer eller sælger ikke din browseraktivitet, søgninger, noter, opgaver, bogmærker, kalenderposter eller indstillinger. Alt forbliver lokalt i din browser, medmindre du frivilligt logger ind for privat cloud-backup.',
   },
   Turkish: {
     preferences: 'Tercihler',
@@ -1160,6 +1205,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: 'Adı Kaldır',
     exportSuccess: 'Yedek oluşturuldu (Yer İmleri, Takvim Etkinlikleri ve Hatırlatıcılar, Yapılacaklar, Notlar, Ayarlar ve Duvar Kağıtları).',
     exportFailed: 'Yedekleme dosyası dışa aktarılamadı.',
+    aboutPrivacyTitle: 'Veri Toplama Yok & Yerel Gizlilik',
+    aboutPrivacyBody: 'GeekTabs gezinme geçmişinizi, aramalarınızı, notlarınızı, görevlerinizi, yer imlerinizi, takvim kayıtlarınızı veya ayarlarınızı toplamaz, izlemez ve satmaz. İsteğe bağlı özel bulut yedeklemesi için oturum açmadığınız sürece tüm veriler tarayıcınızda yerel kalır.',
   },
   Greek: {
     preferences: 'Προτιμήσεις',
@@ -1170,6 +1217,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: 'Αφαίρεση ονόματος',
     exportSuccess: 'Το αντίγραφο ασφαλείας δημιουργήθηκε (Σελιδοδείκτες, Συμβάντα & Υπενθυμίσεις Ημερολογίου, Εργασίες, Σημειώσεις, Ρυθμίσεις & Ταπετσαρίες).',
     exportFailed: 'Αποτυχία εξαγωγής του αρχείου αντιγράφου ασφαλείας.',
+    aboutPrivacyTitle: 'Μηδενική συλλογή δεδομένων & Τοπικό απόρρητο',
+    aboutPrivacyBody: 'Το GeekTabs δεν συλλέγει, δεν παρακολουθεί και δεν πωλεί τη δραστηριότητα περιήγησης, τις αναζητήσεις, τις σημειώσεις, τις εργασίες, τους σελιδοδείκτες, τα συμβάντα ή τις ρυθμίσεις σας. Όλα παραμένουν τοπικά στον περιηγητή σας εκτός αν επιλέξετε προαιρετική σύνδεση για ιδιωτικό αντίγραφο στο cloud.',
   },
   Belgum: {
     preferences: 'Voorkeuren',
@@ -1180,6 +1229,8 @@ const SETTINGS_EXTRA_T: Record<string, {
     removeName: 'Naam verwijderen',
     exportSuccess: 'Back-up aangemaakt (Bladwijzers, Kalenderafspraken & Herinneringen, Taken, Notities, Instellingen & Achtergronden).',
     exportFailed: 'Exporteren van het back-upbestand is mislukt.',
+    aboutPrivacyTitle: 'Geen gegevensverzameling & lokale privacy',
+    aboutPrivacyBody: 'GeekTabs verzamelt, volgt of verkoopt uw surfgedrag, zoekopdrachten, notities, taken, bladwijzers, afspraken of persoonlijke instellingen niet. Alles blijft lokaal in uw browser bewaard, tenzij u optioneel inlogt voor privé cloudback-up.',
   },
 };
 
@@ -1487,56 +1538,64 @@ export default function SettingsTab({
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (file.size > 30 * 1024 * 1024) {
+      setBackupFeedback({
+        type: 'error',
+        message: tData.invalidBackup,
+      });
+      return;
+    }
     const reader = new FileReader();
     reader.onload = async (event) => {
       try {
         setIsBackupBusy(true);
         setBackupFeedback(null);
-        const importObj = JSON.parse(event.target?.result as string);
-        if (importObj && importObj.appName === "GeekTabs") {
-          // 1. Bookmarks
-          if (importObj.bookmarks !== undefined && importObj.bookmarks !== null) {
+        const rawObj = JSON.parse(event.target?.result as string);
+        const importObj = sanitizeBackupImportPayload(rawObj);
+        if (importObj) {
+          // 1. Bookmarks (URL protocols strictly restricted to http/https)
+          if (importObj.bookmarks !== null) {
             localStorage.setItem('GeekTabs-link-categories', JSON.stringify(importObj.bookmarks));
           }
 
           // 2. Calendar (Events & Reminders + Region Settings)
           if (importObj.calendar) {
-            if (Array.isArray(importObj.calendar.events)) {
+            if (importObj.calendar.events !== null) {
               localStorage.setItem('GeekTabs-events', JSON.stringify(importObj.calendar.events));
             }
-            if (importObj.calendar.country1Mode !== null && importObj.calendar.country1Mode !== undefined) {
+            if (importObj.calendar.country1Mode !== null) {
               localStorage.setItem('GeekTabs-cal-country1-mode', JSON.stringify(importObj.calendar.country1Mode));
             }
-            if (importObj.calendar.country1 !== null && importObj.calendar.country1 !== undefined) {
+            if (importObj.calendar.country1 !== null) {
               localStorage.setItem('GeekTabs-cal-country1', JSON.stringify(importObj.calendar.country1));
             }
-            if (importObj.calendar.country2 !== null && importObj.calendar.country2 !== undefined) {
+            if (importObj.calendar.country2 !== null) {
               localStorage.setItem('GeekTabs-cal-country2-v3', JSON.stringify(importObj.calendar.country2));
             }
-            if (importObj.calendar.calendarCountry !== null && importObj.calendar.calendarCountry !== undefined) {
+            if (importObj.calendar.calendarCountry !== null) {
               localStorage.setItem('GeekTabs-cal-country-v4', JSON.stringify(importObj.calendar.calendarCountry));
             }
           }
 
           // 3. To-Do & Notes (persist to both localStorage and durable storage layers)
           const workspaceImportPatch: Partial<Record<WorkspaceStorageKey, unknown>> = {};
-          if (importObj.todo !== undefined && importObj.todo !== null) {
+          if (importObj.todo !== null) {
             workspaceImportPatch['GeekTabs-tasks'] = importObj.todo;
             workspaceImportPatch['GeekTabs-todo-seeded'] = true;
           }
-          if (Array.isArray(importObj.todoSections)) {
+          if (importObj.todoSections !== null) {
             workspaceImportPatch['GeekTabs-todo-sections'] = importObj.todoSections;
           }
-          if (importObj.notes?.sections) {
+          if (importObj.notes?.sections !== null && importObj.notes?.sections !== undefined) {
             workspaceImportPatch['GeekTabs-one-sections'] = importObj.notes.sections;
           }
-          if (importObj.notes?.notes) {
+          if (importObj.notes?.notes !== null && importObj.notes?.notes !== undefined) {
             workspaceImportPatch['GeekTabs-one-notes'] = importObj.notes.notes;
           }
-          if (importObj.notes?.activeSectionId !== undefined) {
+          if (importObj.notes?.activeSectionId !== null && importObj.notes?.activeSectionId !== undefined) {
             workspaceImportPatch['GeekTabs-one-active-section'] = importObj.notes.activeSectionId;
           }
-          if (importObj.notes?.activeNoteId !== undefined) {
+          if (importObj.notes?.activeNoteId !== null && importObj.notes?.activeNoteId !== undefined) {
             workspaceImportPatch['GeekTabs-one-active-note'] = importObj.notes.activeNoteId;
           }
           if (Object.keys(workspaceImportPatch).length > 0) {
@@ -1546,31 +1605,31 @@ export default function SettingsTab({
           // 5. Settings & Wallpapers
           if (importObj.settings) {
             const s = importObj.settings;
-            if (s.theme !== null && s.theme !== undefined) localStorage.setItem('GeekTabs-theme', JSON.stringify(s.theme));
-            if (s.isDarkMode !== null && s.isDarkMode !== undefined) localStorage.setItem('GeekTabs-dark-mode', JSON.stringify(s.isDarkMode));
-            if (s.cardBgMode !== null && s.cardBgMode !== undefined) localStorage.setItem('GeekTabs-card-bg-mode', JSON.stringify(s.cardBgMode));
-            if (s.textColor !== null && s.textColor !== undefined) localStorage.setItem('GeekTabs-text-color', JSON.stringify(s.textColor));
-            if (s.pageName !== null && s.pageName !== undefined) localStorage.setItem('GeekTabs-page-name', JSON.stringify(s.pageName));
-            if (s.language !== null && s.language !== undefined) localStorage.setItem('GeekTabs-language', JSON.stringify(s.language));
-            if (s.searchEngine !== null && s.searchEngine !== undefined) localStorage.setItem('GeekTabs-search-engine', JSON.stringify(s.searchEngine));
-            if (s.deletedDefaultWallpapers !== null && s.deletedDefaultWallpapers !== undefined) {
+            if (s.theme !== null) localStorage.setItem('GeekTabs-theme', JSON.stringify(s.theme));
+            if (s.isDarkMode !== null) localStorage.setItem('GeekTabs-dark-mode', JSON.stringify(s.isDarkMode));
+            if (s.cardBgMode !== null) localStorage.setItem('GeekTabs-card-bg-mode', JSON.stringify(s.cardBgMode));
+            if (s.textColor !== null) localStorage.setItem('GeekTabs-text-color', JSON.stringify(s.textColor));
+            if (s.pageName !== null) localStorage.setItem('GeekTabs-page-name', JSON.stringify(s.pageName));
+            if (s.language !== null) localStorage.setItem('GeekTabs-language', JSON.stringify(s.language));
+            if (s.searchEngine !== null) localStorage.setItem('GeekTabs-search-engine', JSON.stringify(s.searchEngine));
+            if (s.deletedDefaultWallpapers !== null) {
               localStorage.setItem('GeekTabs-deleted-default-wallpapers', JSON.stringify(s.deletedDefaultWallpapers));
             }
-            if (s.weatherTempUnit !== null && s.weatherTempUnit !== undefined) {
+            if (s.weatherTempUnit !== null) {
               localStorage.setItem('GeekTabs-weather-temp-unit', JSON.stringify(s.weatherTempUnit));
             }
-            if (s.weatherForecastMode !== null && s.weatherForecastMode !== undefined) {
+            if (s.weatherForecastMode !== null) {
               localStorage.setItem('GeekTabs-weather-forecast-mode', JSON.stringify(s.weatherForecastMode));
             }
-            if (s.weatherLocation !== null && s.weatherLocation !== undefined) {
+            if (s.weatherLocation !== null) {
               localStorage.setItem('GeekTabs-location', JSON.stringify(s.weatherLocation));
             }
-            if (s.weatherInputs !== null && s.weatherInputs !== undefined) {
+            if (s.weatherInputs !== null) {
               localStorage.setItem('GeekTabs-weather-inputs', JSON.stringify(s.weatherInputs));
             }
           }
 
-          if (Array.isArray(importObj.wallpapers)) {
+          if (importObj.wallpapers !== null) {
             await replaceAllUserWallpapers(importObj.wallpapers);
           }
 
@@ -2220,6 +2279,15 @@ export default function SettingsTab({
                       </p>
                       <p className="text-slate-700 text-sm leading-relaxed">
                         {tData.aboutText2}
+                      </p>
+                    </div>
+                    <div className="py-5 space-y-2.5 text-center">
+                      <h3 className="text-base font-bold text-slate-900 flex items-center justify-center gap-2">
+                        <ShieldCheck size={16} className="text-emerald-600 shrink-0" />
+                        <span>{extraT.aboutPrivacyTitle}</span>
+                      </h3>
+                      <p className="text-slate-700 text-xs sm:text-sm leading-relaxed">
+                        {extraT.aboutPrivacyBody}
                       </p>
                     </div>
                     <div className="py-5 space-y-4 text-left">

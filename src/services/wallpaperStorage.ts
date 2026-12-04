@@ -313,7 +313,24 @@ export async function getAllUserWallpapers(): Promise<CustomWallpaper[]> {
       const request = store.getAll();
 
       request.onsuccess = () => {
-        resolve((request.result as CustomWallpaper[]) || []);
+        const allItems = (request.result as CustomWallpaper[]) || [];
+        const legacyDefaultUrl = 'https://upload.wikimedia.org/wikipedia/commons/8/82/Lake_Wanaka_-_northern_part%2C_New_Zealand.jpg';
+        const staleDefaultIds: string[] = [];
+        const filtered = allItems.filter((w) => {
+          const isStaleDefault = Boolean(w?.id?.startsWith('def-') || (w?.url === legacyDefaultUrl && w?.id?.startsWith('migrated-')));
+          if (isStaleDefault && w?.id) staleDefaultIds.push(w.id);
+          return !isStaleDefault;
+        });
+        if (staleDefaultIds.length > 0) {
+          try {
+            const delTx = db.transaction(STORE_NAME, 'readwrite');
+            const delStore = delTx.objectStore(STORE_NAME);
+            staleDefaultIds.forEach((id) => delStore.delete(id));
+          } catch {
+            // Non-fatal cleanup notice
+          }
+        }
+        resolve(filtered);
       };
 
       request.onerror = () => {
@@ -441,7 +458,10 @@ export async function migrateFromLocalStorage(): Promise<CustomWallpaper[]> {
       const item = parsed[i];
       // Skip default items or strings that match defaults
       const url = typeof item === 'string' ? item : item.url;
-      const isDefault = url && ((url.includes('images.unsplash.com') || url.includes('images.pexels.com')) && item.id?.startsWith('def-'));
+      const isDefault = Boolean(
+        item?.id?.startsWith('def-') ||
+        (url && url.includes('Lake_Wanaka_-_northern_part%2C_New_Zealand.jpg'))
+      );
       if (isDefault) continue;
 
       const wp: CustomWallpaper = {

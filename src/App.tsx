@@ -16,6 +16,7 @@ import ReminderWidget from './components/Widgets/ReminderWidget';
 import HoroscopeInfo from './components/Widgets/HoroscopeInfo';
 import Dock from './components/Navigation/Dock';
 import AuthModal from './components/Auth/AuthModal';
+import AdminLoginModal from './components/Auth/AdminLoginModal';
 import { OfflineIndicator } from './components/PWAInstallButton';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import Calendar from './components/Tabs/Calendar';
@@ -27,13 +28,14 @@ import SettingsTab from './components/Tabs/SettingsTab';
 import IpAddressTab from './components/Tabs/IpAddressTab';
 import SpeedTestTab from './components/Tabs/SpeedTestTab';
 import LegalInfoPages from './components/Tabs/LegalInfoPages';
+import AdminTab from './components/Tabs/AdminTab';
 import ToolGuideSection from './components/Tabs/ToolGuideSection';
 import { t } from './i18n';
 import { isGifWallpaperUrl } from './services/wallpaperStorage';
 import { hydrateWorkspaceStorage } from './services/workspaceStorage';
 
 const DEFAULT_WALLPAPERS = [
-  { id: 'def-1', url: 'https://upload.wikimedia.org/wikipedia/commons/8/82/Lake_Wanaka_-_northern_part%2C_New_Zealand.jpg', category: 'Nature' },
+  { id: 'def-1', url: 'https://images.pexels.com/photos/29367468/pexels-photo-29367468.jpeg?auto=compress&cs=srgb&w=7680', category: 'Nature' },
   { id: 'def-2', url: 'https://images.pexels.com/photos/28648054/pexels-photo-28648054.jpeg?auto=compress&cs=srgb&w=7680', category: 'Abstract' },
   { id: 'def-3', url: 'https://images.pexels.com/photos/1252890/pexels-photo-1252890.jpeg?auto=compress&cs=srgb&w=7680', category: 'Science' },
 ];
@@ -52,6 +54,7 @@ const TAB_TO_PATH: Record<string, string> = {
   terms: '/terms',
   about: '/about',
   contact: '/contact',
+  admin: '/admin',
 };
 
 const PATH_TO_TAB: Record<string, string> = Object.fromEntries(
@@ -73,6 +76,7 @@ const ROUTE_SEO: Record<string, Record<string, { title: string; description: str
     terms: { title: 'Terms of Service – GeekTabs', description: 'Read the GeekTabs Terms of Service covering acceptable use, local data backups, and third-party links.' },
     about: { title: 'About GeekTabs – Minimalist Productivity Workspace', description: 'Discover GeekTabs: an all-in-one productivity dashboard featuring bookmarks, calendar, calculator, notes, and network tools.' },
     contact: { title: 'Contact Us – GeekTabs', description: 'Get in touch with the GeekTabs team for support, feedback, bug reports, or privacy inquiries.' },
+    admin: { title: 'Admin Reference – GeekTabs', description: 'Internal English-only GeekTabs GitBook reference and administration portal.' },
   },
   Chinese: {
     home: { title: 'GeekTabs 主页', description: '极简高颜值效率主页，集成高清壁纸、智能小组件与多引擎聚合搜索。' },
@@ -324,14 +328,15 @@ function getTabFromLocation(): string {
 export default function App() {
   const [activeTab, setActiveTabState] = useState<string>(getTabFromLocation);
   const [settingsInitialTab, setSettingsInitialTab] = useState<'general' | 'about'>('general');
-  const [theme, setTheme] = useLocalStorage('GeekTabs-theme', 'default-earth');
-  const [isDarkMode, setIsDarkMode] = useLocalStorage('GeekTabs-dark-mode', true);
+  const [theme, setTheme] = useLocalStorage('GeekTabs-theme', 'studio-light');
+  const [isDarkMode, setIsDarkMode] = useLocalStorage('GeekTabs-dark-mode', false);
   const [customWallpapers, setCustomWallpapers] = useLocalStorage<any[]>("GeekTabs-custom-wallpapers", DEFAULT_WALLPAPERS);
   const [pageName, setPageName] = useLocalStorage('GeekTabs-page-name', '');
   const [language, setLanguage] = useLocalStorage('GeekTabs-language', 'English');
   const [cardBgMode, setCardBgMode] = useLocalStorage<'white' | 'dark' | 'dark-glass'>('GeekTabs-card-bg-mode', 'white');
   const [textColor, setTextColor] = useLocalStorage('GeekTabs-text-color', 'default');
   const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
+  const [isAdminLoginOpen, setIsAdminLoginOpen] = useState(false);
 
   React.useEffect(() => {
     const handleQuotaExceeded = () => setGmpQuotaExceeded(true);
@@ -344,25 +349,27 @@ export default function App() {
     void hydrateWorkspaceStorage();
   }, []);
 
-  // Initialize Default background and restore points
+  // Initialize Studio Light Official Default background and restore points
   React.useEffect(() => {
     try {
       localStorage.setItem(
         'GeekTabs-light-grey-restore-point',
         JSON.stringify({
-          theme: 'default-earth',
+          theme: 'studio-light',
           cardBgMode: 'white',
-          isDarkMode: true,
+          isDarkMode: false,
           createdAt: new Date().toISOString(),
-          label: 'Default Background'
+          label: 'Studio Light'
         })
       );
 
-      const hasAppliedEarthDefault = localStorage.getItem('GeekTabs-migrated-to-earth-default-v4');
-      if (!hasAppliedEarthDefault) {
+      const hasAppliedStudioLightDefault = localStorage.getItem('GeekTabs-migrated-to-studio-light-v1');
+      if (!hasAppliedStudioLightDefault) {
         const currentStoredTheme = localStorage.getItem('GeekTabs-theme');
         if (
           !currentStoredTheme ||
+          currentStoredTheme === '"default-earth"' ||
+          currentStoredTheme === 'default-earth' ||
           currentStoredTheme === '"light-grey"' ||
           currentStoredTheme === 'light-grey' ||
           currentStoredTheme === '"light-slate"' ||
@@ -370,18 +377,25 @@ export default function App() {
           currentStoredTheme === '"white-clean"' ||
           currentStoredTheme === 'white-clean'
         ) {
-          setTheme('default-earth');
+          setTheme('studio-light');
+          setCardBgMode('white');
+          setIsDarkMode(false);
         }
-        localStorage.setItem('GeekTabs-migrated-to-earth-default-v4', 'true');
+        localStorage.setItem('GeekTabs-migrated-to-studio-light-v1', 'true');
       }
 
       if (isGifWallpaperUrl(theme)) {
-        setTheme('default-earth');
+        setTheme('studio-light');
+      } else if (
+        theme === 'https://upload.wikimedia.org/wikipedia/commons/8/82/Lake_Wanaka_-_northern_part%2C_New_Zealand.jpg' ||
+        theme === 'idb-wall://def-1'
+      ) {
+        setTheme('https://images.pexels.com/photos/29367468/pexels-photo-29367468.jpeg?auto=compress&cs=srgb&w=7680');
       }
     } catch (err) {
       console.warn('Background restore point initialization notice:', err);
     }
-  }, [setTheme, theme]);
+  }, [setTheme, setCardBgMode, setIsDarkMode, theme]);
 
   const getGreetingByTime = (): string => {
     const hour = new Date().getHours();
@@ -432,7 +446,7 @@ export default function App() {
       theme === 'default-earth';
     if (isPhoto) {
       isLight = false; 
-    } else if (theme === 'light-grey' || theme === 'light-slate' || theme === 'white-clean' || theme === 'pastel-waves' || theme === 'mix-neonpurple') {
+    } else if (theme === 'studio-light' || theme === 'light-grey' || theme === 'light-slate' || theme === 'white-clean' || theme === 'pastel-waves' || theme === 'mix-neonpurple') {
       isLight = true;
     } else {
       const colorsToAnalyze: string[] = [];
@@ -482,7 +496,7 @@ export default function App() {
   React.useEffect(() => {
     if (theme === 'default-earth') {
       document.body.style.backgroundColor = '#063354';
-    } else if (theme === 'light-grey' || theme === 'light-slate') {
+    } else if (theme === 'studio-light' || theme === 'light-grey' || theme === 'light-slate') {
       document.body.style.backgroundColor = '#f8fafc';
     } else if (theme === 'white-clean') {
       document.body.style.backgroundColor = '#ffffff';
@@ -536,7 +550,7 @@ export default function App() {
     return true;
   }, [textColor, isDarkMode]);
 
-  const isDefaultLightBg = theme === 'light-grey' || theme === 'light-slate' || theme === 'white-clean';
+  const isDefaultLightBg = theme === 'studio-light' || theme === 'light-grey' || theme === 'light-slate' || theme === 'white-clean';
   const isExemptPage = activeTab === 'links' || activeTab === 'settings';
 
   const isFullPageTab = activeTab === 'todo';
@@ -589,13 +603,16 @@ export default function App() {
       Turkish: 'tr',
       Vietnamese: 'vi',
     };
-    document.documentElement.lang = LANG_TO_BCP47[language] || 'en';
+    document.documentElement.lang = activeTab === 'admin' ? 'en' : (LANG_TO_BCP47[language] || 'en');
 
     const langSeo = ROUTE_SEO[language];
     let resolvedTitle = 'GeekTabs Dashboard';
     let resolvedDesc = ROUTE_SEO.English.home.description;
 
-    if (langSeo && langSeo[activeTab]) {
+    if (activeTab === 'admin') {
+      resolvedTitle = ROUTE_SEO.English.admin.title;
+      resolvedDesc = ROUTE_SEO.English.admin.description;
+    } else if (langSeo && langSeo[activeTab]) {
       resolvedTitle = langSeo[activeTab].title;
       resolvedDesc = langSeo[activeTab].description;
     } else if (TAB_TITLE_KEYS[activeTab]) {
@@ -621,7 +638,7 @@ export default function App() {
     const ogDesc = document.querySelector('meta[property="og:description"]');
     if (ogDesc) ogDesc.setAttribute('content', resolvedDesc);
 
-    const isNoIndexRoute = activeTab === 'todo' || activeTab === 'notes' || activeTab === 'settings';
+    const isNoIndexRoute = activeTab === 'todo' || activeTab === 'notes' || activeTab === 'settings' || activeTab === 'admin';
     let robotsMeta = document.querySelector('meta[name="robots"]');
     if (!robotsMeta) {
       robotsMeta = document.createElement('meta');
@@ -735,7 +752,7 @@ export default function App() {
 
   return (
     <div 
-      className={`relative min-h-screen font-sans transition-colors duration-500 ${isDarkMode ? 'dark text-white' : 'light'} ${isPhoto ? 'photo-mode' : ''} ${cardStyleClass} ${theme === 'default-earth' ? 'bg-[#063354]' : theme === 'light-grey' || theme === 'light-slate' ? 'bg-[#f8fafc]' : theme === 'white-clean' ? 'bg-white' : theme === 'pastel-waves' ? 'bg-[#b8c8ec]' : theme === 'mix-neonpurple' ? 'bg-[#eef4ff]' : ''}`}
+      className={`relative min-h-screen font-sans transition-colors duration-500 ${isDarkMode ? 'dark text-white' : 'light'} ${isPhoto ? 'photo-mode' : ''} ${cardStyleClass} ${theme === 'default-earth' ? 'bg-[#063354]' : theme === 'studio-light' || theme === 'light-grey' || theme === 'light-slate' ? 'bg-[#f8fafc]' : theme === 'white-clean' ? 'bg-white' : theme === 'pastel-waves' ? 'bg-[#b8c8ec]' : theme === 'mix-neonpurple' ? 'bg-[#eef4ff]' : ''}`}
       style={hasCustomTextColor ? ({ '--custom-page-text-color': textColor } as React.CSSProperties) : undefined}
       data-has-custom-text={hasCustomTextColor ? 'true' : 'false'}
       data-custom-text-light={isTextColorLight ? 'true' : 'false'}
@@ -743,6 +760,7 @@ export default function App() {
       data-dark-mode={isDarkMode ? 'true' : 'false'}
       data-card-bg-mode={cardBgMode}
       data-glass-bg={isGlassBgDark ? 'dark' : 'light'}
+      data-studio-light-bg={theme === 'studio-light' ? 'true' : 'false'}
       data-default-earth-bg={theme === 'default-earth' ? 'true' : 'false'}
       data-default-white-bg={theme === 'white-clean' ? 'true' : 'false'}
       data-default-light-grey-bg={theme === 'light-grey' || theme === 'light-slate' ? 'true' : 'false'}
@@ -790,21 +808,17 @@ export default function App() {
               <section aria-label={ft.heroAria} className="flex-1 flex flex-col items-center pt-4 sm:pt-6 px-4 sm:px-6">
                 {displayName && (
                   <motion.div 
-                    initial={{ opacity: 0, y: -20 }}
+                    initial={{ opacity: 0, y: -8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 }}
-                    className="mb-5 sm:mb-7"
+                    transition={{ duration: 0.22, ease: 'easeOut' }}
+                    className="mb-4 sm:mb-6"
                   >
                     <span 
-                      className="welcome-greeting-display text-2xl sm:text-4xl md:text-5xl font-black italic tracking-tighter cursor-default select-none border-b-2 border-transparent hover:border-black/10 dark:hover:border-white/10 transition-all pb-1.5 px-4 sm:px-8 py-2 sm:py-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-2xl sm:rounded-full leading-tight inline-block text-center text-[#6143f7]"
+                      className="welcome-greeting-display text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight cursor-default select-none px-4 py-1.5 rounded-xl leading-tight inline-block text-center"
                       style={
                         hasCustomTextColor
                           ? { color: textColor, WebkitTextFillColor: textColor, background: 'none' }
-                          : {
-                              color: '#6143f7',
-                              WebkitTextFillColor: '#6143f7',
-                              background: 'none'
-                            }
+                          : undefined
                       }
                     >
                       {displayName}
@@ -826,10 +840,10 @@ export default function App() {
                 </section>
                 <section aria-label={dailySectionTitle} className="w-full flex flex-col">
                   <div className="daily-cards-humor-intro w-full px-2 sm:px-4 mt-12 sm:mt-14 mb-8 sm:mb-10 pt-1 select-none text-center">
-                    <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-[40px] font-black tracking-tight word-color mb-3 sm:mb-4">
+                    <h2 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight word-color mb-3 sm:mb-4">
                       {dailySectionTitle}
                     </h2>
-                    <p className="text-sm sm:text-base lg:text-lg xl:text-[18px] font-medium word-color opacity-90 max-w-3xl mx-auto leading-relaxed">
+                    <p className="text-sm sm:text-base lg:text-[17px] font-normal word-color opacity-80 max-w-3xl mx-auto leading-relaxed">
                       {dailySectionHumorDesc}
                     </p>
                   </div>
@@ -856,9 +870,10 @@ export default function App() {
             <motion.div
               key="calendar"
               data-tab="calendar"
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -30 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
               className="w-full max-w-6xl px-4 sm:px-6 pt-20 sm:pt-24 lg:pt-36 pb-12"
             >
               <Calendar language={language} />
@@ -870,9 +885,10 @@ export default function App() {
             <motion.div
               key="links"
               data-tab="links"
-              initial={{ opacity: 0, scale: 1.1 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
               className="w-full max-w-6xl px-4 sm:px-6 pt-20 sm:pt-24 lg:pt-36 pb-12"
             >
               <QuickLinks language={language} />
@@ -898,9 +914,10 @@ export default function App() {
             <motion.div
               key="calculator"
               data-tab="calculator"
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -30 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
               className="w-full max-w-6xl px-4 sm:px-6 pt-20 sm:pt-24 lg:pt-36 pb-12"
             >
               <CalculatorTab language={language} />
@@ -926,9 +943,10 @@ export default function App() {
             <motion.div
               key="ip"
               data-tab="ip"
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -30 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
               className="w-full max-w-6xl px-4 sm:px-6 pt-20 sm:pt-24 lg:pt-36 pb-12"
             >
               <IpAddressTab language={language} />
@@ -940,9 +958,10 @@ export default function App() {
             <motion.div
               key="speed"
               data-tab="speed"
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -30 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
               className="w-full max-w-6xl px-4 sm:px-6 pt-20 sm:pt-24 lg:pt-36 pb-12"
             >
               <SpeedTestTab language={language} />
@@ -981,13 +1000,27 @@ export default function App() {
             <motion.div
               key={activeTab}
               data-tab={activeTab}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16, ease: 'easeOut' }}
+              className="w-full flex-1 flex flex-col"
+            >
+              <LegalInfoPages page={activeTab} onNavigate={setActiveTab} language={language} />
+            </motion.div>
+          )}
+
+          {activeTab === 'admin' && (
+            <motion.div
+              key="admin"
+              data-tab="admin"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.22 }}
               className="w-full flex-1 flex flex-col"
             >
-              <LegalInfoPages page={activeTab} onNavigate={setActiveTab} language={language} />
+              <AdminTab onNavigate={setActiveTab} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -999,7 +1032,7 @@ export default function App() {
               {/* Brand & Tagline */}
               <div className="flex flex-col gap-2.5">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#5438dc] to-[#6d4aff] flex items-center justify-center shadow-xs shrink-0 [text-shadow:none]">
+                  <div className="w-7 h-7 rounded-lg bg-indigo-500 flex items-center justify-center shadow-xs shrink-0 [text-shadow:none]">
                     <span
                       className="text-white font-extrabold text-xs antialiased leading-none [text-shadow:none]"
                       style={{ color: '#ffffff', WebkitTextFillColor: '#ffffff' }}
@@ -1090,9 +1123,21 @@ export default function App() {
         isDarkMode={isDarkMode}
         language={language}
         setLanguage={setLanguage}
+        onAdminLogoTrigger={() => {
+          setIsAdminLoginOpen(true);
+        }}
       />
       <OfflineIndicator language={language} />
       <AuthModal language={language} isDarkMode={isDarkMode} />
+      <AdminLoginModal
+        isOpen={isAdminLoginOpen}
+        onClose={() => setIsAdminLoginOpen(false)}
+        onSuccess={() => {
+          setIsAdminLoginOpen(false);
+          setActiveTab('admin');
+        }}
+        isDarkMode={isDarkMode}
+      />
     </div>
   );
 }

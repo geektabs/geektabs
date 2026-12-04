@@ -333,14 +333,9 @@ interface Preset {
 
 const DEFAULT_PRESETS: Preset[] = [
   {
-    id: 'default-earth',
-    name: 'Default Background',
-    color: "url('/assets/aistudio/Gemini_Generated_Image_earth_8ba148bc.jpg') center/cover no-repeat"
-  },
-  {
-    id: 'pastel-waves',
-    name: 'Pastel Waves',
-    color: "url('/assets/aistudio/Gemini_Generated_Image_mix_b913d992.jpg') center/cover no-repeat"
+    id: 'studio-light',
+    name: 'Studio Light',
+    color: 'radial-gradient(circle at 50% 18%, rgba(99, 102, 241, 0.24) 0%, #f8fafc 72%)'
   }
 ];
 
@@ -398,7 +393,7 @@ const MIXING_PRESETS: Preset[] = [
 
 const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
   English: {
-    'default-earth': 'Default Background', 'pastel-waves': 'Pastel Waves',
+    'studio-light': 'Studio Light', 'default-earth': 'Earth Horizon', 'pastel-waves': 'Pastel Waves',
     'light-grey': 'Light Grey', 'light-blue': 'Light Blue', 'light-pink': 'Light Pink', 'light-green': 'Light Green', 'light-yellow': 'Light Yellow',
     'light-purple': 'Light Purple', 'light-orange': 'Light Orange', 'light-teal': 'Light Teal', 'white-clean': 'White', 'light-indigo': 'Light Indigo',
     'reg-blue': 'Blue', 'reg-rose': 'Rose', 'reg-green': 'Green', 'reg-yellow': 'Yellow', 'reg-purple': 'Purple',
@@ -409,7 +404,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': 'Cyber', 'mix-forest': 'Decorated White', 'mix-violetteal': 'Violet Teal', 'mix-cottoncandy': 'Cotton Candy', 'mix-neonpurple': 'Pastel Waves',
   },
   Chinese: {
-    'default-earth': '默认背景', 'pastel-waves': '粉彩波纹',
+    'studio-light': '微光浅色 (默认)', 'default-earth': '蔚蓝地球', 'pastel-waves': '粉彩波纹',
     'light-grey': '浅灰', 'light-blue': '浅蓝', 'light-pink': '浅粉', 'light-green': '浅绿', 'light-yellow': '浅黄',
     'light-purple': '浅紫', 'light-orange': '浅橙', 'light-teal': '浅青绿', 'white-clean': '纯白', 'light-indigo': '浅靛蓝',
     'reg-blue': '蓝色', 'reg-rose': '玫瑰红', 'reg-green': '绿色', 'reg-yellow': '黄色', 'reg-purple': '紫色',
@@ -420,7 +415,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': '赛博', 'mix-forest': '饰白渐变', 'mix-violetteal': '紫青渐变', 'mix-cottoncandy': '棉花糖', 'mix-neonpurple': '粉彩波纹',
   },
   'Chinese Traditional': {
-    'default-earth': '預設背景', 'pastel-waves': '粉彩波紋',
+    'studio-light': '微光淺色 (預設)', 'default-earth': '蔚藍地球', 'pastel-waves': '粉彩波紋',
     'light-grey': '淺灰', 'light-blue': '淺藍', 'light-pink': '淺粉', 'light-green': '淺綠', 'light-yellow': '淺黃',
     'light-purple': '淺紫', 'light-orange': '淺橙', 'light-teal': '淺青綠', 'white-clean': '純白', 'light-indigo': '淺靛藍',
     'reg-blue': '藍色', 'reg-rose': '玫瑰紅', 'reg-green': '綠色', 'reg-yellow': '黃色', 'reg-purple': '紫色',
@@ -431,7 +426,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': '賽博', 'mix-forest': '飾白漸層', 'mix-violetteal': '紫青漸層', 'mix-cottoncandy': '棉花糖', 'mix-neonpurple': '粉彩波紋',
   },
   Spanish: {
-    'default-earth': 'Fondo predeterminado', 'pastel-waves': 'Ondas pastel',
+    'studio-light': 'Luz de Estudio', 'default-earth': 'Horizonte Terrestre', 'pastel-waves': 'Ondas pastel',
     'light-grey': 'Gris claro', 'light-blue': 'Azul claro', 'light-pink': 'Rosa claro', 'light-green': 'Verde claro', 'light-yellow': 'Amarillo claro',
     'light-purple': 'Morado claro', 'light-orange': 'Naranja claro', 'light-teal': 'Verde azulado claro', 'white-clean': 'Blanco', 'light-indigo': 'Índigo claro',
     'reg-blue': 'Azul', 'reg-rose': 'Rosa intenso', 'reg-green': 'Verde', 'reg-yellow': 'Amarillo', 'reg-purple': 'Púrpura',
@@ -442,7 +437,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': 'Ciber', 'mix-forest': 'Blanco decorado', 'mix-violetteal': 'Violeta y turquesa', 'mix-cottoncandy': 'Algodón de azúcar', 'mix-neonpurple': 'Ondas pastel',
   },
   French: {
-    'default-earth': 'Fond par défaut', 'pastel-waves': 'Vagues pastel',
+    'studio-light': 'Lumière Studio', 'default-earth': 'Horizon Terrestre', 'pastel-waves': 'Vagues pastel',
     'light-grey': 'Gris clair', 'light-blue': 'Bleu clair', 'light-pink': 'Rose clair', 'light-green': 'Vert clair', 'light-yellow': 'Jaune clair',
     'light-purple': 'Violet clair', 'light-orange': 'Orange clair', 'light-teal': 'Sarcelle clair', 'white-clean': 'Blanc', 'light-indigo': 'Indigo clair',
     'reg-blue': 'Bleu', 'reg-rose': 'Rose vif', 'reg-green': 'Vert', 'reg-yellow': 'Jaune', 'reg-purple': 'Violet',
@@ -453,7 +448,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': 'Cyber', 'mix-forest': 'Blanc décoré', 'mix-violetteal': 'Violet sarcelle', 'mix-cottoncandy': 'Barbe à papa', 'mix-neonpurple': 'Vagues pastel',
   },
   German: {
-    'default-earth': 'Standardhintergrund', 'pastel-waves': 'Pastellwellen',
+    'studio-light': 'Studio-Hell', 'default-earth': 'Erdhorizont', 'pastel-waves': 'Pastellwellen',
     'light-grey': 'Hellgrau', 'light-blue': 'Hellblau', 'light-pink': 'Hellrosa', 'light-green': 'Hellgrün', 'light-yellow': 'Hellgelb',
     'light-purple': 'Hellviolett', 'light-orange': 'Hellorange', 'light-teal': 'Helltürkis', 'white-clean': 'Weiß', 'light-indigo': 'Hellindigo',
     'reg-blue': 'Blau', 'reg-rose': 'Rosé', 'reg-green': 'Grün', 'reg-yellow': 'Gelb', 'reg-purple': 'Violett',
@@ -464,7 +459,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': 'Cyber', 'mix-forest': 'Dekoratives Weiß', 'mix-violetteal': 'Violett-Petrol', 'mix-cottoncandy': 'Zuckerwatte', 'mix-neonpurple': 'Pastellwellen',
   },
   Japanese: {
-    'default-earth': 'デフォルト背景', 'pastel-waves': 'パステルウェーブ',
+    'studio-light': 'スタジオライト', 'default-earth': 'アースホライゾン', 'pastel-waves': 'パステルウェーブ',
     'light-grey': 'ライトグレー', 'light-blue': 'ライトブルー', 'light-pink': 'ライトピンク', 'light-green': 'ライトグリーン', 'light-yellow': 'ライトイエロー',
     'light-purple': 'ライトパープル', 'light-orange': 'ライトオレンジ', 'light-teal': 'ライトティール', 'white-clean': 'ホワイト', 'light-indigo': 'ライトインディゴ',
     'reg-blue': 'ブルー', 'reg-rose': 'ローズ', 'reg-green': 'グリーン', 'reg-yellow': 'イエロー', 'reg-purple': 'パープル',
@@ -475,7 +470,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': 'サイバー', 'mix-forest': 'デコレーションホワイト', 'mix-violetteal': 'バイオレットティール', 'mix-cottoncandy': 'コットンキャンディ', 'mix-neonpurple': 'パステルウェーブ',
   },
   Korean: {
-    'default-earth': '기본 배경', 'pastel-waves': '파스텔 웨이브',
+    'studio-light': '스튜디오 라이트', 'default-earth': '지구 지평선', 'pastel-waves': '파스텔 웨이브',
     'light-grey': '연한 회색', 'light-blue': '연한 파랑', 'light-pink': '연한 분홍', 'light-green': '연한 초록', 'light-yellow': '연한 노랑',
     'light-purple': '연한 보라', 'light-orange': '연한 주황', 'light-teal': '연한 청록', 'white-clean': '화이트', 'light-indigo': '연한 남색',
     'reg-blue': '파랑', 'reg-rose': '로즈', 'reg-green': '초록', 'reg-yellow': '노랑', 'reg-purple': '보라',
@@ -486,7 +481,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': '사이버', 'mix-forest': '데코 화이트', 'mix-violetteal': '바이올렛 틸', 'mix-cottoncandy': '코튼 캔디', 'mix-neonpurple': '파스텔 웨이브',
   },
   Italian: {
-    'default-earth': 'Sfondo predefinito', 'pastel-waves': 'Onde pastello',
+    'studio-light': 'Luce Studio', 'default-earth': 'Orizzonte Terrestre', 'pastel-waves': 'Onde pastello',
     'light-grey': 'Grigio chiaro', 'light-blue': 'Azzurro chiaro', 'light-pink': 'Rosa chiaro', 'light-green': 'Verde chiaro', 'light-yellow': 'Giallo chiaro',
     'light-purple': 'Viola chiaro', 'light-orange': 'Arancione chiaro', 'light-teal': 'Verde acqua chiaro', 'white-clean': 'Bianco', 'light-indigo': 'Indaco chiaro',
     'reg-blue': 'Blu', 'reg-rose': 'Rosa intenso', 'reg-green': 'Verde', 'reg-yellow': 'Giallo', 'reg-purple': 'Viola',
@@ -497,7 +492,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': 'Cyber', 'mix-forest': 'Bianco decorato', 'mix-violetteal': 'Viola e verde acqua', 'mix-cottoncandy': 'Zucchero filato', 'mix-neonpurple': 'Onde pastello',
   },
   Russian: {
-    'default-earth': 'Фон по умолчанию', 'pastel-waves': 'Пастельные волны',
+    'studio-light': 'Студийный свет', 'default-earth': 'Горизонт Земли', 'pastel-waves': 'Пастельные волны',
     'light-grey': 'Светло-серый', 'light-blue': 'Светло-голубой', 'light-pink': 'Светло-розовый', 'light-green': 'Светло-зелёный', 'light-yellow': 'Светло-жёлтый',
     'light-purple': 'Светло-фиолетовый', 'light-orange': 'Светло-оранжевый', 'light-teal': 'Светло-бирюзовый', 'white-clean': 'Белый', 'light-indigo': 'Светлый индиго',
     'reg-blue': 'Синий', 'reg-rose': 'Розовый кармин', 'reg-green': 'Зелёный', 'reg-yellow': 'Жёлтый', 'reg-purple': 'Фиолетовый',
@@ -508,7 +503,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': 'Кибер', 'mix-forest': 'Декоративный белый', 'mix-violetteal': 'Фиолетово-бирюзовый', 'mix-cottoncandy': 'Сладкая вата', 'mix-neonpurple': 'Пастельные волны',
   },
   Luxembourgish: {
-    'default-earth': 'Standardhannergrond', 'pastel-waves': 'Pastellwellen',
+    'studio-light': 'Studio-Liicht', 'default-earth': 'Äerdhorizont', 'pastel-waves': 'Pastellwellen',
     'light-grey': 'Hellgro', 'light-blue': 'Hellblo', 'light-pink': 'Hellrosa', 'light-green': 'Hellgréng', 'light-yellow': 'Hellgiel',
     'light-purple': 'Hellmof', 'light-orange': 'Hellorange', 'light-teal': 'Helltürkis', 'white-clean': 'Wäiss', 'light-indigo': 'Hellindigo',
     'reg-blue': 'Blo', 'reg-rose': 'Rosé', 'reg-green': 'Gréng', 'reg-yellow': 'Giel', 'reg-purple': 'Mof',
@@ -519,7 +514,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': 'Cyber', 'mix-forest': 'Dekoréiert Wäiss', 'mix-violetteal': 'Mof-Türkis', 'mix-cottoncandy': 'Zockerwatt', 'mix-neonpurple': 'Pastellwellen',
   },
   Dutch: {
-    'default-earth': 'Standaardachtergrond', 'pastel-waves': 'Pastelgolven',
+    'studio-light': 'Studiolicht', 'default-earth': 'Aardhorizon', 'pastel-waves': 'Pastelgolven',
     'light-grey': 'Lichtgrijs', 'light-blue': 'Lichtblauw', 'light-pink': 'Lichtroze', 'light-green': 'Lichtgroen', 'light-yellow': 'Lichtgeel',
     'light-purple': 'Lichtpaars', 'light-orange': 'Lichtoranje', 'light-teal': 'Lichtturquoise', 'white-clean': 'Wit', 'light-indigo': 'Lichtindigo',
     'reg-blue': 'Blauw', 'reg-rose': 'Rozerood', 'reg-green': 'Groen', 'reg-yellow': 'Geel', 'reg-purple': 'Paars',
@@ -530,7 +525,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': 'Cyber', 'mix-forest': 'Gedecoreerd wit', 'mix-violetteal': 'Paars-zeegroen', 'mix-cottoncandy': 'Suikerspin', 'mix-neonpurple': 'Pastelgolven',
   },
   Swedish: {
-    'default-earth': 'Standardbakgrund', 'pastel-waves': 'Pastellvågor',
+    'studio-light': 'Studioljus', 'default-earth': 'Jordhorisont', 'pastel-waves': 'Pastellvågor',
     'light-grey': 'Ljusgrå', 'light-blue': 'Ljusblå', 'light-pink': 'Ljusrosa', 'light-green': 'Ljusgrön', 'light-yellow': 'Ljusgul',
     'light-purple': 'Ljuslila', 'light-orange': 'Ljusorange', 'light-teal': 'Ljus turkos', 'white-clean': 'Vit', 'light-indigo': 'Ljusindigo',
     'reg-blue': 'Blå', 'reg-rose': 'Ros', 'reg-green': 'Grön', 'reg-yellow': 'Gul', 'reg-purple': 'Lila',
@@ -541,7 +536,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': 'Cyber', 'mix-forest': 'Dekorerad vit', 'mix-violetteal': 'Violett turkos', 'mix-cottoncandy': 'Sockervadd', 'mix-neonpurple': 'Pastellvågor',
   },
   Finnish: {
-    'default-earth': 'Oletustausta', 'pastel-waves': 'Pastelliaallot',
+    'studio-light': 'Studiovalo', 'default-earth': 'Maan horisontti', 'pastel-waves': 'Pastelliaallot',
     'light-grey': 'Vaaleanharmaa', 'light-blue': 'Vaaleansininen', 'light-pink': 'Vaaleanpunainen', 'light-green': 'Vaaleanvihreä', 'light-yellow': 'Vaaleankeltainen',
     'light-purple': 'Vaaleanvioletti', 'light-orange': 'Vaaleanoranssi', 'light-teal': 'Vaalea sinivihreä', 'white-clean': 'Valkoinen', 'light-indigo': 'Vaalea indigo',
     'reg-blue': 'Sininen', 'reg-rose': 'Ruusunpunainen', 'reg-green': 'Vihreä', 'reg-yellow': 'Keltainen', 'reg-purple': 'Violetti',
@@ -552,7 +547,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': 'Kyber', 'mix-forest': 'Koristeltu valkoinen', 'mix-violetteal': 'Violetti-sinivihreä', 'mix-cottoncandy': 'Hattara', 'mix-neonpurple': 'Pastelliaallot',
   },
   Hindi: {
-    'default-earth': 'डिफ़ॉल्ट पृष्ठभूमि', 'pastel-waves': 'पेस्टल वेव्स',
+    'studio-light': 'स्टूडियो लाइट', 'default-earth': 'अर्थ होराइज़न', 'pastel-waves': 'पेस्टल वेव्स',
     'light-grey': 'हल्का ग्रे', 'light-blue': 'हल्का नीला', 'light-pink': 'हल्का गुलाबी', 'light-green': 'हल्का हरा', 'light-yellow': 'हल्का पीला',
     'light-purple': 'हल्का बैंगनी', 'light-orange': 'हल्का नारंगी', 'light-teal': 'हल्का टील', 'white-clean': 'सफ़ेद', 'light-indigo': 'हल्का इंडिगो',
     'reg-blue': 'नीला', 'reg-rose': 'रोज़', 'reg-green': 'हरा', 'reg-yellow': 'पीला', 'reg-purple': 'बैंगनी',
@@ -563,7 +558,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': 'साइबर', 'mix-forest': 'सजावटी सफ़ेद', 'mix-violetteal': 'वायलेट टील', 'mix-cottoncandy': 'कॉटन कैंडी', 'mix-neonpurple': 'पेस्टल वेव्स',
   },
   Norwegian: {
-    'default-earth': 'Standardbakgrunn', 'pastel-waves': 'Pastellbølger',
+    'studio-light': 'Studiolys', 'default-earth': 'Jordhorisont', 'pastel-waves': 'Pastellbølger',
     'light-grey': 'Lysegrå', 'light-blue': 'Lyseblå', 'light-pink': 'Lyserosa', 'light-green': 'Lysegrønn', 'light-yellow': 'Lysegul',
     'light-purple': 'Lys lilla', 'light-orange': 'Lys oransje', 'light-teal': 'Lys blågrønn', 'white-clean': 'Hvit', 'light-indigo': 'Lys indigo',
     'reg-blue': 'Blå', 'reg-rose': 'Rose', 'reg-green': 'Grønn', 'reg-yellow': 'Gul', 'reg-purple': 'Lilla',
@@ -574,7 +569,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': 'Cyber', 'mix-forest': 'Dekorert hvit', 'mix-violetteal': 'Fiolett blågrønn', 'mix-cottoncandy': 'Sukkerspinn', 'mix-neonpurple': 'Pastellbølger',
   },
   Thai: {
-    'default-earth': 'พื้นหลังเริ่มต้น', 'pastel-waves': 'คลื่นพาสเทล',
+    'studio-light': 'สตูดิโอไลท์', 'default-earth': 'ขอบฟ้าโลก', 'pastel-waves': 'คลื่นพาสเทล',
     'light-grey': 'เทาอ่อน', 'light-blue': 'ฟ้าอ่อน', 'light-pink': 'ชมพูอ่อน', 'light-green': 'เขียวอ่อน', 'light-yellow': 'เหลืองอ่อน',
     'light-purple': 'ม่วงอ่อน', 'light-orange': 'ส้มอ่อน', 'light-teal': 'เขียวน้ำทะเลอ่อน', 'white-clean': 'ขาว', 'light-indigo': 'ครามอ่อน',
     'reg-blue': 'น้ำเงิน', 'reg-rose': 'กุหลาบ', 'reg-green': 'เขียว', 'reg-yellow': 'เหลือง', 'reg-purple': 'ม่วง',
@@ -585,7 +580,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': 'ไซเบอร์', 'mix-forest': 'ขาวตกแต่ง', 'mix-violetteal': 'ม่วงน้ำทะเล', 'mix-cottoncandy': 'สายไหม', 'mix-neonpurple': 'คลื่นพาสเทล',
   },
   Portuguese: {
-    'default-earth': 'Fundo predefinido', 'pastel-waves': 'Ondas pastel',
+    'studio-light': 'Luz de Estúdio', 'default-earth': 'Horizonte Terrestre', 'pastel-waves': 'Ondas pastel',
     'light-grey': 'Cinzento claro', 'light-blue': 'Azul claro', 'light-pink': 'Rosa claro', 'light-green': 'Verde claro', 'light-yellow': 'Amarelo claro',
     'light-purple': 'Roxo claro', 'light-orange': 'Laranja claro', 'light-teal': 'Verde-azulado claro', 'white-clean': 'Branco', 'light-indigo': 'Índigo claro',
     'reg-blue': 'Azul', 'reg-rose': 'Rosa intenso', 'reg-green': 'Verde', 'reg-yellow': 'Amarelo', 'reg-purple': 'Roxo',
@@ -596,7 +591,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': 'Ciber', 'mix-forest': 'Branco decorado', 'mix-violetteal': 'Violeta e turquesa', 'mix-cottoncandy': 'Algodão doce', 'mix-neonpurple': 'Ondas pastel',
   },
   Vietnamese: {
-    'default-earth': 'Nền mặc định', 'pastel-waves': 'Sóng pastel',
+    'studio-light': 'Ánh sáng Studio', 'default-earth': 'Chân trời Trái Đất', 'pastel-waves': 'Sóng pastel',
     'light-grey': 'Xám nhạt', 'light-blue': 'Xanh dương nhạt', 'light-pink': 'Hồng nhạt', 'light-green': 'Xanh lá nhạt', 'light-yellow': 'Vàng nhạt',
     'light-purple': 'Tím nhạt', 'light-orange': 'Cam nhạt', 'light-teal': 'Xanh mòng két nhạt', 'white-clean': 'Trắng', 'light-indigo': 'Chàm nhạt',
     'reg-blue': 'Xanh dương', 'reg-rose': 'Hồng hoa hồng', 'reg-green': 'Xanh lá', 'reg-yellow': 'Vàng', 'reg-purple': 'Tím',
@@ -607,7 +602,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': 'Không gian mạng', 'mix-forest': 'Trắng trang trí', 'mix-violetteal': 'Tím xanh ngọc', 'mix-cottoncandy': 'Kẹo bông', 'mix-neonpurple': 'Sóng pastel',
   },
   Polish: {
-    'default-earth': 'Domyślne tło', 'pastel-waves': 'Pastelowe fale',
+    'studio-light': 'Światło Studio', 'default-earth': 'Horyzont Ziemi', 'pastel-waves': 'Pastelowe fale',
     'light-grey': 'Jasnoszary', 'light-blue': 'Jasnoniebieski', 'light-pink': 'Jasnoróżowy', 'light-green': 'Jasnozielony', 'light-yellow': 'Jasnożółty',
     'light-purple': 'Jasnofioletowy', 'light-orange': 'Jasnopomarańczowy', 'light-teal': 'Jasnomorski', 'white-clean': 'Biały', 'light-indigo': 'Jasne indygo',
     'reg-blue': 'Niebieski', 'reg-rose': 'Różany', 'reg-green': 'Zielony', 'reg-yellow': 'Żółty', 'reg-purple': 'Fioletowy',
@@ -618,7 +613,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': 'Cyber', 'mix-forest': 'Dekoracyjna biel', 'mix-violetteal': 'Fioletowo-morski', 'mix-cottoncandy': 'Wata cukrowa', 'mix-neonpurple': 'Pastelowe fale',
   },
   Danish: {
-    'default-earth': 'Standardbaggrund', 'pastel-waves': 'Pastelbølger',
+    'studio-light': 'Studiolys', 'default-earth': 'Jordhorisont', 'pastel-waves': 'Pastelbølger',
     'light-grey': 'Lysegrå', 'light-blue': 'Lyseblå', 'light-pink': 'Lyserød', 'light-green': 'Lysegrøn', 'light-yellow': 'Lysegul',
     'light-purple': 'Lyslilla', 'light-orange': 'Lysorange', 'light-teal': 'Lys blågrøn', 'white-clean': 'Hvid', 'light-indigo': 'Lys indigo',
     'reg-blue': 'Blå', 'reg-rose': 'Rosa', 'reg-green': 'Grøn', 'reg-yellow': 'Gul', 'reg-purple': 'Lilla',
@@ -629,7 +624,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': 'Cyber', 'mix-forest': 'Dekoreret hvid', 'mix-violetteal': 'Violet blågrøn', 'mix-cottoncandy': 'Candyfloss', 'mix-neonpurple': 'Pastelbølger',
   },
   Turkish: {
-    'default-earth': 'Varsayılan Arka Plan', 'pastel-waves': 'Pastel Dalgalar',
+    'studio-light': 'Stüdyo Işığı', 'default-earth': 'Dünya Ufku', 'pastel-waves': 'Pastel Dalgalar',
     'light-grey': 'Açık Gri', 'light-blue': 'Açık Mavi', 'light-pink': 'Açık Pembe', 'light-green': 'Açık Yeşil', 'light-yellow': 'Açık Sarı',
     'light-purple': 'Açık Mor', 'light-orange': 'Açık Turuncu', 'light-teal': 'Açık Turkuaz', 'white-clean': 'Beyaz', 'light-indigo': 'Açık Çivit',
     'reg-blue': 'Mavi', 'reg-rose': 'Gül Kurusu', 'reg-green': 'Yeşil', 'reg-yellow': 'Sarı', 'reg-purple': 'Mor',
@@ -640,7 +635,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': 'Siber', 'mix-forest': 'Süslü Beyaz', 'mix-violetteal': 'Mor Turkuaz', 'mix-cottoncandy': 'Pamuk Şeker', 'mix-neonpurple': 'Pastel Dalgalar',
   },
   Greek: {
-    'default-earth': 'Προεπιλεγμένο Φόντο', 'pastel-waves': 'Παστέλ Κύματα',
+    'studio-light': 'Φως Στούντιο', 'default-earth': 'Ορίζοντας Γης', 'pastel-waves': 'Παστέλ Κύματα',
     'light-grey': 'Ανοιχτό Γκρι', 'light-blue': 'Ανοιχτό Μπλε', 'light-pink': 'Ανοιχτό Ροζ', 'light-green': 'Ανοιχτό Πράσινο', 'light-yellow': 'Ανοιχτό Κίτρινο',
     'light-purple': 'Ανοιχτό Μωβ', 'light-orange': 'Ανοιχτό Πορτοκαλί', 'light-teal': 'Ανοιχτό Πετρόλ', 'white-clean': 'Λευκό', 'light-indigo': 'Ανοιχτό Λουλακί',
     'reg-blue': 'Μπλε', 'reg-rose': 'Τριανταφυλλί', 'reg-green': 'Πράσινο', 'reg-yellow': 'Κίτρινο', 'reg-purple': 'Μωβ',
@@ -651,7 +646,7 @@ const THEME_PRESET_NAMES: Record<string, Record<string, string>> = {
     'mix-cyber': 'Κυβερνο', 'mix-forest': 'Διακοσμημένο Λευκό', 'mix-violetteal': 'Βιολετί Πετρόλ', 'mix-cottoncandy': 'Μαλλί της Γριάς', 'mix-neonpurple': 'Παστέλ Κύματα',
   },
   Belgum: {
-    'default-earth': 'Standaardachtergrond', 'pastel-waves': 'Pastelgolven',
+    'studio-light': 'Studiolicht', 'default-earth': 'Aardhorizon', 'pastel-waves': 'Pastelgolven',
     'light-grey': 'Lichtgrijs', 'light-blue': 'Lichtblauw', 'light-pink': 'Lichtroze', 'light-green': 'Lichtgroen', 'light-yellow': 'Lichtgeel',
     'light-purple': 'Lichtpaars', 'light-orange': 'Lichtoranje', 'light-teal': 'Lichtturquoise', 'white-clean': 'Wit', 'light-indigo': 'Lichtindigo',
     'reg-blue': 'Blauw', 'reg-rose': 'Rozenrood', 'reg-green': 'Groen', 'reg-yellow': 'Geel', 'reg-purple': 'Paars',
@@ -685,7 +680,7 @@ export default function ThemesTab({
               currentTheme === p.id ||
               (p.id === 'light-grey' && (currentTheme === 'light-grey' || currentTheme === 'light-slate'));
             // Determine if check icon should be black or white for contrast
-            const isLightColor = p.id.startsWith('light-') || p.id === 'white-clean' || p.id === 'mix-forest' || p.id === 'mix-neonpurple' || p.id === 'pastel-waves';
+            const isLightColor = p.id === 'studio-light' || p.id.startsWith('light-') || p.id === 'white-clean' || p.id === 'mix-forest' || p.id === 'mix-neonpurple' || p.id === 'pastel-waves';
             
             return (
               <button
@@ -749,9 +744,9 @@ export default function ThemesTab({
           </div>
           <div className="w-full sm:w-auto grid grid-cols-1 sm:flex sm:items-center gap-2 sm:flex-wrap">
             <button
-              onClick={() => setTheme('default-earth')}
+              onClick={() => setTheme('studio-light')}
               className={`themes-tab-action-btn w-full sm:w-auto flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[42px] lg:min-h-0 border rounded-xl font-bold text-xs uppercase tracking-wider transition-all shadow-xs cursor-pointer text-[11px] ${
-                currentTheme === 'default-earth'
+                currentTheme === 'studio-light'
                   ? 'bg-neutral-200 text-black border-neutral-300 ring-2 ring-neutral-400/30'
                   : 'bg-neutral-100 hover:bg-neutral-200 text-black border-black/5'
               }`}
